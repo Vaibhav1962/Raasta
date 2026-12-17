@@ -114,3 +114,34 @@ html[lang="hi"] .pass__headline {
   transform-origin: 0 0;
   transition: transform 170ms ease-out;
 }
+
+/* Stacked: the same ticket with its stub along the bottom, torn along a horizontal perforation. */
+.pass--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pass--stacked .pass__stub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+  min-width: 0;
+  border-left: 0;
+  border-top: 2px dashed var(--night);
+}
+
+.pass--stacked .pass__stub::before,
+.pass--stacked .pass__stub::after {
+  top: -9px;
+  bottom: auto;
+}
+
+.pass--stacked .pass__stub::before {
+  left: -9px;
+}
+
+.pass--stacked .pass__stub::after {
+  left: auto;
+  right: -9px;
+}

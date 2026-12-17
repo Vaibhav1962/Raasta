@@ -13,6 +13,10 @@ interface Props {
   stub: Stub;
   /** Kicker texts, already in the passenger's language. */
   labels: { owed: string; stillOwed: string };
+  /** Stub below the main part instead of beside it, for a narrow column. */
+  stacked?: boolean;
+  /** Id of the title element; give each pass its own when several share a page. */
+  titleId?: string;
   /** The stub is tearing off: set only for the instant after the passenger taps Show at the counter. */
   tearing?: boolean;
 }
@@ -22,25 +26,25 @@ interface Props {
  * stub. Square corners, no shadow. Sodium when something is owed, grey for the honest no-cash
  * case; the shape is the same. A conditional amount always has its condition directly above it.
  */
-export function Pass({ view, stub, labels, tearing }: Props) {
+export function Pass({ view, stub, labels, tearing, stacked, titleId = "pass-title" }: Props) {
   const grey = view.tone === "none";
   // With an amount, the small line names it ("Compensation"). Without one, the title is the headline
   // and the small line is "You're owed", so nothing is said twice.
   const kicker = grey ? (view.stillOwed ? labels.stillOwed : undefined) : view.passAmount ? view.passTitle : labels.owed;
   const headline = grey ? (view.stillOwed ?? view.passTitle) : view.passAmount ? undefined : view.passTitle;
   return (
-    <section className={`pass pass--${view.tone}${tearing ? " pass--tearing" : ""}`} aria-labelledby="pass-title">
+    <section className={`pass pass--${view.tone}${tearing ? " pass--tearing" : ""}${stacked ? " pass--stacked" : ""}`} aria-labelledby={titleId}>
       <div className="pass__main">
         {kicker && <p className="pass__kicker">{kicker}</p>}
         {/* An amount never appears without its condition directly above it. */}
         {view.passAmount && view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
         {view.passAmount && (
-          <p className="pass__amount" id="pass-title">
+          <p className="pass__amount" id={titleId}>
             {view.passAmount}
           </p>
         )}
         {headline && (
-          <p className="pass__headline" id="pass-title">
+          <p className="pass__headline" id={titleId}>
             {headline}
           </p>
         )}

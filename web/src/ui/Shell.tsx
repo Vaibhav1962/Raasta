@@ -25,7 +25,7 @@ export function Shell() {
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
-  const wide = pathname === "/";
+  const wide = pathname === "/" || pathname.startsWith("/days/");
   const bare = pathname === "/card"; // the counter card fills the screen and has no header
 
   return (
@@ -43,7 +43,7 @@ export function Shell() {
             </Link>
           )}
           <div className="top__right">
-            {wide && (
+            {pathname === "/" && (
               <Link to="/days" className="top__link">
                 {s.days.title}
               </Link>

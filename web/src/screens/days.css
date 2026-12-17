@@ -63,3 +63,93 @@
   align-items: center;
   min-height: var(--target);
 }
+
+/* Side by side: hidden on a phone (the list below is used), shown from 960 px. */
+.compare {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .replay-list {
+    display: none;
+  }
+
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-5);
+    align-items: stretch;
+    margin-top: var(--s-3);
+  }
+
+  /* Every column shares the same five rows, so passes, lists and links line up across passengers. */
+  .compare {
+    grid-template-rows: auto auto auto 1fr auto;
+    row-gap: var(--s-3);
+  }
+
+  .compare__col {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+  }
+
+  .compare__col > .compare__title { grid-row: 1; }
+  .compare__col > .pass { grid-row: 2; }
+  .compare__col > .compare__detail { grid-row: 3; }
+  .compare__col > .compare__lines { grid-row: 4; }
+  .compare__col > .link-action { grid-row: 5; }
+
+  .compare__title {
+    font-family: var(--font-body);
+    font-size: var(--t-body);
+    font-weight: 700;
+  }
+
+  .compare__detail {
+    font-size: var(--t-small);
+    font-weight: 600;
+  }
+
+  .compare__lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+    align-self: start;
+  }
+
+  .compare__lines li {
+    display: grid;
+    gap: 2px;
+    padding: var(--s-2) 0;
+    border-bottom: 1px solid var(--hairline);
+    font-size: var(--t-small);
+  }
+
+  .compare__line-title {
+    font-weight: 700;
+  }
+
+  .compare__line-status {
+    color: var(--haze);
+  }
+
+  .compare__col > .link-action {
+    justify-self: start;
+  }
+
+  /* The facts sit side by side too, so the day reads as one page. */
+  .fact-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 var(--s-5);
+    border-top: 0;
+  }
+
+  .fact-list li {
+    align-content: start;
+    border-top: 1px solid var(--hairline);
+    border-bottom: 0;
+  }
+}
