@@ -152,6 +152,25 @@ export const en = {
     counter: "Show at the counter",
     claim: "Send my claim",
   },
+  card: {
+    forStaff: "For the airline staff",
+    close: "Close",
+    cancelledShort: "My flight {flight} was cancelled with less than {limit} notice.",
+    cancelledInTime: "My flight {flight} was cancelled.",
+    delayed: "My flight {flight} is delayed by {delay}.",
+    denied: "I was denied boarding on flight {flight} against my will.",
+    refundCancel: "Please give me another flight, or a full refund, as acceptable to me.",
+    refundDelay: "Please give me another flight within {window}, or a full refund.",
+    refundDenied: "Please give me a full refund.",
+    cashWithRefund: "Compensation, together with a full refund:",
+    cashAlone: "Compensation:",
+    meals: "Please give me meals and refreshments while I wait.",
+    mealsLater: "Meals and refreshments are due once the delay reaches {duration}.",
+    hotel: "Please give me a hotel and transfers, when necessary.",
+    facilities: "Please give me meals and refreshments while I wait at the airport for the alternate flight.",
+    applies: "This applies {conditions}.",
+    quoteFrom: "DGCA CAR Section 3, Series M, Part IV, para {id}",
+  },
 };
 
 export type Strings = typeof en;

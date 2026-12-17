@@ -1,0 +1,109 @@
+/* Readable at arm's length: Hindi first, English under it. */
+.card {
+  padding-top: 12px;
+}
+
+.card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card__for {
+  display: grid;
+  font-weight: 700;
+}
+
+.card__for span:first-child {
+  font-size: 17px;
+}
+
+.card__close {
+  flex: none;
+  min-height: var(--target);
+  padding: 0 16px;
+  background: transparent;
+  border: 1.5px solid var(--night);
+  border-radius: var(--radius);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card__flight {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 44px;
+  line-height: 1.1;
+}
+
+.card__meta {
+  margin-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.card__block {
+  padding-top: 16px;
+  border-top: 2px solid var(--night);
+}
+
+.card__block > * + * {
+  margin-top: 6px;
+}
+
+.card__hi {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.card__en {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.card__big {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: var(--size-amount);
+  line-height: 1.15;
+}
+
+.card__big-en {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.card__tail {
+  font-size: 17px;
+}
+
+.card__hi.card__tail {
+  font-size: 19px;
+}
+
+.card__quote {
+  margin: 0;
+  padding: 14px;
+  background: var(--sodium-tint);
+  border-radius: var(--radius);
+}
+
+.card__quote p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.card__quote footer {
+  display: grid;
+  margin-top: 8px;
+  font-size: var(--size-small);
+  font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .card__flight {
+    font-size: 52px;
+  }
+}
