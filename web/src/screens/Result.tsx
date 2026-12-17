@@ -4,7 +4,8 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { describeOutcome } from "../lib/describe";
 import { fill, fmtDate, fmtTime } from "../lib/format";
-import { codeForCity, icaoForCode } from "../lib/iata";
+import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
+import { checkSnapshot } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
 import { evaluate } from "../lib/form";
 import { doNowSteps } from "../lib/doNow";
@@ -15,7 +16,7 @@ import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { ProofPanel } from "../ui/ProofPanel";
 import { Pass } from "../ui/Pass";
-import { WeatherEvidence } from "../ui/Evidence";
+import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
 
 export function Result() {
@@ -55,6 +56,16 @@ export function Result() {
     time: fmtTime(form.dep),
   };
   const steps = doNowSteps(decision, view);
+  const fog = isFogCase(decision);
+  const fromCode = codeForCity(form.from);
+  const toCode = codeForCity(form.to);
+  const listed = checkSnapshot({
+    flightNumber: form.flightNumber,
+    dep: form.dep,
+    event: decision.event,
+    from: airportForCode(fromCode) ? fromCode : "",
+    to: airportForCode(toCode) ? toCode : "",
+  });
   const sentence = view.tone === "none" && (view.noCashNote || view.passNote) ? (view.noCashNote ?? s.result.noCashTitle) : null;
 
   return (
@@ -195,14 +206,24 @@ export function Result() {
       </section>
 
       {/* Evidence: labelled facts from other sources. They take no part in the decision above. */}
-      {isFogCase(decision) && (
+      {(fog || listed.kind !== "not_applicable") && (
         <section aria-labelledby="evidence" className="evidence">
           <h2 id="evidence" className="section-title">
             {s.evidence.title}
           </h2>
           <p className="small">{s.evidence.note}</p>
-          <h3 className="evidence__title">{s.evidence.weather.title}</h3>
-          <WeatherEvidence icao={icaoForCode(codeForCity(form.from))} dep={form.dep} />
+          {listed.kind !== "not_applicable" && (
+            <>
+              <h3 className="evidence__title">{s.evidence.cancelled.title}</h3>
+              <CancelledEvidence check={listed} route={form.from && form.to ? fill(s.result.pass.route, { from: fromCode, to: toCode }) : ""} />
+            </>
+          )}
+          {fog && (
+            <>
+              <h3 className="evidence__title">{s.evidence.weather.title}</h3>
+              <WeatherEvidence icao={icaoForCode(fromCode)} dep={form.dep} />
+            </>
+          )}
         </section>
       )}
 

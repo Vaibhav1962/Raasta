@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { fill } from "../lib/format";
+import { snapshot, type SnapshotCheck } from "../lib/cancelled";
+import { fmtDate } from "../lib/format";
 import { fetchWeather, fmtIstUtc, WEATHER_SOURCE, type WeatherResult } from "../lib/weather";
 import { useLang } from "../state/lang";
 
@@ -72,6 +74,61 @@ export function WeatherEvidence({ icao, dep }: Props) {
       <div>
         <dt>{w.fetched}</dt>
         <dd>{`${fetched.ist}`}</dd>
+      </div>
+    </dl>
+  );
+}
+
+const dayYear = (iso: string, lang: "en" | "hi") => `${fmtDate(`${iso}T00:00`, lang)} ${iso.slice(0, 4)}`;
+
+/**
+ * Is the flight in the snapshot of IndiGo's published list? Labelled facts only: the snapshot's date, how many
+ * rows it has, when it was copied, and a link to the live list. It takes no outcome, so it cannot change an amount.
+ */
+export function CancelledEvidence({ check, route }: { check: Exclude<SnapshotCheck, { kind: "not_applicable" }>; route: string }) {
+  const { s, lang } = useLang();
+  const c = s.evidence.cancelled;
+  const listDate = dayYear(snapshot.list_date, lang);
+  const answer =
+    check.kind === "listed"
+      ? fill(c.listed, { flight: check.row.flight, sector: check.row.sector, date: listDate })
+      : check.kind === "not_in_snapshot"
+        ? fill(c.notListed, { n: check.rows })
+        : fill(c.otherDate, { listDate, flightDate: dayYear(check.flightDate, lang) });
+  return (
+    <dl className="evidence__facts">
+      <div>
+        <dt>{c.snapshotNote}</dt>
+      </div>
+      <div>
+        <dt>{c.status}</dt>
+        <dd>{answer}</dd>
+        {check.kind === "listed" && check.routeAgrees === false && <dd>{fill(c.sectorDiffers, { sector: check.row.sector, route })}</dd>}
+      </div>
+      <div>
+        <dt>{c.listDate}</dt>
+        <dd>{listDate}</dd>
+      </div>
+      <div>
+        <dt>{c.rows}</dt>
+        <dd>{snapshot.flights.length}</dd>
+      </div>
+      <div>
+        <dt>{c.copied}</dt>
+        <dd>{snapshot.fetched_at ? fmtIstUtc(snapshot.fetched_at, lang).ist : c.copiedUnknown}</dd>
+      </div>
+      <div>
+        <dt>{c.givenOn}</dt>
+        <dd>{dayYear(snapshot.given_to_raasta_on, lang)}</dd>
+      </div>
+      <div>
+        <dt>{c.source}</dt>
+        <dd>
+          <a href={snapshot.source.url} target="_blank" rel="noopener noreferrer">
+            {c.live}
+          </a>
+        </dd>
+        {!snapshot.source.url_verified && <dd className="small">{c.unconfirmed}</dd>}
       </div>
     </dl>
   );

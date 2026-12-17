@@ -1,0 +1,27 @@
+{
+  "_note": "A snapshot of IndiGo's published list of cancelled flights, NOT live data and NOT fetched by Raasta's code. The owner copied these rows from IndiGo's page by hand and gave them to the builder on 17 Dec 2026; they are stored exactly as given, including sector codes that were not checked. The list may be longer than the rows copied (unknown), so a flight missing from here is not evidence that it was not cancelled. Raasta never scrapes the page.",
+  "source": {
+    "name": "IndiGo: list of cancelled flights",
+    "url": "https://www.goindigo.in/information/flight-cancellations.html",
+    "url_verified": false,
+    "url_note": "The address came from a search result. The builder's network could not open goindigo.in, so it has not been opened by the builder. The owner can confirm it is the page the rows came from."
+  },
+  "list_date": "2026-12-14",
+  "list_date_text": "14th December 2026",
+  "given_to_raasta_on": "2026-12-17",
+  "fetched_at": null,
+  "fetched_at_note": "When the owner copied the rows from IndiGo's page was not given. Set this to an ISO time with an offset, for example 2026-12-17T19:30:00+05:30, and the screen will show it.",
+  "complete": null,
+  "flights": [
+    { "flight": "6E 110", "sector": "PAT - MAA", "date": "2026-12-14" },
+    { "flight": "6E 113", "sector": "BLR - CJB", "date": "2026-12-14" },
+    { "flight": "6E 119", "sector": "RPR - GOI", "date": "2026-12-14" },
+    { "flight": "6E 133", "sector": "PNQ - JDH", "date": "2026-12-14" },
+    { "flight": "6E 139", "sector": "CCU - RPR", "date": "2026-12-14" },
+    { "flight": "6E 162", "sector": "GOI - CCU", "date": "2026-12-14" },
+    { "flight": "6E 176", "sector": "DEL - BLR", "date": "2026-12-14" },
+    { "flight": "6E 194", "sector": "BLR - GOI", "date": "2026-12-14" },
+    { "flight": "6E 2011", "sector": "BOM - CNN", "date": "2026-12-14" },
+    { "flight": "6E 7925", "sector": "PXN - CCU", "date": "2026-12-14" }
+  ]
+}

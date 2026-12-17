@@ -260,6 +260,23 @@ export const en = {
   evidence: {
     title: "Evidence",
     note: "Facts from other sources, shown as they are. They never change what you’re owed or any amount.",
+    cancelled: {
+      title: "IndiGo’s published list of cancelled flights",
+      snapshotNote: "A snapshot copied from IndiGo’s list, not the live list. For today’s status, use the live list.",
+      status: "Is your flight in the snapshot?",
+      listed: "Yes. Listed as {flight}, {sector}, {date}.",
+      sectorDiffers: "The list shows the sector {sector}, which is not the route you entered ({route}).",
+      notListed: "No. It is not among the {n} flights in the snapshot. That does not show the flight ran: the snapshot may be only part of IndiGo’s list.",
+      otherDate: "Not checked. The snapshot is for {listDate}, and your flight is on {flightDate}.",
+      listDate: "List date",
+      rows: "Flights in the snapshot",
+      copied: "Copied from IndiGo’s page",
+      copiedUnknown: "The time was not recorded",
+      givenOn: "Given to Raasta",
+      source: "Source",
+      live: "Open IndiGo’s live list",
+      unconfirmed: "Raasta has not confirmed this address yet.",
+    },
     weather: {
       title: "Weather at the departure airport",
       loading: "Fetching the weather report...",
