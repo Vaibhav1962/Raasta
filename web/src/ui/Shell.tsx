@@ -8,7 +8,7 @@ function parentOf(path: string, sampleDay: string | undefined): string | null {
   if (path === "/" || path === "/follow-up") return null;
   if (path === "/check" || path === "/days") return "/";
   if (path === "/result") return sampleDay === "samples" ? "/" : sampleDay ? `/days/${sampleDay}` : "/check";
-  if (path === "/card" || path === "/claim") return "/result";
+  if (path === "/card" || path === "/claim" || path === "/reason") return "/result";
   if (path.startsWith("/days/")) return "/days";
   return "/";
 }

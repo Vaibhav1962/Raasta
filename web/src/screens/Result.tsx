@@ -6,6 +6,7 @@ import { describeOutcome } from "../lib/describe";
 import { fill, fmtDate, fmtTime } from "../lib/format";
 import { codeForCity } from "../lib/iata";
 import { evaluate } from "../lib/form";
+import { doNowSteps } from "../lib/doNow";
 import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
@@ -50,17 +51,59 @@ export function Result() {
     date: fmtDate(form.dep, lang),
     time: fmtTime(form.dep),
   };
+  const steps = doNowSteps(decision, view);
   const sentence = view.tone === "none" && (view.noCashNote || view.passNote) ? (view.noCashNote ?? s.result.noCashTitle) : null;
 
   return (
     <main className="sheet">
-      {/* The honest case leads with its sentence (page 13); otherwise the pass leads and the heading is for screen readers. */}
-      {sentence ? <h1>{sentence}</h1> : <h1 className="visually-hidden">{s.result.title}</h1>}
       {sample && (
         <p className="sample-banner" role="note">
           {sample.dayId === "samples" ? s.days.bannerSample : s.days.banner.replace("{day}", dayById(sample.dayId)?.title[lang] ?? "")}
         </p>
       )}
+
+      {/* What to do first, ahead of the pass. Which steps show comes from the engine's outcome (lib/doNow.ts). */}
+      {steps.length > 0 && (
+        <section className="donow" aria-labelledby="donow">
+          <h2 id="donow" className="section-title">
+            {s.result.doNow.title}
+          </h2>
+          <ol className="donow__list">
+            {steps.map((st) => (
+              <li key={st.id} className="donow__step">
+                {st.id === "refund" && (
+                  <>
+                    <p className="donow__title">{s.result.doNow.refund.title}</p>
+                    <p>{fill(s.result.doNow.refund.body, { options: st.title })}</p>
+                    <p className="owed-row__cite">{st.cite}</p>
+                  </>
+                )}
+                {st.id === "card" && (
+                  <>
+                    <p className="donow__title">{s.result.doNow.card.title}</p>
+                    <p>{s.result.doNow.card.body}</p>
+                    <Button type="button" variant="secondary" onClick={openCounter}>
+                      {s.result.doNow.card.button}
+                    </Button>
+                  </>
+                )}
+                {st.id === "reason" && (
+                  <>
+                    <p className="donow__title">{s.result.doNow.reason.title}</p>
+                    <p>{s.result.doNow.reason.body}</p>
+                    <Button type="button" variant="secondary" onClick={() => navigate("/reason")}>
+                      {s.result.doNow.reason.button}
+                    </Button>
+                  </>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {/* The honest case says its sentence (page 13) directly above the pass; otherwise the heading is for screen readers. */}
+      {sentence ? <h1>{sentence}</h1> : <h1 className="visually-hidden">{s.result.title}</h1>}
 
       <Pass view={view} stub={stub} labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }} tearing={tearing} />
       {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
@@ -116,11 +159,8 @@ export function Result() {
       <TrustLine kind={view.allClausesVerified ? "checked" : "review"}>{view.allClausesVerified ? s.result.checked : s.result.unverified}</TrustLine>
 
       <div className="actions">
-        <Button type="button" onClick={openCounter}>
-          {s.result.counter}
-        </Button>
         {!sample && (
-          <Button type="button" variant="secondary" onClick={() => navigate("/claim")}>
+          <Button type="button" onClick={() => navigate("/claim")}>
             {s.result.claim}
           </Button>
         )}

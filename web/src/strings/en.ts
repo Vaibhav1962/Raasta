@@ -112,6 +112,23 @@ export const en = {
       document: "DGCA CAR Section 3, Series M, Part IV, Rev. 4",
       englishNote: "The rule is in English, as the DGCA wrote it.",
     },
+    doNow: {
+      title: "Do this now",
+      refund: {
+        title: "Use the airline’s own rebooking or refund option.",
+        body: "{options}. Ask in the airline’s app, on its website or at its counter.",
+      },
+      card: {
+        title: "Show the counter card.",
+        body: "It says what you’re owed, in Hindi and English, for the airline staff to read.",
+        button: "Show the counter card",
+      },
+      reason: {
+        title: "Ask for the reason in writing.",
+        body: "What you’re owed can depend on the reason. CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers. A short message is ready, checked against the rules.",
+        button: "Open the message",
+      },
+    },
     rowsTitle: "What applies",
     whyTitle: "Why",
     cite: "CAR {ids}",
@@ -228,6 +245,16 @@ export const en = {
     portalNote: "Note the Case ID the portal gives you. You need it for the next step.",
     portalFallback: "This opens {airline}'s grievance page, which carries the portal link.",
     unverifiedAirline: "We haven’t verified {airline}'s addresses. Look for them on the airline’s website.",
+  },
+  reason: {
+    title: "Ask {airline} for the reason",
+    letterTitle: "The message",
+    letterNote: "The message is in English so the airline can read it. The quote is underlined in green because the checker traced it.",
+    send: "Send from my email",
+    sendNote: "Opens your email app with the message ready. Nothing is sent until you send it.",
+    sampleNote: "This is a sample, so nothing here can be sent. You can still read and copy the message.",
+    copy: "Copy message",
+    download: "Download message",
   },
   follow: {
     title: "Claim sent",
