@@ -30,6 +30,8 @@ npm run dev     # starts the app at http://localhost:5173
 
 `npm run build` and `npm run preview` build and serve the production version. Node 24 or newer is needed.
 
+If the page does not load: read the address Vite prints (it is `http://127.0.0.1:5173/`, and `http://localhost:5173/` works too). If 5173 is busy Vite moves to the next port and prints that one instead. Only one dev server can run per project; a second one stops with "Found another Vite dev process". The Docker version is always at `http://localhost:5180/`.
+
 The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser until the `/decide` endpoint exists. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
 
 ## Docker
