@@ -1,6 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { emptyForm, type Form, type FormKey, type Sources } from "../lib/form";
+import { emptyLadder, type LadderState } from "../lib/ladder";
 import type { ParsedMessage } from "../lib/parseMessage";
+
+/** A replay passenger: not a real person, so nothing can be sent for them. */
+export interface SampleRef {
+  dayId: string;
+  passengerId: string;
+}
 
 interface ClaimState {
   message: string;
@@ -8,22 +15,33 @@ interface ClaimState {
   form: Form;
   sources: Sources;
   name: string;
+  ladder: LadderState;
+  sample: SampleRef | null;
+  savedAt: string;
 }
 
-interface ClaimValue extends ClaimState {
+interface ClaimValue extends Omit<ClaimState, "savedAt"> {
   setMessage: (m: string) => void;
-  begin: (message: string, parsed: ParsedMessage, form: Form, sources: Sources) => void;
+  begin: (message: string, parsed: ParsedMessage, form: Form, sources: Sources, sample?: SampleRef) => void;
   setField: <K extends FormKey>(key: K, value: Form[K]) => void;
   setName: (n: string) => void;
+  setLadder: (update: (l: LadderState) => LadderState) => void;
 }
 
-const KEY = "raasta.claim";
-const blank: ClaimState = { message: "", parsed: null, form: emptyForm, sources: {}, name: "" };
+/** Claims live on the passenger's device for 60 days, then are dropped. No account, no server. */
+const KEY = "raasta.claim.v2";
+const MAX_AGE_MS = 60 * 24 * 60 * 60 * 1000;
+const blank: ClaimState = { message: "", parsed: null, form: emptyForm, sources: {}, name: "", ladder: emptyLadder, sample: null, savedAt: "" };
 
 function load(): ClaimState {
   try {
-    const raw = sessionStorage.getItem(KEY);
-    if (raw) return { ...blank, ...(JSON.parse(raw) as Partial<ClaimState>) };
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const saved = { ...blank, ...(JSON.parse(raw) as Partial<ClaimState>) };
+      const age = Date.now() - Date.parse(saved.savedAt);
+      if (Number.isFinite(age) && age <= MAX_AGE_MS) return saved;
+      localStorage.removeItem(KEY);
+    }
   } catch {
     /* storage can be blocked or hold something old; start clean */
   }
@@ -37,14 +55,17 @@ export function ClaimProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      sessionStorage.setItem(KEY, JSON.stringify(state));
+      localStorage.setItem(KEY, JSON.stringify({ ...state, savedAt: new Date().toISOString() }));
     } catch {
       /* ignore */
     }
   }, [state]);
 
   const setMessage = useCallback((message: string) => setState((s) => ({ ...s, message })), []);
-  const begin = useCallback<ClaimValue["begin"]>((message, parsed, form, sources) => setState((s) => ({ ...s, message, parsed, form, sources })), []);
+  const begin = useCallback<ClaimValue["begin"]>(
+    (message, parsed, form, sources, sample) => setState((s) => ({ ...s, message, parsed, form, sources, sample: sample ?? null, ladder: emptyLadder })),
+    [],
+  );
   const setField = useCallback<ClaimValue["setField"]>((key, value) => {
     setState((s) => {
       const sources = { ...s.sources };
@@ -54,8 +75,9 @@ export function ClaimProvider({ children }: { children: ReactNode }) {
     });
   }, []);
   const setName = useCallback((name: string) => setState((s) => ({ ...s, name })), []);
+  const setLadder = useCallback<ClaimValue["setLadder"]>((update) => setState((s) => ({ ...s, ladder: update(s.ladder) })), []);
 
-  const value = useMemo<ClaimValue>(() => ({ ...state, setMessage, begin, setField, setName }), [state, setMessage, begin, setField, setName]);
+  const value = useMemo<ClaimValue>(() => ({ ...state, setMessage, begin, setField, setName, setLadder }), [state, setMessage, begin, setField, setName, setLadder]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

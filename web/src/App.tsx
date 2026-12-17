@@ -4,6 +4,8 @@ import { LangProvider } from "./state/lang";
 import { Confirm } from "./screens/Confirm";
 import { Claim } from "./screens/Claim";
 import { Counter } from "./screens/Counter";
+import { DayReplay, DaysList } from "./screens/Days";
+import { Followup } from "./screens/Followup";
 import { Result } from "./screens/Result";
 import { Start } from "./screens/Start";
 import { Shell } from "./ui/Shell";
@@ -20,6 +22,9 @@ export function App() {
               <Route path="/result" element={<Result />} />
               <Route path="/card" element={<Counter />} />
               <Route path="/claim" element={<Claim />} />
+              <Route path="/follow-up" element={<Followup />} />
+              <Route path="/days" element={<DaysList />} />
+              <Route path="/days/:id" element={<DayReplay />} />
               <Route path="*" element={<Start />} />
             </Route>
           </Routes>

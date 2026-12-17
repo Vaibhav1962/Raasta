@@ -28,3 +28,67 @@
 .note {
   font-weight: 600;
 }
+
+.deadline {
+  color: var(--deadline);
+  font-weight: 700;
+}
+
+.ladder {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.ladder__step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.ladder__n {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 19px;
+}
+
+.ladder__title {
+  font-weight: 700;
+}
+
+.ladder__status {
+  color: var(--haze);
+}
+
+.ladder__step--ready .ladder__status,
+.ladder__step--blocked .ladder__status {
+  color: var(--night);
+  font-weight: 600;
+}
+
+.ladder__step--upcoming .ladder__title,
+.ladder__step--last .ladder__title,
+.ladder__step--resolved .ladder__title {
+  font-weight: 600;
+}
+
+.rule-quote {
+  margin: 8px 0 0;
+  padding: 12px;
+  background: var(--sodium-tint);
+  border-radius: var(--radius);
+  font-size: var(--size-small);
+}
+
+.rule-quote footer {
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.reply-choices {
+  display: grid;
+  gap: 12px;
+}

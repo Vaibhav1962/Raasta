@@ -4,6 +4,7 @@ import { defaultRules } from "../../../rules";
 import { describeOutcome } from "../lib/describe";
 import { fmtDate } from "../lib/format";
 import { evaluate } from "../lib/form";
+import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
@@ -13,7 +14,7 @@ import { TrustLine } from "../ui/TrustLine";
 export function Result() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
-  const { form, parsed } = useClaim();
+  const { form, parsed, sample } = useClaim();
   const { decision } = useMemo(() => evaluate(form), [form]);
 
   if (!parsed) return <Navigate to="/" replace />;
@@ -28,6 +29,11 @@ export function Result() {
         {s.back}
       </button>
       <h1>{s.result.title}</h1>
+      {sample && (
+        <p className="sample-banner" role="note">
+          {s.days.banner.replace("{day}", dayById(sample.dayId)?.title[lang] ?? "")}
+        </p>
+      )}
 
       <Pass view={view} stub={stub} />
       {view.noCashNote && <p className="no-cash-note">{view.noCashNote}</p>}
@@ -64,9 +70,11 @@ export function Result() {
         <Button type="button" onClick={() => navigate("/card")}>
           {s.result.counter}
         </Button>
-        <Button type="button" variant="secondary" onClick={() => navigate("/claim")}>
-          {s.result.claim}
-        </Button>
+        {!sample && (
+          <Button type="button" variant="secondary" onClick={() => navigate("/claim")}>
+            {s.result.claim}
+          </Button>
+        )}
       </div>
       <p className="small">{s.disclaimer}</p>
     </main>

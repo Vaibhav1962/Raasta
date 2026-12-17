@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
+import { replayDays } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 
 export function Start() {
-  const { s } = useLang();
+  const { s, lang } = useLang();
   const navigate = useNavigate();
   const claim = useClaim();
   const [message, setMessage] = useState(claim.message);
@@ -67,6 +68,22 @@ export function Start() {
         <Button type="button" disabled={empty || reading} onClick={check}>
           {reading ? s.start.reading : s.start.check}
         </Button>
+        <section aria-labelledby="real-days" className="real-days">
+          <h2 id="real-days" className="section-title">
+            {s.days.realDays}
+          </h2>
+          <ul className="day-list">
+            {replayDays().map((d) => (
+              <li key={d.id}>
+                <Link to={`/days/${d.id}`} className="day-link">
+                  <span className="day-link__title">{d.title[lang]}</span>
+                  <span className="day-link__date">{d.date.split("-").reverse().join(" / ")}</span>
+                  <span className="tag tag--entered">{s.days.replay}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
         <p className="small">{s.disclaimer}</p>
       </section>
     </main>

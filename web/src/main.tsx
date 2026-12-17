@@ -14,6 +14,7 @@ import "./ui/result.css";
 import "./screens/start.css";
 import "./screens/card.css";
 import "./screens/claim.css";
+import "./screens/days.css";
 import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(
