@@ -196,7 +196,7 @@ export function decide(facts: Facts, rules: RulesFile): Decision {
           tierId: tier.id,
           clauses: refs(rules, ["3.3.2", ...(open ? ["1.4", "1.5"] : [])]),
           facts: { ...common, ...(fare !== null ? { baseFarePlusFuelInr: fare } : {}) },
-          conditions: open ? ["airline_cannot_show_extraordinary_circumstances"] : [],
+          conditions: open ? ["unless_extraordinary_circumstances"] : [],
           reasons: [],
           amount,
           withFullRefund: cash.paid_with_full_refund,
@@ -226,7 +226,7 @@ export function decide(facts: Facts, rules: RulesFile): Decision {
           conditions: [
             noContact ? "elects_alternate_flight" : "reported_for_original_flight",
             "waiting_for_alternate_flight",
-            ...(cause.class === "unclear" ? ["airline_cannot_show_extraordinary_circumstances"] : []),
+            ...(cause.class === "unclear" ? ["unless_extraordinary_circumstances"] : []),
           ],
           reasons: [],
         });
@@ -268,7 +268,7 @@ export function decide(facts: Facts, rules: RulesFile): Decision {
     } else {
       const open = [
         ...(checkedIn === undefined ? ["checked_in_on_time"] : []),
-        ...(unclear ? ["airline_cannot_show_extraordinary_circumstances"] : []),
+        ...(unclear ? ["unless_extraordinary_circumstances"] : []),
       ];
       entitlements.push({
         kind: "meals", status: open.length ? "conditional" : "owed", ruleId: "delay.meals",
@@ -325,7 +325,7 @@ export function decide(facts: Facts, rules: RulesFile): Decision {
         kind: "hotel", status: "conditional", ruleId: "delay.hotel",
         clauses: refs(rules, ["3.4.3", "3.8.1", ...(unclear ? ["3.4.4", "1.4", "1.5"] : [])]),
         facts: hotelFacts,
-        conditions: ["hotel_when_necessary", ...(unclear ? ["airline_cannot_show_extraordinary_circumstances"] : [])],
+        conditions: ["hotel_when_necessary", ...(unclear ? ["unless_extraordinary_circumstances"] : [])],
         reasons: [], threshold: hotelThreshold,
       });
     }

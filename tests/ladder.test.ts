@@ -150,7 +150,7 @@ describe("escalation letters", () => {
         "Dear Nodal Officer, IndiGo,",
         "On 18 December 2026 I wrote to IndiGo customer care about this flight. I have not had a resolution.",
         "Flight 6E 2134 from Delhi to Bengaluru on 18 December 2026 was cancelled. I was told at 02:40 on 18 December 2026, 3 hours 20 minutes before departure, and the reason given was “operational reasons”.",
-        "Under DGCA CAR Section 3, Series M, Part IV, I request:\n- Either another flight that is acceptable to me, or a full refund and compensation of up to Rs. 10,000 (para 3.3.2), unless you can show extraordinary circumstances beyond your control (paras 1.4 and 1.5).",
+        "Under DGCA CAR Section 3, Series M, Part IV, I request:\n- Either another flight that is acceptable to me, or a full refund and compensation of up to Rs. 10,000 (para 3.3.2), unless the reason is one of the extraordinary circumstances (paras 1.4 and 1.5).",
         "The CAR says: “INR 10,000 or booked one-way basic fare plus airline fuel charge, whichever is less for flights having a block time of more than 02 hours.” (para 3.3.2).",
         "The CAR also says: “Each Airline shall appoint a Nodal officer and Appellate Authority to settle passenger grievances in a stipulated time frame.” (para 3.10.4).",
         "Please reply within 15 days.",

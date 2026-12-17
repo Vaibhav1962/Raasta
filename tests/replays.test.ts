@@ -150,14 +150,14 @@ describe("what the book shows for the Delhi fog morning", () => {
   it("06:15 technical, 4 h 30 min: meals now (conditional on the cause), hotel only past 24 h", () => {
     const { v } = get("fog-2");
     expect(v.passTitle).toBe("Meals and refreshments");
-    expect(v.passCondition).toContain("unless the airline shows extraordinary circumstances");
+    expect(v.passCondition).toContain("unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
     expect(v.rows.find((r) => r.kind === "hotel")?.statusLine).toBe("Not yet. Unlocks once the delay is more than 24 hours.");
   });
 
   it("07:05 crew, 3 h notice: up to 7,500 and a refund, conditional", () => {
     const { v } = get("fog-3");
     expect(v.passAmount).toBe("Up to ₹7,500");
-    expect(v.passCondition).toContain("unless the airline shows extraordinary circumstances");
+    expect(v.passCondition).toContain("unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
     expect(v.passNote).toContain("full refund");
   });
 

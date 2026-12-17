@@ -195,7 +195,7 @@ export const hi: Strings = {
       whenOver: "अगर देरी {duration} से ज़्यादा हो",
     },
     conditions: {
-      airline_cannot_show_extraordinary_circumstances: "जब तक एयरलाइन असाधारण परिस्थितियाँ (जैसे मौसम या एयर ट्रैफिक कंट्रोल) साबित न कर दे",
+      unless_extraordinary_circumstances: "जब तक कारण असाधारण परिस्थितियों (CAR 1.4, 1.5) में से एक न हो",
       checked_in_on_time: "अगर आपने समय पर चेक-इन किया हो",
       hotel_when_necessary: "ज़रूरत होने पर",
       reported_for_original_flight: "अगर आप अपनी मूल उड़ान के लिए पहुँच चुके थे",
@@ -204,7 +204,7 @@ export const hi: Strings = {
       denied_due_to_overbooking: "अगर आपको इसलिए रोका गया कि उड़ान ओवरबुक थी",
     },
     conditionsShort: {
-      airline_cannot_show_extraordinary_circumstances: "अगर कारण एयरलाइन का अपना है",
+      unless_extraordinary_circumstances: "अगर कारण एयरलाइन का अपना है",
       checked_in_on_time: "अगर समय पर चेक-इन किया",
       hotel_when_necessary: "ज़रूरत होने पर",
       reported_for_original_flight: "अगर मूल उड़ान के लिए पहुँच चुके थे",

@@ -15,7 +15,7 @@ describe("the pass for a conditional cash entitlement", () => {
     const v = view(sample);
     expect(v.tone).toBe("owed");
     expect(v.passTitle).toBe("Compensation");
-    expect(v.passCondition).toBe("Owed unless the airline shows extraordinary circumstances (such as weather or air traffic control)");
+    expect(v.passCondition).toBe("Owed unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
     expect(v.passAmount).toBe("Up to ₹10,000");
     expect(v.passNote).toBe("With a full refund. Or another flight, if you accept one.");
   });
@@ -23,7 +23,7 @@ describe("the pass for a conditional cash entitlement", () => {
   it("with the fare known the exact figure is still conditional", () => {
     const v = view(cancellation({ noticeMin: 200, blockMin: 170, reason: "operational reasons", fare: 6850 }));
     expect(v.passAmount).toBe("₹6,850");
-    expect(v.passCondition).toContain("unless the airline shows extraordinary circumstances");
+    expect(v.passCondition).toContain("unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
   });
 
   it("explains the figure from the engine’s own numbers", () => {
@@ -89,7 +89,7 @@ describe("delays and denied boarding", () => {
     const v = view(delay({ delayMin: 135, blockMin: 130, checkedIn: true }));
     expect(v.tone).toBe("owed");
     expect(v.passTitle).toBe("Meals and refreshments");
-    expect(v.passCondition).toContain("unless the airline shows extraordinary circumstances");
+    expect(v.passCondition).toContain("unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
   });
 
   it("a long domestic delay names the alternate-flight window from the rules", () => {
@@ -180,7 +180,7 @@ describe("Hindi", () => {
     const v = view(sample, "hi");
     expect(v.passTitle).toBe("मुआवज़ा");
     expect(v.passAmount).toBe("₹10,000 तक");
-    expect(v.passCondition).toMatch(/असाधारण परिस्थितियाँ/);
+    expect(v.passCondition).toMatch(/असाधारण परिस्थितियों/);
     expect(v.why[0]).toBe("आपको रवानगी से 3 घंटे 20 मिनट पहले बताया गया।");
   });
 });

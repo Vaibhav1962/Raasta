@@ -7,7 +7,7 @@
 // Divergences from the book (see also the summary in the commit message):
 //   1,2,3,4,7  Cash is "conditional", not flat. "Operational reasons" and "crew
 //              unavailability" are not in CAR 1.4 or 1.5, so the cause is unclear
-//              and the cash reads "if the airline can't show extraordinary circumstances".
+//              and the cash reads "unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)".
 //   5          No cash, but the basis is 3.3.1/3.3.2 (told 24 hours or more before), not 3.3.4.
 //   6          No cash under 3.3.4 and 1.5. The book's "meals and hotel excused" is 3.4.4,
 //              which is written for delays; for a cancellation the CAR is silent, so meals
@@ -46,7 +46,7 @@ const cases: Case[] = [
       expect(find(o, "refund_or_alternate").status).toBe("owed");
       const cash = find(o, "cash_compensation");
       expect(cash.status).toBe("conditional");
-      expect(cash.conditions).toContain("airline_cannot_show_extraordinary_circumstances");
+      expect(cash.conditions).toContain("unless_extraordinary_circumstances");
       expect(cash.tierId).toBe("3.3.2(c)");
       expect(cash.amount).toMatchObject({ inr: 10000, upTo: true });
       expect(cash.withFullRefund).toBe(true);
@@ -163,7 +163,7 @@ const cases: Case[] = [
       const meals = find(o, "meals");
       expect(meals.threshold).toEqual({ delayMinutes: 120, inclusive: true });
       expect(meals.status).toBe("conditional");
-      expect(meals.conditions).toEqual(["airline_cannot_show_extraordinary_circumstances"]);
+      expect(meals.conditions).toEqual(["unless_extraordinary_circumstances"]);
     },
     bookHolds: (o) => find(o, "meals").status === "owed",
   },

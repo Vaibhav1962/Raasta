@@ -77,7 +77,7 @@ describe("the counter card: conditions are short separate lines", () => {
       expect(t.en.split(" and ").length, t.en).toBe(1);
       expect(t.hi.length).toBeLessThan(110);
     }
-    expect(meals.tails![0]!.en).toMatch(/unless the airline shows extraordinary circumstances/);
+    expect(meals.tails![0]!.en).toMatch(/unless the reason is one of the extraordinary circumstances \(CAR 1\.4, 1\.5\)/);
   });
 });
 
@@ -93,8 +93,8 @@ describe("the counter card", () => {
     const cash = c.blocks.find((b) => b.big)!;
     expect(cash.text.en).toBe("Compensation, together with a full refund:");
     expect(cash.big).toEqual({ en: "Up to ₹10,000", hi: "₹10,000 तक" });
-    expect(cash.tails?.map((x) => x.en)).toEqual(["This applies unless the airline shows extraordinary circumstances (such as weather or air traffic control)."]);
-    expect(cash.tails?.[0]?.hi).toMatch(/^यह लागू है, जब तक एयरलाइन असाधारण परिस्थितियाँ/);
+    expect(cash.tails?.map((x) => x.en)).toEqual(["This applies unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)."]);
+    expect(cash.tails?.[0]?.hi).toMatch(/^यह लागू है, जब तक कारण असाधारण परिस्थितियों \(CAR 1\.4, 1\.5\) में से एक न हो/);
     expect(c.quote?.clauseId).toBe("3.3.2");
     expect(c.quote?.cite.en).toBe("DGCA CAR Section 3, Series M, Part IV, para 3.3.2");
   });

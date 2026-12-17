@@ -96,7 +96,7 @@ export function rowProof(e: Entitlement, o: Outcome, rules: RulesFile): ProofSpe
     }
   }
   for (const c of e.conditions) {
-    if (c === "airline_cannot_show_extraordinary_circumstances") marks.push(KEY.extraordinary);
+    if (c === "unless_extraordinary_circumstances") marks.push(KEY.extraordinary);
     if (c === "checked_in_on_time") marks.push(KEY.checkedIn);
     if (c === "denied_due_to_overbooking") marks.push(KEY.overbooked);
     if (c === "reported_for_original_flight") marks.push(KEY.reportedOriginal);

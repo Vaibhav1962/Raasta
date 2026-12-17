@@ -193,7 +193,7 @@ export const en = {
       whenOver: "If the delay is more than {duration}",
     },
     conditions: {
-      airline_cannot_show_extraordinary_circumstances: "unless the airline shows extraordinary circumstances (such as weather or air traffic control)",
+      unless_extraordinary_circumstances: "unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)",
       checked_in_on_time: "if you checked in on time",
       hotel_when_necessary: "when necessary",
       reported_for_original_flight: "if you had already reported for your original flight",
@@ -202,7 +202,7 @@ export const en = {
       denied_due_to_overbooking: "if you were denied boarding because the flight was oversold",
     },
     conditionsShort: {
-      airline_cannot_show_extraordinary_circumstances: "If the reason is the airline’s",
+      unless_extraordinary_circumstances: "If the reason is the airline’s",
       checked_in_on_time: "If you checked in on time",
       hotel_when_necessary: "When necessary",
       reported_for_original_flight: "If you reported for your original flight",

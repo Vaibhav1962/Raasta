@@ -37,9 +37,9 @@ export function paras(ids: string[]): string {
 /** First-person wording of an open condition; "" when the request already says it. */
 export function conditionPhrase(code: string, e: Entitlement): string {
   switch (code) {
-    case "airline_cannot_show_extraordinary_circumstances": {
+    case "unless_extraordinary_circumstances": {
       const p = paras(e.clauses.map((c) => c.id).filter((id) => EXCUSE.has(id)));
-      return `unless you can show extraordinary circumstances beyond your control${p ? ` (${p})` : ""}`;
+      return `unless the reason is one of the extraordinary circumstances${p ? ` (${p})` : ""}`;
     }
     case "checked_in_on_time":
       return "if I checked in on time";
@@ -96,7 +96,7 @@ export function askLines(i: LetterInput): string[] {
 
     const cite = paras(e.clauses.map((c) => c.id).filter((id) => !EXCUSE.has(id)));
     const conds = [...e.conditions]
-      .sort((a, b) => Number(b === "airline_cannot_show_extraordinary_circumstances") - Number(a === "airline_cannot_show_extraordinary_circumstances"))
+      .sort((a, b) => Number(b === "unless_extraordinary_circumstances") - Number(a === "unless_extraordinary_circumstances"))
       .map((c) => conditionPhrase(c, e))
       .filter(Boolean);
     let text: string;

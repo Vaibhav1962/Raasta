@@ -240,7 +240,7 @@ function CaseCard({ match, text, input, ctx, view, next }: { match: CaseMatch; t
           <>
             <p>{c.plain.extraordinary}</p>
             {technical && <p className="note">{fill(c.plain.technical, { word: technical.phrase })}</p>}
-            {cash?.conditions.includes("airline_cannot_show_extraordinary_circumstances") && <EngineLine view={view} />}
+            {cash?.conditions.includes("unless_extraordinary_circumstances") && <EngineLine view={view} />}
           </>
         )}
         {match.id === "refund_only" &&

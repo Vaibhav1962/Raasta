@@ -76,7 +76,7 @@ const OPEN = new Set(["owed", "conditional"]);
 
 /** The extraordinary-circumstances condition always comes first. */
 export function orderedConditions(codes: string[]): string[] {
-  const first = "airline_cannot_show_extraordinary_circumstances";
+  const first = "unless_extraordinary_circumstances";
   return [...codes].sort((a, b) => Number(b === first) - Number(a === first));
 }
 

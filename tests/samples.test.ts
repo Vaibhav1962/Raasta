@@ -45,7 +45,7 @@ describe("the three start-screen samples", () => {
     expect(d.event).toBe("cancellation");
     expect(d.entitlements.find((e) => e.kind === "cash_compensation")).toMatchObject({ status: "conditional", amount: { inr: 10000, upTo: true } });
     expect(v.passAmount).toBe("Up to ₹10,000");
-    expect(v.passCondition).toContain("unless the airline shows extraordinary circumstances");
+    expect(v.passCondition).toContain("unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)");
   });
 
   it("the fog delay: meals are excused for the weather, nothing is owed yet, and it says why", () => {

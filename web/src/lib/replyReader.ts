@@ -269,7 +269,7 @@ function cashSentence(i: LetterInput, e: Entitlement): string {
   const money = `${a.upTo ? "up to " : ""}${fmtRs(a.inr)}`;
   const cite = paras(e.clauses.map((c) => c.id).filter((id) => !["1.4", "1.5", "3.4.4"].includes(id)));
   const conds = [...e.conditions]
-    .sort((x, y) => Number(y === "airline_cannot_show_extraordinary_circumstances") - Number(x === "airline_cannot_show_extraordinary_circumstances"))
+    .sort((x, y) => Number(y === "unless_extraordinary_circumstances") - Number(x === "unless_extraordinary_circumstances"))
     .map((c) => conditionPhrase(c, e))
     .filter(Boolean);
   return `${cite ? `${cite[0]!.toUpperCase()}${cite.slice(1)}` : "The CAR"} provides compensation of ${money}${e.withFullRefund ? " in addition to the full refund" : ""}${conds.length ? `, ${conds.join(" and ")}` : ""}.`;
