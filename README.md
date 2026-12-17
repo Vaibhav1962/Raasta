@@ -34,6 +34,20 @@ If the page does not load: read the address Vite prints (it is `http://127.0.0.1
 
 The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser until the `/decide` endpoint exists. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
 
+## Screenshot reading
+
+"Upload a screenshot instead" reads an airline message from a picture, in the browser, in English and Hindi. The picture is shrunk to 1,600 px wide in memory, read by Tesseract.js and dropped: it is never uploaded or stored. The passenger sees the text, with the words the reader was unsure of marked, and corrects it before anything is decided.
+
+Nothing is fetched from a CDN. The worker script and WebAssembly core are served from `node_modules` by a small Vite plugin (`web/vite.config.ts`), and the language data is committed in `web/public/tessdata/`; see `web/public/tessdata/NOTICE.txt` for its source, checksums and licence.
+
+## Credits and licences
+
+- [Tesseract.js](https://github.com/naptha/tesseract.js) 7.0.0 and tesseract.js-core: Apache License 2.0. The OCR engine inside the core is [Tesseract OCR](https://github.com/tesseract-ocr/tesseract), Apache License 2.0.
+- Language data `eng.traineddata` and `hin.traineddata`, unmodified, from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast): Apache License 2.0.
+- Fonts, self-hosted through Fontsource: [Martel](https://fonts.google.com/specimen/Martel) by Dan Reynolds and [Mukta](https://fonts.google.com/specimen/Mukta) by Ek Type, both SIL Open Font License 1.1.
+- React, React Router and Vite: MIT.
+- AI tool used to build this project: Claude Code (Anthropic).
+
 ## Docker
 
 An isolated environment with Node 24 and every dependency installed from the lockfiles, independent of what is on your machine:

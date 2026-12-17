@@ -293,6 +293,22 @@ export const en = {
     noReason: "Reason not given",
     source: "Source",
   },
+  ocr: {
+    upload: "Upload a screenshot instead",
+    privacy: "Your screenshot is read on this device. It is never uploaded or stored.",
+    reading: "Reading your screenshot...",
+    reviewTitle: "Is this what the screenshot says?",
+    reviewNote: "We read this from your screenshot. Fix anything that’s wrong before we check it.",
+    lowCount: "Words we weren’t sure of are marked: {n}.",
+    lowNone: "We were sure of every word, but read it through anyway.",
+    previewLabel: "What we read, with uncertain words marked",
+    fixLabel: "Fix it here",
+    use: "Use this text",
+    another: "Choose another screenshot",
+    noText: "We couldn’t read any text in that picture. Crop it to the airline’s message, or paste the message instead.",
+    notImage: "That file isn’t a picture. Choose a screenshot.",
+    failed: "We couldn’t read that screenshot. Paste the message instead.",
+  },
 };
 
 export type Strings = typeof en;

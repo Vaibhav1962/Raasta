@@ -11,6 +11,8 @@ import { SAMPLES_ID, runSample, sampleList, type Sample } from "../lib/samples";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
+import { LOW_CONFIDENCE, OcrError, lowConfidenceWords, readScreenshot } from "../lib/ocr";
+import { OcrReview } from "../ui/OcrReview";
 import { Pass } from "../ui/Pass";
 import { TrustLine } from "../ui/TrustLine";
 
@@ -22,6 +24,9 @@ export function Start() {
   const [reading, setReading] = useState(false);
   const [notFlight, setNotFlight] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  type Ocr = { kind: "idle" } | { kind: "reading"; progress: number } | { kind: "review"; text: string; low: string[] } | { kind: "error"; message: string };
+  const [ocr, setOcr] = useState<Ocr>({ kind: "idle" });
   const empty = message.trim().length === 0;
   const days = replayDays();
 
@@ -56,18 +61,33 @@ export function Start() {
     navigate("/result", { state: { reveal: true } });
   }
 
-  async function check() {
+  async function check(text: string = message) {
     setReading(true);
     setNotFlight(false);
-    const parsed = await extractFields(message);
+    const parsed = await extractFields(text);
     setReading(false);
     if (!parsed.looksLikeFlightMessage) {
       setNotFlight(true);
-      return;
+      return false;
     }
     const { form, sources } = formFromParsed(parsed);
-    claim.begin(message, parsed, form, sources);
+    claim.begin(text, parsed, form, sources);
     navigate("/check");
+    return true;
+  }
+
+  // A screenshot is read on this device, shown for correction, and only then treated as a message.
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    setNotFlight(false);
+    setOcr({ kind: "reading", progress: 0 });
+    try {
+      const result = await readScreenshot(file, (progress) => setOcr({ kind: "reading", progress }));
+      setOcr({ kind: "review", text: result.text, low: lowConfidenceWords(result.words, LOW_CONFIDENCE) });
+    } catch (e) {
+      const kind = e instanceof OcrError ? e.kind : "failed";
+      setOcr({ kind: "error", message: kind === "not_image" ? s.ocr.notImage : kind === "no_text" ? s.ocr.noText : s.ocr.failed });
+    }
   }
 
   return (
@@ -107,29 +127,73 @@ export function Start() {
           </div>
         )}
         <h1 className="start__title">{s.start.title}</h1>
-        <label htmlFor="message" className="start__label">
-          {s.start.title}
-        </label>
-        <textarea
-          id="message"
-          ref={box}
-          className="field-text"
-          value={message}
-          onChange={(e) => {
-            setMessage(e.target.value);
-            setNotFlight(false);
-          }}
-          placeholder={s.start.messagePlaceholder}
-          aria-describedby={notFlight ? "not-flight" : undefined}
-        />
-        {notFlight && (
-          <p id="not-flight" className="error" role="alert">
-            {s.start.notFlight}
+        {ocr.kind === "review" ? (
+          <OcrReview
+            text={ocr.text}
+            low={ocr.low}
+            onText={(t) => setOcr({ kind: "review", text: t, low: ocr.low })}
+            onUse={async () => {
+              setMessage(ocr.text);
+              if (await check(ocr.text)) setOcr({ kind: "idle" });
+            }}
+            onAnother={() => fileInput.current?.click()}
+          />
+        ) : (
+          <>
+            <label htmlFor="message" className="start__label">
+              {s.start.title}
+            </label>
+            <textarea
+              id="message"
+              ref={box}
+              className="field-text"
+              value={message}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                setNotFlight(false);
+              }}
+              placeholder={s.start.messagePlaceholder}
+              aria-describedby={notFlight ? "not-flight" : undefined}
+            />
+            {notFlight && (
+              <p id="not-flight" className="error" role="alert">
+                {s.start.notFlight}
+              </p>
+            )}
+            <Button type="button" disabled={empty || reading || ocr.kind === "reading"} onClick={() => check()}>
+              {reading ? s.start.reading : s.start.check}
+            </Button>
+          </>
+        )}
+        {ocr.kind === "reading" && (
+          <p className="note" role="status">
+            {s.ocr.reading} {Math.round(ocr.progress * 100)}%
           </p>
         )}
-        <Button type="button" disabled={empty || reading} onClick={check}>
-          {reading ? s.start.reading : s.start.check}
-        </Button>
+        {ocr.kind === "error" && (
+          <p className="error" role="alert">
+            {ocr.message}
+          </p>
+        )}
+        {ocr.kind !== "review" && (
+          <div className="upload">
+            <button type="button" className="link-action" disabled={ocr.kind === "reading"} onClick={() => fileInput.current?.click()}>
+              {s.ocr.upload}
+            </button>
+            <p className="small">{s.ocr.privacy}</p>
+          </div>
+        )}
+        <input
+          ref={fileInput}
+          type="file"
+          accept="image/*"
+          hidden
+          data-testid="screenshot"
+          onChange={(e) => {
+            void onFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
 
         <section aria-labelledby="samples-title" className="samples">
           <h2 id="samples-title" className="section-title">

@@ -1,10 +1,47 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+
+/**
+ * The screenshot reader (Tesseract.js) needs its worker script and its WebAssembly core. By default it
+ * fetches them from a CDN; Raasta serves them itself. They are read from node_modules, so nothing
+ * generated is committed: the dev server answers /tesseract/* and the build emits the same files.
+ * Only the "lstm" builds are needed (the language data is LSTM-only); the loader picks by CPU features.
+ */
+const OCR_FILES: Record<string, string> = {
+  "tesseract/worker.min.js": "node_modules/tesseract.js/dist/worker.min.js",
+  "tesseract/core/tesseract-core-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js",
+  "tesseract/core/tesseract-core-simd-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
+  "tesseract/core/tesseract-core-relaxedsimd-lstm.wasm.js": "node_modules/tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js",
+};
+
+function ocrAssets(): Plugin {
+  return {
+    name: "raasta-ocr-assets",
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const file = OCR_FILES[(req.url ?? "").split("?")[0]!.replace(/^\//, "")];
+        if (!file) return next();
+        res.setHeader("Content-Type", "text/javascript");
+        res.end(readFileSync(resolve(here, file)));
+      });
+    },
+    generateBundle() {
+      for (const [fileName, src] of Object.entries(OCR_FILES)) {
+        this.emitFile({ type: "asset", fileName, source: readFileSync(resolve(here, src)) });
+      }
+    },
+  };
+}
 
 // The rules engine in ../rules has no AWS imports, so the app can run it directly
 // until the /decide endpoint exists. Vite must be allowed to read the repo root.
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), ocrAssets()],
   server: {
     // Listen on IPv4 loopback explicitly. Left alone, Vite on Windows can bind only to ::1, and then
     // http://127.0.0.1:5173 is refused. Both http://localhost:5173 and http://127.0.0.1:5173 work with

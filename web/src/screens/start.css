@@ -190,3 +190,28 @@
   text-align: left;
   cursor: pointer;
 }
+
+.upload {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.ocr-review {
+  display: grid;
+  gap: var(--s-3);
+}
+
+/* What the screenshot said, with the words the reader was unsure of marked. */
+.ocr-preview {
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--hairline);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ocr-low {
+  background: var(--sodium-wash);
+  color: var(--night);
+  border-bottom: 2px dotted var(--night);
+}
