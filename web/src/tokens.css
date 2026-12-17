@@ -1,56 +1,69 @@
 /*
   Raasta design tokens: the only place a colour, size or space is defined.
 
-  Colours are the build book's seven and nothing else. The two "wash" values below are
-  translucent mixes of those same colours (Night for hairlines, Sodium and Haze for tints),
-  so no eighth colour exists.
+  This is the "Raasta - Desktop" design (made in Claude Design): a dark airport-night hero with a
+  split-flap departure board, white rounded cards on a Paper page, Sodium as the one accent and
+  pill-shaped controls. It replaces the build book's look; the colour names are the book's, and
+  the "wash" values are translucent mixes of them.
 
-  Haze and Verified fall under 4.5:1 on Fog, so they are used on Paper only. Every screen is
-  a Paper column; Fog is only ever the browser background around it. Deadline is for dates and
-  deadlines only. Sodium fills a surface only on the pass.
+  Haze and Verified are for Paper and white only. Deadline is for dates and deadlines only. Sodium text
+  is used on Night only (it is too light for text on Paper); on Paper it is a fill, an underline or a ring.
 */
 :root {
-  --fog: #e4e9ee; /* page background */
-  --paper: #f7f9fa; /* surfaces */
-  --night: #182235; /* text, primary button */
-  --haze: #627085; /* secondary text, on Paper only */
+  --fog: #e4e9ee;
+  --paper: #f7f9fa; /* the page */
+  --white: #ffffff; /* cards */
+  --night: #182235; /* text, header on the hero, the counter */
+  --night-deep: #111a2b; /* the departure board */
+  --night-raised: #222d44; /* a board tile, a raised panel on Night */
+  --night-soft: #2a3a57; /* the lowest part of the hero */
+  --haze: #627085; /* secondary text, on Paper and white */
+  --haze-on-night: #aab4c6; /* secondary text on Night */
   --sodium: #f0a033; /* what you're owed, the one accent */
-  --verified: #2e7a58; /* checked by rules, on Paper only */
+  --verified: #2e7a58; /* checked by rules, on Paper and white */
   --deadline: #b3432b; /* dates and deadlines only */
 
   --hairline: color-mix(in srgb, var(--night) 14%, transparent);
+  --hairline-strong: color-mix(in srgb, var(--night) 28%, transparent);
+  --hairline-on-night: color-mix(in srgb, var(--paper) 18%, transparent);
   --sodium-wash: color-mix(in srgb, var(--sodium) 22%, transparent);
-  --haze-wash: color-mix(in srgb, var(--haze) 30%, transparent); /* the grey pass */
+  --haze-wash: color-mix(in srgb, var(--haze) 30%, transparent);
+  --paper-wash: color-mix(in srgb, var(--night) 5%, var(--paper));
+
+  --hero-gradient: linear-gradient(180deg, var(--night) 0%, #1b2740 60%, var(--night-soft) 100%);
 
   --font-heading: "Martel", Georgia, "Times New Roman", serif;
   --font-body: "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Type scale, mobile first. Martel for headings and every rupee amount; Mukta for the rest. */
-  --t-title: 26px; /* Martel 800 */
-  --t-title-wide: 34px;
-  --t-display: 44px; /* start page promise, desktop only */
+  --t-title: 28px; /* Martel 800 */
+  --t-title-wide: 38px;
+  --t-display: 52px; /* the hero promise, desktop */
+  --t-display-small: 34px;
   --t-amount: clamp(34px, 9.4vw, 40px); /* Martel 900 */
-  --t-headline: 26px; /* Martel 900, a pass with no amount */
-  --t-section: 15px; /* Mukta 700 */
+  --t-headline: 26px;
+  --t-section: 17px; /* Martel 700 */
   --t-body: 15px; /* Mukta 400 */
-  --t-small: 13px; /* Mukta 400 */
-  --t-tag: 11px; /* Mukta 600 */
-  --t-letter: 14px; /* Martel 400: a letter reads as a document */
-  --t-card-hi: 26px; /* counter card, Hindi, Martel 800 */
-  --t-card-en: 17px; /* counter card, English, Mukta 600 */
-  --t-card-label: 15px; /* counter card, "for the airline staff" */
-  --t-card-amount: 40px; /* counter card amount, Martel 900 */
+  --t-lead: 17px;
+  --t-small: 13px;
+  --t-tag: 11px;
+  --t-letter: 15px; /* Martel 400: a letter reads as a document */
+  --t-card-hi: 26px; /* counter card, primary language, Martel 800 */
+  --t-card-en: 17px;
+  --t-card-label: 14px;
+  --t-card-amount: 40px;
   --t-card-amount-en: 20px;
   --t-card-tail-hi: 19px;
   --t-card-tail-en: 15px;
-  --t-stub-flight: 16px; /* the pass stub, Martel 800 */
-  --t-wordmark: 22px; /* Martel 800 */
+  --t-stub-flight: 16px;
+  --t-wordmark: 22px;
+  --t-tile: 18px; /* a character on the departure board */
 
   --lh-body: 1.55;
-  --lh-body-hi: 1.75; /* Devanagari needs room for its headline and matras */
+  --lh-body-hi: 1.75;
   --lh-head: 1.25;
   --lh-head-hi: 1.45;
-  --lh-letter: 1.65;
+  --lh-letter: 1.7;
 
   /* Space, in 4 px steps */
   --s-1: 4px;
@@ -60,10 +73,16 @@
   --s-5: 24px;
   --s-6: 32px;
   --s-7: 48px;
+  --s-8: 72px;
 
-  --radius: 10px; /* every control; the pass has square corners */
+  --radius: 12px; /* inputs, small panels */
+  --radius-lg: 20px; /* cards */
+  --radius-xl: 28px; /* the hero board, the counter card */
+  --radius-pill: 999px; /* buttons, chips, the language switch */
+  --shadow-card: 0 18px 40px -22px color-mix(in srgb, var(--night) 45%, transparent);
+  --shadow-soft: 0 6px 18px -12px color-mix(in srgb, var(--night) 35%, transparent);
   --column: 440px;
-  --wide: 1200px;
+  --wide: 1100px;
   --measure: 68ch;
   --target: 44px;
 }

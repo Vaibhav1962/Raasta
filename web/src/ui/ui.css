@@ -1,53 +1,146 @@
-/* The page: a Paper column. Fog is only the browser background around it. */
+/* The page: Paper, full width. Each screen's content sits in a centred column. */
 .app {
   min-height: 100vh;
 }
 
 .page {
   min-height: 100vh;
-  max-width: var(--column);
-  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
   background: var(--paper);
+}
+
+.page > main {
+  flex: 1 0 auto;
 }
 
 .sheet {
   display: grid;
-  gap: var(--s-5);
-  padding: var(--s-2) var(--s-4) var(--s-6);
+  gap: var(--s-6);
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: var(--s-4) var(--s-4) var(--s-8);
+  align-content: start;
 }
 
-/* Header: Back and the language pill on inner screens; the wordmark on the start and follow-up screens. */
+/* ---- Header: the mark and name, two links, the language switch ---- */
 .top {
+  background: var(--paper);
+}
+
+.top--dark {
+  background: var(--night);
+  color: var(--paper);
+}
+
+.top__in {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: var(--s-3) var(--s-4);
+  min-height: 68px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
   gap: var(--s-3);
-  min-height: 60px;
-  padding: var(--s-2) var(--s-4);
+  min-height: var(--target);
+  color: inherit;
+  text-decoration: none;
+}
+
+.logo__mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--night);
+  color: var(--sodium);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.top--dark .logo__mark {
+  background: var(--night-raised);
+}
+
+.logo__name {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: var(--t-wordmark);
 }
 
 .top__right {
   display: flex;
   align-items: center;
-  gap: var(--s-4);
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
 }
 
-.wordmark {
+.top__link {
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: var(--t-wordmark);
-  color: var(--night);
+  font-weight: 600;
   text-decoration: none;
+}
+
+.top__link:hover,
+.top__link[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--sodium);
+  text-decoration-thickness: 2px;
+}
+
+/* The language switch: two segments in a pill, the active one filled with Sodium. */
+.lang-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+}
+
+.top--dark .lang-switch {
+  border-color: var(--hairline-on-night);
+}
+
+.lang-switch__opt {
+  min-height: 38px;
+  min-width: 64px;
+  padding: 0 var(--s-4);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang-switch__opt[aria-pressed="true"] {
+  background: var(--sodium);
+  color: var(--night);
+}
+
+/* Back: a quiet link above the screen's title. */
+.crumb {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: var(--s-1) var(--s-4) 0;
 }
 
 .back {
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
-  padding: 0 var(--s-2) 0 0;
+  padding: 0;
   background: none;
   border: 0;
   color: var(--haze);
@@ -55,41 +148,53 @@
   cursor: pointer;
 }
 
-.top__link {
-  display: none;
+/* ---- Footer ---- */
+.foot {
+  background: var(--night);
+  color: var(--paper);
+}
+
+.foot__in {
+  display: flex;
   align-items: center;
-  min-height: var(--target);
-  font-weight: 600;
-  text-decoration: none;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3) var(--s-6);
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: var(--s-5) var(--s-4);
 }
 
-.lang-toggle {
-  min-height: var(--target);
-  min-width: var(--target);
-  padding: 0 var(--s-4);
-  background: transparent;
-  border: 1px solid var(--night);
-  border-radius: var(--radius);
-  font-weight: 600;
-  cursor: pointer;
+.foot p {
+  color: color-mix(in srgb, var(--paper) 88%, transparent);
 }
 
-/* Buttons: Night fill, Paper text, one radius, full width. Each says exactly what happens. */
+.foot__tag {
+  font-weight: 700;
+  color: var(--sodium) !important;
+}
+
+/* ---- Buttons: pills. Sodium for the main action, an outline for the others ---- */
 .btn {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
   width: 100%;
-  min-height: 48px;
-  padding: var(--s-3) var(--s-4);
-  border-radius: var(--radius);
+  min-height: 50px;
+  padding: var(--s-3) var(--s-5);
+  border-radius: var(--radius-pill);
   border: 1.5px solid var(--night);
   font-weight: 700;
   text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .btn--primary {
-  background: var(--night);
-  color: var(--paper);
+  background: var(--sodium);
+  border-color: var(--sodium);
+  color: var(--night);
 }
 
 .btn--secondary {
@@ -97,13 +202,26 @@
   color: var(--night);
 }
 
-/* Disabled keeps Night text (never Haze, which is not allowed on Fog) and loses its strength. */
+.btn--dark {
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--paper);
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
 .btn:disabled {
   background: transparent;
   border-color: var(--hairline);
   color: var(--night);
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.btn--auto {
+  width: auto;
 }
 
 /* A plain underlined action: Close, Open, Replay. */
@@ -122,21 +240,25 @@
 
 .small {
   font-size: var(--t-small);
-  color: var(--haze); /* Haze is for Paper only, and every screen is Paper */
+  color: var(--haze);
 }
 
 .field-text {
   display: block;
   width: 100%;
-  padding: var(--s-3);
-  background: var(--paper);
-  border: 1px solid var(--night);
-  border-radius: var(--radius);
-  line-height: 1.5;
+  padding: var(--s-4);
+  background: var(--white);
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  line-height: 1.55;
+}
+
+.field-text:focus {
+  border-color: var(--night);
 }
 
 textarea.field-text {
-  min-height: 168px;
+  min-height: 132px;
   resize: vertical;
 }
 
@@ -169,24 +291,38 @@ textarea.field-text {
 }
 
 @media (min-width: 960px) {
-  /* The start page fills the window in Paper, with its content centred at 1200 px (page 14). Every other
-     screen is a single 440 px Paper column that runs the full height of the window, on Fog either side. */
-  .page--wide {
-    max-width: none;
-    margin: 0;
+  .sheet {
+    padding-inline: var(--s-5);
   }
 
-  .page--wide > .top,
-  .page--wide > .sheet {
-    width: min(100%, var(--wide));
-    margin-inline: auto;
+  .top__in,
+  .foot__in,
+  .crumb {
+    padding-inline: var(--s-5);
   }
 
-  .page--wide > .top {
-    padding: var(--s-4) var(--s-7);
+  .actions {
+    grid-template-columns: repeat(auto-fit, minmax(220px, max-content));
+    align-items: start;
+  }
+
+  .btn {
+    width: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .top__right {
+    gap: var(--s-1) var(--s-4);
   }
 
   .top__link {
-    display: inline-flex;
+    font-size: var(--t-small);
   }
+}
+
+.top__nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-5);
 }

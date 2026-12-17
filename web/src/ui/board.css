@@ -1,0 +1,105 @@
+/* A departures board. One tile per character; the seam across each tile is the flap. */
+.board {
+  container-type: inline-size;
+  padding: var(--s-4);
+  border-radius: var(--radius-xl);
+}
+
+.board--dark {
+  background: var(--night-deep);
+  color: var(--sodium);
+  border: 1px solid var(--hairline-on-night);
+}
+
+.board--light {
+  background: var(--paper-wash);
+  color: var(--night);
+  border: 1px solid var(--hairline);
+}
+
+.board--compact {
+  padding: var(--s-3);
+  border-radius: var(--radius-lg);
+}
+
+.board__head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--haze-on-night);
+}
+
+.board__rows {
+  --tile: clamp(13px, 4.1cqw, 30px);
+  display: grid;
+  gap: calc(var(--tile) * 0.45);
+}
+
+.board--hero .board__rows {
+  --tile: clamp(12px, 3.5cqw, 34px);
+}
+
+.board--compact .board__rows {
+  --tile: clamp(11px, 3.4cqw, 22px);
+}
+
+.board__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--tile) * 0.3) calc(var(--tile) * 0.9);
+}
+
+.board__word {
+  display: inline-flex;
+  gap: calc(var(--tile) * 0.1);
+}
+
+.board__tile {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--tile);
+  height: calc(var(--tile) * 1.4);
+  padding: 0 calc(var(--tile) * 0.08);
+  border-radius: calc(var(--tile) * 0.14);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: calc(var(--tile) * 0.86);
+  line-height: 1;
+  background-image: linear-gradient(to bottom, transparent calc(50% - 0.5px), color-mix(in srgb, var(--night-deep) 70%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--night-deep) 70%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+.board--dark .board__tile {
+  background-color: var(--night-raised);
+}
+
+.board--light .board__tile {
+  background-color: var(--white);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  background-image: linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--hairline) calc(50% - 0.5px), var(--hairline) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+.board__row--dim {
+  opacity: 0.78;
+}
+
+.board--flipped .board__tile {
+  animation: flap 0.42s ease-in-out both;
+  animation-delay: calc(min(var(--i), 40) * 14ms);
+}
+
+@keyframes flap {
+  0% {
+    transform: rotateX(0deg);
+  }
+  45% {
+    transform: rotateX(-88deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}

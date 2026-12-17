@@ -50,6 +50,8 @@ export interface ResultView {
   passTitle: string;
   /** Conditional wording, shown directly above the amount. */
   passCondition?: string;
+  /** The same condition(s) in a few words each, for a departures board. One entry per condition. */
+  passConditionShort?: string[];
   passAmount?: string;
   passNote?: string;
   /** The honest-case sentence for a cancellation that pays no cash. */
@@ -73,6 +75,11 @@ const OPEN = new Set(["owed", "conditional"]);
 export function orderedConditions(codes: string[]): string[] {
   const first = "airline_cannot_show_extraordinary_circumstances";
   return [...codes].sort((a, b) => Number(b === first) - Number(a === first));
+}
+
+export function conditionShort(codes: string[], s: Strings): string[] {
+  const table = s.result.conditionsShort as Record<string, string>;
+  return orderedConditions(codes).map((c) => table[c] ?? c);
 }
 
 export function conditionText(codes: string[], s: Strings): string {
@@ -226,7 +233,9 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     view = {
       tone: "owed",
       passTitle: r.pass.compensation,
-      ...(cash.status === "conditional" ? { passCondition: fill(r.owedIf, { conditions: conditionText(cash.conditions, s) }) } : {}),
+      ...(cash.status === "conditional"
+        ? { passCondition: fill(r.owedIf, { conditions: conditionText(cash.conditions, s) }), passConditionShort: conditionShort(cash.conditions, s) }
+        : {}),
       passAmount: fill(cash.amount.upTo ? r.pass.upTo : r.pass.exact, { amount: fmtRupees(cash.amount.inr) }),
       ...(cash.withFullRefund ? { passNote: r.pass.withRefund } : {}),
     };
@@ -248,7 +257,9 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     view = {
       tone: "owed",
       passTitle: titleFor(firstOpen, s, lang, lim),
-      ...(firstOpen.status === "conditional" ? { passCondition: fill(r.owedIf, { conditions: conditionText(firstOpen.conditions, s) }) } : {}),
+      ...(firstOpen.status === "conditional"
+        ? { passCondition: fill(r.owedIf, { conditions: conditionText(firstOpen.conditions, s) }), passConditionShort: conditionShort(firstOpen.conditions, s) }
+        : {}),
     };
   } else {
     view = { tone: "none", passTitle: r.pass.nothingYet };

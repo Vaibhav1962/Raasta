@@ -10,7 +10,7 @@ html {
 
 body {
   margin: 0;
-  background: var(--fog);
+  background: var(--paper);
   color: var(--night);
   font-family: var(--font-body);
   font-size: var(--t-body);
@@ -29,7 +29,9 @@ h3,
 p,
 ul,
 ol,
-blockquote {
+blockquote,
+dl,
+dd {
   margin: 0;
 }
 
@@ -72,6 +74,13 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--night);
   outline-offset: 2px;
+}
+
+.on-night :focus-visible,
+.hero :focus-visible,
+.top--dark :focus-visible,
+.foot :focus-visible {
+  outline-color: var(--sodium);
 }
 
 .visually-hidden {

@@ -9,6 +9,7 @@ interface LangValue {
   lang: Lang;
   s: Strings;
   toggle: () => void;
+  setLang: (l: Lang) => void;
 }
 
 const LangContext = createContext<LangValue | null>(null);
@@ -37,7 +38,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const toggle = useCallback(() => setLang((l) => (l === "en" ? "hi" : "en")), []);
-  const value = useMemo<LangValue>(() => ({ lang, s: lang === "en" ? en : hi, toggle }), [lang, toggle]);
+  const value = useMemo<LangValue>(() => ({ lang, s: lang === "en" ? en : hi, toggle, setLang }), [lang, toggle]);
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
 }
 

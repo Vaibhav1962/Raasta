@@ -1,199 +1,148 @@
-/* Start. Mobile: one job, paste. From 960 px: the promise on the left, the working product on the right. */
-.start__promise,
-.start__label,
-.start__example {
-  display: none;
-}
-
-.start__product {
-  display: grid;
-  gap: var(--s-4);
-}
-
-.start__title {
-  font-size: var(--t-title);
-}
-
-.points {
-  display: grid;
-  gap: var(--s-3);
-  margin: 0;
-  padding: var(--s-4) 0 0;
-  list-style: none;
-  border-top: 1px solid var(--hairline);
-}
-
-.points strong {
+/* Start: a Night hero with a departures board, then Paper sections. */
+.start {
   display: block;
 }
 
-.points span {
-  color: var(--haze);
+.hero {
+  position: relative;
+  overflow: hidden;
+  color: var(--paper);
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--sodium) 20%, transparent), transparent 70%),
+    var(--hero-gradient);
 }
 
-/* The two real days: title and date on the left, a plain underlined link on the right. */
-.real-days {
+.hero__in {
+  position: relative;
   display: grid;
-  gap: var(--s-1);
-  padding-top: var(--s-2);
+  justify-items: center;
+  gap: var(--s-5);
+  width: min(100%, 860px);
+  margin-inline: auto;
+  padding: var(--s-6) var(--s-4) var(--s-7);
+  text-align: center;
 }
 
-.day-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--hairline);
+.hero h1 {
+  font-size: var(--t-display-small);
+  line-height: 1.15;
+  text-align: center;
+  max-width: 16em;
 }
 
-.day-list li {
-  border-bottom: 1px solid var(--hairline);
+html[lang="hi"] .hero h1 {
+  line-height: 1.4;
 }
 
-.day-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 0 var(--s-3);
-  min-height: 56px;
-  padding: var(--s-2) 0;
-  color: var(--night);
-  text-decoration: none;
+.hero__sub {
+  color: var(--haze-on-night);
+  font-size: var(--t-lead);
+  max-width: 34em;
 }
 
-.day-row__title {
-  font-weight: 700;
+.hero__board {
+  width: 100%;
+  text-align: left;
 }
 
-.day-row__date {
-  grid-column: 1;
-  font-size: var(--t-small);
-  color: var(--haze);
-}
-
-.day-row__go {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@media (min-width: 960px) {
-  .sheet--start {
-    grid-template-columns: minmax(0, 1fr) 460px;
-    gap: var(--s-7);
-    align-items: start;
-    padding: var(--s-5) var(--s-7) var(--s-7);
-    min-height: calc(100vh - 92px); /* the page, not a card, fills the window */
-  }
-
-  .start__promise {
-    display: grid;
-    gap: var(--s-4);
-  }
-
-  .start__promise h1 {
-    font-size: var(--t-display);
-    line-height: 1.12;
-    max-width: 12em;
-  }
-
-  html[lang="hi"] .start__promise h1 {
-    line-height: 1.4;
-  }
-
-  .start__buttons {
-    display: flex;
-    gap: var(--s-3);
-  }
-
-  .start__buttons .btn {
-    width: auto;
-    padding-inline: var(--s-5);
-    text-decoration: none;
-  }
-
-  /* The product sits in a Fog panel, as in the book. */
-  .start__product {
-    padding: var(--s-5);
-    background: var(--fog);
-  }
-
-  .start__title,
-  .real-days {
-    display: none;
-  }
-
-  .start__label {
-    display: block;
-    font-weight: 700;
-  }
-
-  .start__example {
-    display: grid;
-    gap: var(--s-3);
-  }
-
-  .points {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--s-4);
-  }
-}
-
-.example-lines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--hairline);
-}
-
-.example-lines li {
-  padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--hairline);
-  font-size: var(--t-small);
-}
-
-@media (min-width: 960px) {
-  /* The panel is Fog, so Haze is not allowed in it. */
-  .start__product .small,
-  .start__product .row__note {
-    color: var(--night);
-  }
-
-  .start__product .pass {
-    --notch: var(--fog);
-  }
-}
-
-/* One-tap samples: plain outlined buttons, each labelled as a sample. */
-.samples {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.chips {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.chip {
+.hero__actions {
   display: flex;
+  justify-content: center;
+}
+
+.hero__samples {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2) var(--s-2);
+}
+
+.hero__note {
+  color: var(--haze-on-night);
+  font-size: var(--t-small);
+  max-width: 44em;
+}
+
+/* Airport light poles, either side of the board. Decoration only. */
+.hero__pole {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 200px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 40%, transparent), transparent);
+  display: none;
+}
+
+.hero__pole::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--sodium);
+  box-shadow: 0 0 36px 12px color-mix(in srgb, var(--sodium) 45%, transparent);
+}
+
+.hero__pole--l {
+  left: 11%;
+}
+
+.hero__pole--r {
+  right: 11%;
+}
+
+/* Chips: pill-shaped. On Night they are outlined with Paper text. */
+.chip {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
   min-height: var(--target);
-  padding: var(--s-2) var(--s-3);
+  padding: var(--s-2) var(--s-4);
   background: transparent;
-  border: 1.5px solid var(--night);
-  border-radius: var(--radius);
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 
-.upload {
+.chip--night {
+  border-color: var(--hairline-on-night);
+  color: var(--paper);
+  background: color-mix(in srgb, var(--paper) 6%, transparent);
+}
+
+.chip--night:hover,
+.chip--night:focus-visible {
+  border-color: var(--sodium);
+}
+
+/* ---- Paste ---- */
+.paste__in,
+.how__in,
+.decide__in {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-4);
+  width: min(100%, 860px);
+  margin-inline: auto;
+  padding: var(--s-6) var(--s-4);
+}
+
+.paste h2,
+.decide h2 {
+  font-size: var(--t-headline);
+}
+
+.paste__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.paste__actions .btn {
+  width: auto;
+  flex: 1 1 220px;
 }
 
 .ocr-review {
@@ -203,8 +152,10 @@
 
 /* What the screenshot said, with the words the reader was unsure of marked. */
 .ocr-preview {
-  padding: var(--s-3) var(--s-4);
+  padding: var(--s-4);
+  background: var(--white);
   border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -214,4 +165,119 @@
   background: var(--sodium-wash);
   color: var(--night);
   border-bottom: 2px dotted var(--night);
+}
+
+/* ---- Three steps ---- */
+.how {
+  background: var(--white);
+  border-block: 1px solid var(--hairline);
+}
+
+.how__steps {
+  display: grid;
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how__step {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+
+.how__n {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--night);
+  color: var(--sodium);
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+.how__step h3 {
+  font-size: var(--t-headline);
+}
+
+/* ---- The one question ---- */
+.decide__in {
+  justify-items: center;
+  text-align: center;
+}
+
+.decide h2,
+.decide .decide__q {
+  text-align: center;
+}
+
+.decide__q {
+  padding: var(--s-3) var(--s-5);
+  background: var(--night);
+  color: var(--paper);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+}
+
+.decide__branches {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  text-align: left;
+}
+
+.decide__card {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  padding: var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.decide__when {
+  color: var(--haze);
+  font-weight: 600;
+}
+
+.decide__then {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: var(--t-section);
+  line-height: 1.4;
+}
+
+@media (min-width: 960px) {
+  .hero__in {
+    padding: var(--s-7) var(--s-5) var(--s-8);
+    gap: var(--s-6);
+  }
+
+  .hero h1 {
+    font-size: var(--t-display);
+  }
+
+  .hero__pole {
+    display: block;
+  }
+
+  .how__steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-6);
+  }
+
+  .decide__branches {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .paste__in,
+  .how__in,
+  .decide__in {
+    padding-block: var(--s-7);
+  }
 }

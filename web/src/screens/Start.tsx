@@ -1,19 +1,19 @@
-import { useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { deviceToday, extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
 import { describeOutcome } from "../lib/describe";
-import { fill, fmtDate, fmtTime } from "../lib/format";
+import { fill, fmtDate, fmtRupees } from "../lib/format";
+import { boardLines } from "../lib/boardLines";
 import { codeForCity } from "../lib/iata";
 import { defaultRules } from "../../../rules";
-import { dayById, passengerState, replayDays } from "../lib/replay";
 import { SAMPLES_ID, runSample, sampleList, type Sample } from "../lib/samples";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { LOW_CONFIDENCE, OcrError, lowConfidenceWords, readScreenshot } from "../lib/ocr";
 import { OcrReview } from "../ui/OcrReview";
-import { Pass } from "../ui/Pass";
+import { Board } from "../ui/Board";
 import { TrustLine } from "../ui/TrustLine";
 
 export function Start() {
@@ -28,29 +28,25 @@ export function Start() {
   type Ocr = { kind: "idle" } | { kind: "reading"; progress: number } | { kind: "review"; text: string; low: string[] } | { kind: "error"; message: string };
   const [ocr, setOcr] = useState<Ocr>({ kind: "idle" });
   const empty = message.trim().length === 0;
-  const days = replayDays();
 
-  // The example on the wide page is the real engine's answer for a sample passenger, not a picture.
-  const example = (() => {
-    const day = dayById("indigo-crew-2025-12-05");
-    const p = day?.passengers[0];
-    if (!day || !p) return null;
-    const st = passengerState(day, p);
-    if (st.decision.status !== "ok") return null;
-    const view = describeOutcome(st.decision, lang, s, defaultRules);
-    return {
-      view,
-      stub: {
-        flight: st.form.flightNumber,
-        route: fill(s.result.pass.route, { from: codeForCity(st.form.from), to: codeForCity(st.form.to) }),
-        date: fmtDate(st.form.dep, lang),
-        time: fmtTime(st.form.dep),
-      },
-      // told, why the cause is open, and the limit
-      lines: view.why.filter((_, i) => [0, 2, 3].includes(i)),
-      verified: view.allClausesVerified,
-    };
-  })();
+  // The hero board shows a real sample run through the real engine, not a picture. Pointing at
+  // (or focusing) a chip previews that sample; tapping it opens its result.
+  const [preview, setPreview] = useState(0);
+  const samples = sampleList();
+  const previews = useMemo(
+    () =>
+      samples.map((smp) => {
+        const run = runSample(smp, deviceToday());
+        if (run.decision.status !== "ok") return null;
+        const view = describeOutcome(run.decision, lang, s, defaultRules);
+        const flight = [run.form.flightNumber, codeForCity(run.form.from), codeForCity(run.form.to)].filter(Boolean).join(" ");
+        return { view, flight, date: fmtDate(run.form.dep, lang), verified: view.allClausesVerified };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang, s],
+  );
+  const shown = previews[preview] ?? previews.find(Boolean) ?? null;
+  const topCash = Math.max(...defaultRules.rules["cancel.cash"].tiers.map((x) => x.amount_inr));
 
   // A sample fills the box, goes through the real parser and engine, and opens the result.
   function useSample(sample: Sample) {
@@ -91,142 +87,158 @@ export function Start() {
   }
 
   return (
-    <main className="sheet sheet--start">
-      <section className="start__promise">
-        <h1>{s.start.promiseTitle}</h1>
-        <p>{s.start.promiseBody}</p>
-        <div className="start__buttons">
-          <Button type="button" onClick={() => box.current?.focus()}>
-            {s.start.checkMyFlight}
-          </Button>
-          <Link to={`/days/${days[days.length - 1]!.id}`} className="btn btn--secondary">
-            {s.start.replayLink.replace("{day}", days[days.length - 1]!.title[lang])}
-          </Link>
-        </div>
-        <ul className="points">
-          {s.start.points.map((p) => (
-            <li key={p.title}>
-              <strong>{p.title}</strong>
-              <span>{p.body}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="start__product">
-        {example && (
-          <div className="start__example">
-            <p className="small">{s.start.exampleLabel}</p>
-            <Pass view={example.view} stub={example.stub} labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }} />
-            <ul className="example-lines">
-              {example.lines.map((l) => (
-                <li key={l}>{l}</li>
-              ))}
-            </ul>
-            <TrustLine kind={example.verified ? "checked" : "review"}>{example.verified ? s.result.checked : s.result.unverified}</TrustLine>
-          </div>
-        )}
-        <h1 className="start__title">{s.start.title}</h1>
-        {ocr.kind === "review" ? (
-          <OcrReview
-            text={ocr.text}
-            low={ocr.low}
-            onText={(t) => setOcr({ kind: "review", text: t, low: ocr.low })}
-            onUse={async () => {
-              setMessage(ocr.text);
-              if (await check(ocr.text)) setOcr({ kind: "idle" });
-            }}
-            onAnother={() => fileInput.current?.click()}
-          />
-        ) : (
-          <>
-            <label htmlFor="message" className="start__label">
-              {s.start.title}
-            </label>
-            <textarea
-              id="message"
-              ref={box}
-              className="field-text"
-              value={message}
-              onChange={(e) => {
-                setMessage(e.target.value);
-                setNotFlight(false);
-              }}
-              placeholder={s.start.messagePlaceholder}
-              aria-describedby={notFlight ? "not-flight" : undefined}
-            />
-            {notFlight && (
-              <p id="not-flight" className="error" role="alert">
-                {s.start.notFlight}
-              </p>
-            )}
-            <Button type="button" disabled={empty || reading || ocr.kind === "reading"} onClick={() => check()}>
-              {reading ? s.start.reading : s.start.check}
+    <main className="start">
+      <section className="hero on-night" aria-labelledby="hero-title">
+        <span className="hero__pole hero__pole--l" aria-hidden="true" />
+        <span className="hero__pole hero__pole--r" aria-hidden="true" />
+        <div className="hero__in">
+          <h1 id="hero-title">{s.start.heroTitle}</h1>
+          <p className="hero__sub">{s.start.heroBody}</p>
+          {shown && (
+            <div className="hero__board">
+              <Board
+                variant="dark"
+                size="hero"
+                heading={s.start.boardHeading}
+                corner={`${s.start.sampleTag} · ${shown.date}`}
+                lines={[shown.flight, ...boardLines(shown.view)]}
+                flipKey={preview}
+              />
+            </div>
+          )}
+          <div className="hero__actions">
+            <Button type="button" className="btn--auto" onClick={() => box.current?.focus()}>
+              {s.start.heroCta}
             </Button>
-          </>
-        )}
-        {ocr.kind === "reading" && (
-          <p className="note" role="status">
-            {s.ocr.reading} {Math.round(ocr.progress * 100)}%
-          </p>
-        )}
-        {ocr.kind === "error" && (
-          <p className="error" role="alert">
-            {ocr.message}
-          </p>
-        )}
-        {ocr.kind !== "review" && (
-          <div className="upload">
-            <button type="button" className="link-action" disabled={ocr.kind === "reading"} onClick={() => fileInput.current?.click()}>
-              {s.ocr.upload}
-            </button>
-            <p className="small">{s.ocr.privacy}</p>
           </div>
-        )}
-        <input
-          ref={fileInput}
-          type="file"
-          accept="image/*"
-          hidden
-          data-testid="screenshot"
-          onChange={(e) => {
-            void onFile(e.target.files?.[0]);
-            e.target.value = "";
-          }}
-        />
-
-        <section aria-labelledby="samples-title" className="samples">
-          <h2 id="samples-title" className="section-title">
-            {s.start.samplesTitle}
-          </h2>
-          <div className="chips">
-            {sampleList().map((sample) => (
-              <button key={sample.id} type="button" className="chip" onClick={() => useSample(sample)}>
-                <span className="chip__label">{sample.label[lang]}</span>
-                <span className="tag tag--entered">{s.start.sampleTag}</span>
+          <div className="hero__samples" role="group" aria-label={s.start.samplesTitle}>
+            {samples.map((smp, i) => (
+              <button
+                key={smp.id}
+                type="button"
+                className="chip chip--night"
+                onClick={() => useSample(smp)}
+                onPointerEnter={() => setPreview(i)}
+                onFocus={() => setPreview(i)}
+              >
+                {smp.label[lang]}
               </button>
             ))}
           </div>
-          <p className="small">{s.start.samplesNote}</p>
-        </section>
+          <p className="hero__note">{s.start.samplesNote}</p>
+        </div>
+      </section>
 
-        <section aria-labelledby="real-days" className="real-days">
-          <h2 id="real-days" className="section-title">
-            {s.days.realDays}
+      <section className="paste" aria-labelledby="paste-title">
+        <div className="paste__in">
+          <h2 id="paste-title">{s.start.pasteTitle}</h2>
+          {ocr.kind === "review" ? (
+            <OcrReview
+              text={ocr.text}
+              low={ocr.low}
+              onText={(t) => setOcr({ kind: "review", text: t, low: ocr.low })}
+              onUse={async () => {
+                setMessage(ocr.text);
+                if (await check(ocr.text)) setOcr({ kind: "idle" });
+              }}
+              onAnother={() => fileInput.current?.click()}
+            />
+          ) : (
+            <>
+              <label htmlFor="message" className="visually-hidden">
+                {s.start.messageLabel}
+              </label>
+              <textarea
+                id="message"
+                ref={box}
+                className="field-text"
+                value={message}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  setNotFlight(false);
+                }}
+                placeholder={s.start.messagePlaceholder}
+                aria-describedby={notFlight ? "not-flight" : undefined}
+              />
+              {notFlight && (
+                <p id="not-flight" className="error" role="alert">
+                  {s.start.notFlight}
+                </p>
+              )}
+              <div className="paste__actions">
+                <Button type="button" className="btn--auto" disabled={empty || reading || ocr.kind === "reading"} onClick={() => check()}>
+                  {reading ? s.start.reading : s.start.check}
+                </Button>
+                <button type="button" className="btn btn--secondary btn--auto" disabled={ocr.kind === "reading"} onClick={() => fileInput.current?.click()}>
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                    <path d="M9 12V3m0 0L5.5 6.5M9 3l3.5 3.5M3 12.5v2h12v-2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  {s.ocr.upload}
+                </button>
+              </div>
+              <p className="small">{s.ocr.privacy}</p>
+            </>
+          )}
+          {ocr.kind === "reading" && (
+            <p className="note" role="status">
+              {s.ocr.reading} {Math.round(ocr.progress * 100)}%
+            </p>
+          )}
+          {ocr.kind === "error" && (
+            <p className="error" role="alert">
+              {ocr.message}
+            </p>
+          )}
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            hidden
+            data-testid="screenshot"
+            onChange={(e) => {
+              void onFile(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          {shown && <TrustLine kind={shown.verified ? "checked" : "review"}>{shown.verified ? s.result.checked : s.result.unverified}</TrustLine>}
+        </div>
+      </section>
+
+      <section className="how" aria-labelledby="how-title">
+        <div className="how__in">
+          <h2 id="how-title" className="visually-hidden">
+            {s.start.stepsTitle}
           </h2>
-          <ul className="day-list">
-            {days.map((d) => (
-              <li key={d.id}>
-                <Link to={`/days/${d.id}`} className="day-row">
-                  <span className="day-row__title">{d.title[lang]}</span>
-                  <span className="day-row__date">{d.date.split("-").reverse().join(" / ")}</span>
-                  <span className="day-row__go">{s.days.replay}</span>
-                </Link>
+          <ol className="how__steps">
+            {s.start.steps.map((step, i) => (
+              <li key={step.title} className="how__step">
+                <span className="how__n" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
               </li>
             ))}
-          </ul>
-        </section>
-        <p className="small">{s.disclaimer}</p>
+          </ol>
+        </div>
+      </section>
+
+      <section className="decide" aria-labelledby="decide-title">
+        <div className="decide__in">
+          <h2 id="decide-title">{s.start.decide.title}</h2>
+          <p className="decide__q">{s.start.decide.question}</p>
+          <div className="decide__branches">
+            <div className="decide__card">
+              <p className="decide__when">{s.start.decide.ownWhen}</p>
+              <p className="decide__then">{fill(s.start.decide.ownThen, { amount: fmtRupees(topCash) })}</p>
+            </div>
+            <div className="decide__card">
+              <p className="decide__when">{s.start.decide.outsideWhen}</p>
+              <p className="decide__then">{s.start.decide.outsideThen}</p>
+            </div>
+          </div>
+          <p className="small">{s.start.decide.unclear}</p>
+        </div>
       </section>
     </main>
   );

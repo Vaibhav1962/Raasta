@@ -9,6 +9,7 @@ import "@fontsource/mukta/700.css";
 import "./tokens.css";
 import "./base.css";
 import "./ui/ui.css";
+import "./ui/board.css";
 import "./ui/rows.css";
 import "./ui/pass.css";
 import "./ui/result.css";
