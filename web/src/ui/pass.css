@@ -1,10 +1,14 @@
-/* The entitlement pass. Sodium amber fills a surface only here. Text on it is Night. */
+/*
+  The entitlement pass: a boarding pass with a perforation, two notches and a stub.
+  Square corners, no shadow. Sodium fills a surface only here (and on the counter card, which is the
+  pass made large). Everything on it is Night. The same shape in grey says "no cash".
+*/
 .pass {
-  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   background: var(--sodium);
   color: var(--night);
-  border-radius: var(--radius);
-  animation: pass-up 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 1 both;
+  border-radius: 0;
 }
 
 .pass--none {
@@ -12,74 +16,100 @@
 }
 
 .pass__main {
-  padding: 20px 16px 18px;
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  padding: var(--s-4) var(--s-4) var(--s-5);
 }
 
-.pass__main > * + * {
-  margin-top: 8px;
-}
-
-.pass__title {
+.pass__kicker {
+  font-size: var(--t-small);
   font-weight: 700;
 }
 
-.pass--headline .pass__title,
-.pass--none .pass__title {
-  font-family: var(--font-heading);
-  font-weight: 900;
-  font-size: 28px;
-  line-height: 1.2;
-}
-
 .pass__condition {
+  font-size: var(--t-small);
   font-weight: 600;
+  line-height: 1.45;
 }
 
 .pass__amount {
   font-family: var(--font-heading);
   font-weight: 900;
   font-size: var(--t-amount);
-  line-height: 1.15;
+  line-height: 1.12;
+}
+
+.pass__headline {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: var(--t-headline);
+  line-height: 1.2;
 }
 
 .pass__note {
   font-size: var(--t-small);
 }
 
-.pass__stub {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 4px 16px;
-  padding: 12px 16px;
-  border-top: 2px dashed var(--night);
-  font-weight: 600;
+html[lang="hi"] .pass__amount,
+html[lang="hi"] .pass__headline {
+  line-height: 1.4;
 }
 
-/* The notches where the stub tears off, cut from the page behind. */
+/* The stub, torn along a dashed perforation with a notch at each end. */
+.pass__stub {
+  position: relative;
+  display: grid;
+  gap: var(--s-1);
+  align-content: start;
+  min-width: 104px;
+  padding: var(--s-4) var(--s-3);
+  border-left: 2px dashed var(--night);
+}
+
 .pass__stub::before,
 .pass__stub::after {
   content: "";
   position: absolute;
-  top: -11px;
-  width: 20px;
-  height: 20px;
+  left: -10px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--paper);
 }
 
 .pass__stub::before {
-  left: -10px;
+  top: -9px;
 }
 
 .pass__stub::after {
-  right: -10px;
+  bottom: -9px;
 }
 
-@keyframes pass-up {
+.pass__flight {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.pass__route {
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.pass__when {
+  font-size: var(--t-small);
+}
+
+/* The only motion on this screen, and only when the passenger has just tapped to open it. */
+.pass--reveal {
+  animation: pass-reveal 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 1 both;
+}
+
+@keyframes pass-reveal {
   from {
-    transform: translateY(32px);
+    transform: translateY(24px);
   }
   to {
     transform: none;

@@ -19,3 +19,11 @@ export function isDomesticRoute(from: string, to: string): boolean | undefined {
   if (!a || !b) return undefined;
   return a.country === "IN" && b.country === "IN";
 }
+
+/** The airport code for a city name the passenger sees ("Delhi" gives "DEL"); a code is returned as it is; unknown text is returned unchanged. */
+export function codeForCity(text: string): string {
+  const t = text.trim();
+  if (/^[A-Za-z]{3}$/.test(t) && iata.airports[t.toUpperCase()]) return t.toUpperCase();
+  const hit = Object.entries(iata.airports).find(([, a]) => a.city.toLowerCase() === t.toLowerCase());
+  return hit ? hit[0] : t;
+}

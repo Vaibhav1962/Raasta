@@ -45,6 +45,8 @@ export interface ResultView {
   noCashNote?: string;
   /** What that answer rests on: the reason the airline gave, in the airline's own words. */
   noCashBasis?: string;
+  /** On the grey pass: the thing that is still owed (the refund or another flight). */
+  stillOwed?: string;
   rows: RowView[];
   why: string[];
   allClausesVerified: boolean;
@@ -180,6 +182,8 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     // Cash was the question and the answer is no: the grey pass, said plainly. The refund
     // or another flight, if owed, is listed below it.
     view = { tone: "none", passTitle: r.pass.noCash };
+    const refund = o.entitlements.find((e) => e.kind === "refund_or_alternate" && e.status === "owed");
+    if (refund) view.stillOwed = titleFor(refund, s, lang, lim);
     if (cashE.reasons.includes("cause_outside_airline_control")) {
       const weather = o.derived.cause.matched.some((m) => m.basis === "meteorological conditions");
       view.noCashNote = weather ? r.weather : r.outsideOther;

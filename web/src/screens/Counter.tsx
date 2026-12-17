@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { buildCard } from "../lib/card";
+import { describeOutcome } from "../lib/describe";
 import { fmtDateTime } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { useClaim } from "../state/claim";
@@ -36,8 +37,12 @@ function useScreenAwake() {
   }, []);
 }
 
+/**
+ * The pass made large, for the airline staff: Hindi first and big, English under it. Sodium when
+ * something is owed, grey when it is not, the same two states as the pass.
+ */
 export function Counter() {
-  const { s } = useLang();
+  const { s, lang } = useLang();
   const navigate = useNavigate();
   const { form, parsed } = useClaim();
   const { decision } = useMemo(() => evaluate(form), [form]);
@@ -46,24 +51,18 @@ export function Counter() {
   if (!parsed) return <Navigate to="/" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
-  const flight = `${form.flightNumber}`.trim() || `${form.airline}`.trim();
+  const flight = form.flightNumber.trim() || form.airline.trim();
   const card = buildCard(decision, flight, defaultRules);
-  const meta = [form.from && form.to ? `${form.from} – ${form.to}` : "", fmtDateTime(form.dep, "en")].filter(Boolean).join(", ");
+  const tone = describeOutcome(decision, lang, s, defaultRules).tone;
+  // For the staff, so English: "Delhi to Bengaluru, Fri 18 Dec, 06:00".
+  const where = [form.from && form.to ? `${form.from} to ${form.to}` : "", fmtDateTime(form.dep, "en")].filter(Boolean).join(", ");
 
   return (
-    <main className="sheet card">
-      <div className="card__top">
-        <p className="card__for">
-          <span lang="hi">{hi.card.forStaff}</span>
-          <span lang="en">{en.card.forStaff}</span>
-        </p>
-        <button type="button" className="card__close" onClick={() => navigate(-1)}>
-          {s.card.close}
-        </button>
-      </div>
-
-      <p className="card__flight">{card.flight}</p>
-      <p className="card__meta">{meta}</p>
+    <main className={`card card--${tone}`}>
+      <p className="card__for">
+        <span lang="hi">{hi.card.forStaff}</span>
+        <span lang="en">{en.card.forStaff}</span>
+      </p>
 
       {card.blocks.map((b, i) => (
         <section className="card__block" key={i}>
@@ -74,21 +73,21 @@ export function Counter() {
             {b.text.en}
           </p>
           {b.big && (
-            <>
+            <div className="card__amount">
               <p className="card__big" lang="hi">
                 {b.big.hi}
               </p>
               <p className="card__big-en" lang="en">
                 {b.big.en}
               </p>
-            </>
+            </div>
           )}
           {b.tails?.map((t, j) => (
-            <div className="card__tail-pair" key={j}>
-              <p className="card__hi card__tail" lang="hi">
+            <div className="card__tail" key={j}>
+              <p className="card__tail-hi" lang="hi">
                 {t.hi}
               </p>
-              <p className="card__en card__tail" lang="en">
+              <p className="card__tail-en" lang="en">
                 {t.en}
               </p>
             </div>
@@ -105,6 +104,14 @@ export function Counter() {
           </footer>
         </blockquote>
       )}
+
+      <p className="card__where">{[card.flight, where].filter(Boolean).join(", ")}</p>
+
+      <div className="card__close">
+        <button type="button" className="link-action" onClick={() => navigate("/result")}>
+          {s.card.close}
+        </button>
+      </div>
     </main>
   );
 }

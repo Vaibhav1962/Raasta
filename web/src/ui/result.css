@@ -1,4 +1,4 @@
-.no-cash-note {
+.result-lead {
   font-weight: 600;
 }
 
@@ -7,7 +7,9 @@
 }
 
 .owed-row {
-  padding: 12px 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--s-3) 0;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -24,11 +26,11 @@
 }
 
 .owed-row__cite {
-  margin-top: 2px;
   font-size: var(--t-small);
   color: var(--haze);
 }
 
+/* Why: each reason is one fact the engine used, in plain words. */
 .why-list {
   margin: 0;
   padding: 0;
@@ -36,12 +38,23 @@
 }
 
 .why-list li {
-  padding: 8px 0;
+  position: relative;
+  padding: var(--s-3) 0 var(--s-3) var(--s-5);
   border-bottom: 1px solid var(--hairline);
-  max-width: 70ch;
+  max-width: var(--measure);
 }
 
-.actions {
-  display: grid;
-  gap: 12px;
+.why-list li::before {
+  content: "";
+  position: absolute;
+  left: var(--s-1);
+  top: 1.15em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--night);
+}
+
+.sample-banner {
+  font-weight: 600;
 }

@@ -19,10 +19,12 @@ export function Shell() {
   const navigate = useNavigate();
   const parent = parentOf(pathname, sample?.dayId);
   const wide = pathname === "/";
+  const bare = pathname === "/card"; // the counter card fills the screen and has no header
 
   return (
     <div className="app">
-      <div className={`page${wide ? " page--wide" : ""}`}>
+      <div className={`page${wide ? " page--wide" : ""}${bare ? " page--card" : ""}`}>
+        {!bare && (
         <header className="top">
           {parent ? (
             <button type="button" className="back" onClick={() => navigate(parent)}>
@@ -44,6 +46,7 @@ export function Shell() {
             </button>
           </div>
         </header>
+        )}
         <Outlet />
       </div>
     </div>

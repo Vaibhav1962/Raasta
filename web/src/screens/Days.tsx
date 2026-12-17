@@ -43,7 +43,7 @@ export function DayReplay() {
     const p = day.passengers.find((x) => x.id === pid)!;
     const st = passengerState(day, p);
     begin(p.message, st.parsed, st.form, st.sources, { dayId: day.id, passengerId: p.id });
-    navigate("/result");
+    navigate("/result", { state: { reveal: true } });
   };
 
   return (
