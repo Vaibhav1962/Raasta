@@ -1,0 +1,47 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { en, type Strings } from "../strings/en";
+import { hi } from "../strings/hi";
+
+export type Lang = "en" | "hi";
+
+interface LangValue {
+  lang: Lang;
+  s: Strings;
+  toggle: () => void;
+}
+
+const LangContext = createContext<LangValue | null>(null);
+const KEY = "raasta.lang";
+
+function initial(): Lang {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if (saved === "en" || saved === "hi") return saved;
+  } catch {
+    /* storage can be blocked; the page works without it */
+  }
+  return "en";
+}
+
+export function LangProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<Lang>(initial);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      localStorage.setItem(KEY, lang);
+    } catch {
+      /* ignore */
+    }
+  }, [lang]);
+
+  const toggle = useCallback(() => setLang((l) => (l === "en" ? "hi" : "en")), []);
+  const value = useMemo<LangValue>(() => ({ lang, s: lang === "en" ? en : hi, toggle }), [lang, toggle]);
+  return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
+}
+
+export function useLang(): LangValue {
+  const v = useContext(LangContext);
+  if (!v) throw new Error("useLang outside LangProvider");
+  return v;
+}

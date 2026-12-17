@@ -1,0 +1,35 @@
+/* Design tokens from the build book, page 9. The seven colours are exactly the book's.
+   Tints are mixes of those colours with Paper, not new hues.
+
+   Contrast (WCAG): Night on Fog 13.0, on Paper 15.1, on Sodium 7.4; Haze on Paper 4.8;
+   Verified on Paper 4.9; Deadline on Paper 5.3. Haze (4.1) and Verified (4.3) fall
+   under 4.5 on Fog, so they are used on Paper surfaces only. Text on Fog, on Sodium
+   and on tints is Night. */
+:root {
+  --fog: #e4e9ee; /* page background */
+  --paper: #f7f9fa; /* surfaces */
+  --night: #182235; /* text, primary button */
+  --haze: #627085; /* secondary text, on Paper only */
+  --sodium: #f0a033; /* what you're owed */
+  --verified: #2e7a58; /* checked by rules, on Paper only */
+  --deadline: #b3432b; /* errors, deadlines */
+
+  --sodium-tint: color-mix(in srgb, var(--sodium) 24%, var(--paper));
+  --fog-tint: var(--fog);
+  --pass-grey: color-mix(in srgb, var(--haze) 22%, var(--paper));
+  --hairline: color-mix(in srgb, var(--haze) 30%, var(--paper));
+
+  --font-heading: "Martel", Georgia, "Times New Roman", serif;
+  --font-body: "Mukta", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --size-title: 26px; /* Martel 800 */
+  --size-amount: clamp(34px, 9vw, 40px); /* Martel 900 */
+  --size-body: 15px; /* Mukta 400 */
+  --size-small: 13px; /* Mukta 400 */
+  --size-tag: 11px; /* Mukta 600 */
+
+  --radius: 10px;
+  --gutter: 16px;
+  --column: 440px;
+  --target: 44px;
+}
