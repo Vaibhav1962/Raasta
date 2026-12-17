@@ -150,20 +150,6 @@
           "source_url": "https://scroll.in/latest/1089680/scroll_in",
           "reported_on": null,
           "verified": false
-        },
-        {
-          "text": {
-            "en": "An earlier report that day gave 128 cancellations. The 148 figure is from later reports.",
-            "hi": "उसी दिन की एक पहले की रिपोर्ट में 128 रद्द उड़ानें बताई गई थीं। 148 का आँकड़ा बाद की रिपोर्टों से है।"
-          },
-          "source_title": "The News Minute: Dense fog leads to 128 flight cancellations at Delhi airport, trains delayed in several parts of country",
-          "source_url": "https://www.thenewsminute.com/news/dense-fog-leads-to-128-flight-cancellations-at-delhi-airport-trains-delayed-in-several-parts-of-country",
-          "reported_on": null,
-          "note": {
-            "en": "Publication time not recorded yet.",
-            "hi": "प्रकाशन का समय अभी दर्ज नहीं है।"
-          },
-          "verified": false
         }
       ],
       "passengers": [
@@ -224,6 +210,22 @@
           }
         }
       ]
+    }
+  ],
+  "_other_facts_note": "Facts for dates that are not a replay day. They are not shown on any screen. The 128 figure belongs to 29 December 2025, not to the 31 December fog day.",
+  "other_facts": [
+    {
+      "date": "2025-12-29",
+      "text": {
+        "en": "128 flights were cancelled at Delhi airport on Monday 29 December 2025, 64 arrivals and 64 departures.",
+        "hi": "सोमवार 29 दिसंबर 2025 को दिल्ली हवाई अड्डे पर 128 उड़ानें रद्द हुईं, 64 आगमन और 64 प्रस्थान।"
+      },
+      "source_title": "The News Minute, 29 December 2025: Dense fog leads to 128 flight cancellations at Delhi airport, trains delayed in several parts of country",
+      "source_url": "https://www.thenewsminute.com/news/dense-fog-leads-to-128-flight-cancellations-at-delhi-airport-trains-delayed-in-several-parts-of-country",
+      "reported_on": "2025-12-29",
+      "reported_time": "07:02",
+      "time_note": "Published 29 December 2025 at 7:02 am; the source gives no time zone.",
+      "verified": false
     }
   ]
 }

@@ -40,11 +40,20 @@ describe("the two real days", () => {
     expect(f[2]).toBe("Scroll.in reported 148 cancelled and more than 150 delayed.");
   });
 
-  it("the fog day names the earlier 128 figure and its source, and admits the time is not recorded", () => {
-    const earlier = dayById("delhi-fog-2025-12-31")!.facts[3]!;
-    expect(earlier.text.en).toContain("128");
-    expect(earlier.source_url).toContain("thenewsminute.com");
-    expect(earlier.note?.en).toBe("Publication time not recorded yet.");
+  it("the 31 December day holds exactly the four facts and no 128, which belongs to 29 December", () => {
+    const fog = dayById("delhi-fog-2025-12-31")!;
+    expect(fog.facts).toHaveLength(3);
+    expect(JSON.stringify(fog)).not.toContain("128");
+  });
+
+  it("the 128 figure is stored as its own 29 December fact, with its source and publication time, and is shown on no replay day", () => {
+    expect(raw.other_facts).toHaveLength(1);
+    const f = raw.other_facts[0]!;
+    expect(f).toMatchObject({ date: "2025-12-29", reported_on: "2025-12-29", reported_time: "07:02", verified: false });
+    expect(f.text.en).toBe("128 flights were cancelled at Delhi airport on Monday 29 December 2025, 64 arrivals and 64 departures.");
+    expect(f.source_url).toContain("thenewsminute.com");
+    expect(f.time_note).toContain("no time zone");
+    for (const d of replayDays()) expect(JSON.stringify(d)).not.toContain("thenewsminute");
   });
 
   it("the IndiGo day: 2 December start, 750+ on 5 December after about 550, all 235 Delhi flights, November's 1,232 and 755", () => {
