@@ -3,8 +3,9 @@
 // cannot say, ask the engine. The passengers are samples written from reported events.
 
 import raw from "../../../data/replays.json";
-import { evaluate, formFromParsed, type Form, type Sources } from "./form";
-import { parseMessage, type ParsedMessage } from "./parseMessage";
+import type { Form, Sources } from "./form";
+import type { ParsedMessage } from "./parseMessage";
+import { runMessage } from "./pipeline";
 import { defaultRules, type Decision, type Facts } from "../../../rules";
 import { describeOutcome } from "./describe";
 import { fill, type Lang } from "./format";
@@ -64,20 +65,12 @@ export interface PassengerState {
 /** Runs one sample passenger through parse, confirm and decide. */
 export function passengerState(day: ReplayDay, p: ReplayPassenger): PassengerState {
   const [y, m, d] = day.date.split("-").map(Number) as [number, number, number];
-  const parsed = parseMessage(p.message, { y, m, d });
-  const { form, sources } = formFromParsed(parsed);
-  const set = <K extends keyof Form>(key: K, value: Form[K]) => {
-    form[key] = value;
-    sources[key] = "entered";
-  };
-  set("arr", p.arrival);
-  if (form.event === "cancellation") {
-    set("told", p.received);
-    set("contact", p.contact);
-  }
-  if (form.event === "delay" && p.checkedIn) set("checkedIn", p.checkedIn);
-  const { facts, decision } = evaluate(form);
-  return { parsed, form, sources, facts, decision };
+  return runMessage(p.message, { y, m, d }, {
+    arrival: p.arrival,
+    told: p.received,
+    contact: p.contact,
+    ...(p.checkedIn ? { checkedIn: p.checkedIn } : {}),
+  });
 }
 
 export interface ReplayRow {

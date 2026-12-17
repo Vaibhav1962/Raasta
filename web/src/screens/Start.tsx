@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { extractFields } from "../lib/extract";
+import { deviceToday, extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
 import { describeOutcome } from "../lib/describe";
 import { fill, fmtDate, fmtTime } from "../lib/format";
 import { codeForCity } from "../lib/iata";
 import { defaultRules } from "../../../rules";
 import { dayById, passengerState, replayDays } from "../lib/replay";
+import { SAMPLES_ID, runSample, sampleList, type Sample } from "../lib/samples";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
@@ -45,6 +46,15 @@ export function Start() {
       verified: view.allClausesVerified,
     };
   })();
+
+  // A sample fills the box, goes through the real parser and engine, and opens the result.
+  function useSample(sample: Sample) {
+    const run = runSample(sample, deviceToday());
+    setMessage(run.message);
+    setNotFlight(false);
+    claim.begin(run.message, run.parsed, run.form, run.sources, { dayId: SAMPLES_ID, passengerId: sample.id });
+    navigate("/result", { state: { reveal: true } });
+  }
 
   async function check() {
     setReading(true);
@@ -120,6 +130,21 @@ export function Start() {
         <Button type="button" disabled={empty || reading} onClick={check}>
           {reading ? s.start.reading : s.start.check}
         </Button>
+
+        <section aria-labelledby="samples-title" className="samples">
+          <h2 id="samples-title" className="section-title">
+            {s.start.samplesTitle}
+          </h2>
+          <div className="chips">
+            {sampleList().map((sample) => (
+              <button key={sample.id} type="button" className="chip" onClick={() => useSample(sample)}>
+                <span className="chip__label">{sample.label[lang]}</span>
+                <span className="tag tag--entered">{s.start.sampleTag}</span>
+              </button>
+            ))}
+          </div>
+          <p className="small">{s.start.samplesNote}</p>
+        </section>
 
         <section aria-labelledby="real-days" className="real-days">
           <h2 id="real-days" className="section-title">

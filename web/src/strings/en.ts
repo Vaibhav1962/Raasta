@@ -11,6 +11,9 @@ export const en = {
     messagePlaceholder: "Paste the SMS or email here",
     check: "Check what I’m owed",
     checkMyFlight: "Check my flight",
+    samplesTitle: "Or try a sample",
+    samplesNote: "These are sample messages, not real passengers. Each one runs through the real rules.",
+    sampleTag: "Sample",
     exampleLabel: "An example, from the IndiGo replay day (sample message)",
     replayLink: "Replay {day}",
     reading: "Reading your message...",
@@ -277,6 +280,7 @@ export const en = {
     replay: "Replay",
     open: "Open",
     banner: "Sample message based on reported events: {day}. It is not a real passenger, so nothing here can be sent.",
+    bannerSample: "Sample message. It is not a real passenger, so nothing here can be sent.",
     realDays: "Or see it on a real day",
     ifStated: "If the airline’s stated reason is {cause}.",
     causeWords: {

@@ -45,7 +45,7 @@ export function Result() {
       {sentence ? <h1>{sentence}</h1> : <h1 className="visually-hidden">{s.result.title}</h1>}
       {sample && (
         <p className="sample-banner" role="note">
-          {s.days.banner.replace("{day}", dayById(sample.dayId)?.title[lang] ?? "")}
+          {sample.dayId === "samples" ? s.days.bannerSample : s.days.banner.replace("{day}", dayById(sample.dayId)?.title[lang] ?? "")}
         </p>
       )}
 

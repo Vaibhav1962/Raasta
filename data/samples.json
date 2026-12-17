@@ -1,0 +1,23 @@
+{
+  "_note": "The three sample messages on the start screen. They are SAMPLES written for this app, not real passengers or real messages, and every screen that shows one says so. {date} becomes tomorrow's date as 'D Mon' and {iso} as YYYY-MM-DD, so a sample never shows a flight in the past. The engine answers them like any message.",
+  "samples": [
+    {
+      "id": "indigo-cancel",
+      "label": { "en": "IndiGo cancelled, operational reasons", "hi": "IndiGo ने रद्द की, परिचालन कारण" },
+      "message": "Dear Customer, due to operational reasons your flight 6E 2134 DEL–BLR on {date}, scheduled 06:00, stands cancelled. Please visit goindigo.in to rebook or request a refund.",
+      "context": { "arrival": "{iso}T08:50", "received": "{iso}T02:40", "contact": "yes" }
+    },
+    {
+      "id": "fog-delay",
+      "label": { "en": "Delayed by fog", "hi": "कोहरे से लेट" },
+      "message": "IndiGo: Flight 6E 5083 DEL–AMD on {date}, scheduled 08:00, is delayed by 4 hours 30 minutes due to dense fog at Delhi.",
+      "context": { "arrival": "{iso}T09:35", "checkedIn": "yes" }
+    },
+    {
+      "id": "short-reschedule",
+      "label": { "en": "Rescheduled by 20 minutes", "hi": "20 मिनट आगे किया गया" },
+      "message": "IndiGo: Flight 6E 2134 DEL–BLR on {date}, scheduled 06:00, has been rescheduled. New departure time is 06:20.",
+      "context": { "arrival": "{iso}T08:50", "checkedIn": "yes" }
+    }
+  ]
+}

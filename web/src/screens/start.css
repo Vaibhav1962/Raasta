@@ -164,3 +164,29 @@
     --notch: var(--fog);
   }
 }
+
+/* One-tap samples: plain outlined buttons, each labelled as a sample. */
+.samples {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.chips {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--target);
+  padding: var(--s-2) var(--s-3);
+  background: transparent;
+  border: 1.5px solid var(--night);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
