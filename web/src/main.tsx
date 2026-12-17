@@ -9,6 +9,8 @@ import "./tokens.css";
 import "./base.css";
 import "./ui/ui.css";
 import "./ui/rows.css";
+import "./ui/pass.css";
+import "./ui/result.css";
 import "./screens/start.css";
 import { App } from "./App";
 

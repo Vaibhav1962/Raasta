@@ -1,0 +1,87 @@
+/* The entitlement pass. Sodium amber fills a surface only here. Text on it is Night. */
+.pass {
+  position: relative;
+  background: var(--sodium);
+  color: var(--night);
+  border-radius: var(--radius);
+  animation: pass-up 420ms cubic-bezier(0.2, 0.7, 0.2, 1) 1 both;
+}
+
+.pass--none {
+  background: var(--pass-grey);
+}
+
+.pass__main {
+  padding: 20px 16px 18px;
+}
+
+.pass__main > * + * {
+  margin-top: 8px;
+}
+
+.pass__title {
+  font-weight: 700;
+}
+
+.pass--headline .pass__title,
+.pass--none .pass__title {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.pass__condition {
+  font-weight: 600;
+}
+
+.pass__amount {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: var(--size-amount);
+  line-height: 1.15;
+}
+
+.pass__note {
+  font-size: var(--size-small);
+}
+
+.pass__stub {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 16px;
+  border-top: 2px dashed var(--night);
+  font-weight: 600;
+}
+
+/* The notches where the stub tears off, cut from the page behind. */
+.pass__stub::before,
+.pass__stub::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.pass__stub::before {
+  left: -10px;
+}
+
+.pass__stub::after {
+  right: -10px;
+}
+
+@keyframes pass-up {
+  from {
+    transform: translateY(32px);
+  }
+  to {
+    transform: none;
+  }
+}
