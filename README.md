@@ -21,11 +21,14 @@ node scripts/build-car-json.mjs car-layout.txt car-raw.txt car.pdf data/car-m-iv
 
 ## Run the app
 
+Dependencies are installed per folder (`node_modules` in the repo root and in `web/`), so there is nothing to activate. From the repo root:
+
 ```sh
-cd web
-npm install
-npm run dev
+npm run setup   # clean install of both folders from the lockfiles
+npm run dev     # starts the app at http://localhost:5173
 ```
+
+`npm run build` and `npm run preview` build and serve the production version. Node 24 or newer is needed.
 
 The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser until the `/decide` endpoint exists. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
 

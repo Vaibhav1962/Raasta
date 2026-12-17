@@ -5,6 +5,10 @@
   "type": "module",
   "description": "Raasta: what you're owed when your flight doesn't fly, and a claim that goes out the moment you say so.",
   "scripts": {
+    "setup": "npm ci && npm ci --prefix web",
+    "dev": "npm run dev --prefix web",
+    "build": "npm run build --prefix web",
+    "preview": "npm run preview --prefix web",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
