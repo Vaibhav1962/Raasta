@@ -119,11 +119,27 @@
   display: flex;
   justify-content: center;
   margin-top: auto;
-  padding-top: var(--s-4);
+  padding-top: var(--s-2);
 }
 
 @media (min-width: 960px) {
   .card {
     padding-bottom: var(--s-5);
   }
+}
+
+.card__audio {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: auto;
+}
+
+.card__audio + .card__close {
+  margin-top: 0;
+}
+
+.card__note {
+  font-size: var(--t-small);
+  font-weight: 600;
+  max-width: none;
 }

@@ -164,6 +164,12 @@ export const en = {
     claim: "Send my claim",
   },
   card: {
+    playHindi: "Play in Hindi",
+    stop: "Stop",
+    preparing: "Preparing Hindi audio...",
+    noHindiVoice: "This device has no Hindi voice installed. Add one in the device’s text-to-speech settings, then open this card again. The card still reads as it is.",
+    speechUnsupported: "This browser can’t read aloud. The card still reads as it is.",
+    speakFailed: "We couldn’t play the audio. The card still reads as it is.",
     forStaff: "For the airline staff",
     close: "Close",
     cancelledShort: "My flight {flight} was cancelled with less than {limit} notice.",
