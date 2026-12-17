@@ -2,7 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { en, type Strings } from "../strings/en";
 import { hi } from "../strings/hi";
 
-export type Lang = "en" | "hi";
+import type { Lang } from "../lib/format";
+export type { Lang };
 
 interface LangValue {
   lang: Lang;
