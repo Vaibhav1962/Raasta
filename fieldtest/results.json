@@ -1,0 +1,45 @@
+{
+  "summary": {
+    "total": 0,
+    "byAirline": {},
+    "byEvent": {},
+    "field": {
+      "airline": {
+        "ok": 0,
+        "of": 0
+      },
+      "event": {
+        "ok": 0,
+        "of": 0
+      },
+      "flightNumber": {
+        "ok": 0,
+        "of": 0
+      },
+      "date": {
+        "ok": 0,
+        "of": 0
+      },
+      "time": {
+        "ok": 0,
+        "of": 0
+      },
+      "reason": {
+        "ok": 0,
+        "of": 0
+      },
+      "route": {
+        "ok": 0,
+        "of": 0
+      }
+    },
+    "readWithoutHelp": 0,
+    "engineMatch": 0,
+    "engineMismatch": 0,
+    "engineRejected": 0,
+    "letterOk": 0,
+    "letterOf": 0,
+    "cardOk": 0
+  },
+  "results": []
+}

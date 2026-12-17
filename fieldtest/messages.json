@@ -1,0 +1,4 @@
+{
+  "_note": "Real airline messages for the field test, one object per message. Remove names, phone numbers, emails and PNRs before adding one, then set reviewed_for_privacy to true. This repository is public. See README.md for the format.",
+  "messages": []
+}

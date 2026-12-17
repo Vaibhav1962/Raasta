@@ -9,7 +9,17 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["rules", "checker", "services", "tests", "vitest.config.ts"]
+  "include": [
+    "rules",
+    "checker",
+    "services",
+    "tests",
+    "fieldtest",
+    "vitest.config.ts",
+    "vitest.fieldtest.config.ts"
+  ]
 }

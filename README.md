@@ -29,6 +29,10 @@ npm run dev
 
 The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser until the `/decide` endpoint exists. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
 
+## Field test
+
+`fieldtest/` runs real airline messages through the same parser, engine, letter and checker and logs what it got wrong. See `fieldtest/README.md`. Run it with `npm run fieldtest`. Messages must have names, phone numbers, emails and PNRs removed first: this repository is public.
+
 ## Tests
 
 ```sh
