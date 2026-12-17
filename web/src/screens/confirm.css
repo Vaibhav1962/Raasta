@@ -1,0 +1,61 @@
+/* Confirm: what was read on the left, the live answer on the right. */
+.confirm {
+  display: grid;
+  gap: var(--s-6);
+  align-items: start;
+}
+
+.confirm__main {
+  display: grid;
+  gap: var(--s-5);
+}
+
+.confirm__side {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  background: var(--night);
+  color: var(--paper);
+  border-radius: var(--radius-xl);
+}
+
+.confirm__live-title {
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--haze-on-night);
+}
+
+.confirm__why {
+  color: color-mix(in srgb, var(--paper) 92%, transparent);
+}
+
+.confirm__waiting {
+  padding: var(--s-4);
+  border: 1px dashed var(--hairline-on-night);
+  border-radius: var(--radius-lg);
+  color: var(--haze-on-night);
+}
+
+.confirm__side .btn:disabled {
+  border-color: var(--hairline-on-night);
+  color: var(--paper);
+}
+
+.confirm__side .small {
+  color: var(--haze-on-night);
+}
+
+@media (min-width: 960px) {
+  .confirm {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: var(--s-7);
+  }
+
+  .confirm__side {
+    position: sticky;
+    top: var(--s-5);
+  }
+}

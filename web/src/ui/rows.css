@@ -8,8 +8,10 @@
 
 /* The pasted message, with the words each value came from underlined in amber. */
 .message-box {
-  padding: var(--s-3) var(--s-4) var(--s-4);
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  background: linear-gradient(to bottom, var(--sodium-wash), transparent 56px), var(--white);
   border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
 }
 
 .message-box__label {
@@ -35,12 +37,19 @@ html[lang="hi"] .message {
 
 /* Field rows: label left in Haze, value right in 600, a hairline between rows. */
 .rows {
-  border-top: 1px solid var(--hairline);
+  padding: var(--s-2) var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
 }
 
 .row {
   padding: var(--s-1) 0;
   border-bottom: 1px solid var(--hairline);
+}
+
+.row:last-child {
+  border-bottom: 0;
 }
 
 .row__line {
@@ -138,8 +147,8 @@ select.row__input {
 /* Source tags: "from message" in sodium wash, "you entered" in Fog. */
 .tag {
   flex: none;
-  padding: 2px var(--s-2);
-  border-radius: var(--radius);
+  padding: 2px var(--s-3);
+  border-radius: var(--radius-pill);
   color: var(--night);
   font-size: var(--t-tag);
   font-weight: 600;
@@ -148,7 +157,8 @@ select.row__input {
 }
 
 .tag--message {
-  background: var(--sodium-wash);
+  background: color-mix(in srgb, var(--verified) 14%, transparent);
+  color: var(--verified);
 }
 
 .tag--entered {
@@ -198,15 +208,16 @@ select.row__input {
   align-items: center;
   justify-content: center;
   min-height: var(--target);
-  padding: 0 var(--s-3);
-  border: 1.5px solid var(--night);
-  border-radius: var(--radius);
+  padding: 0 var(--s-4);
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
   font-weight: 600;
   text-align: center;
 }
 
 .choice__input:checked + .choice__face {
   background: var(--night);
+  border-color: var(--night);
   color: var(--paper);
 }
 

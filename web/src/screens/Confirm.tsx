@@ -1,9 +1,13 @@
 import { useMemo } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import type { EventType } from "../../../rules";
+import { defaultRules } from "../../../rules";
+import { boardLines } from "../lib/boardLines";
+import { describeOutcome } from "../lib/describe";
 import { evaluate, problems, type Form, type FormKey } from "../lib/form";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
+import { Board } from "../ui/Board";
 import { Button } from "../ui/Button";
 import { Choice } from "../ui/Choice";
 import { FieldRow } from "../ui/FieldRow";
@@ -14,7 +18,7 @@ type YesNo = "yes" | "no";
 type YesNoUnsure = "yes" | "no" | "unsure";
 
 export function Confirm() {
-  const { s } = useLang();
+  const { s, lang } = useLang();
   const c = s.confirm;
   const navigate = useNavigate();
   const { form, sources, parsed, message, setField } = useClaim();
@@ -22,6 +26,10 @@ export function Confirm() {
   const probs = useMemo(() => problems(decision, form), [decision, form]);
 
   if (!parsed) return <Navigate to="/" replace />;
+
+  // The live answer: the same view the result screen builds, from the same engine, as the fields change.
+  const live = decision.status === "ok" ? describeOutcome(decision, lang, s, defaultRules) : null;
+  const liveLines = live ? boardLines(live) : [];
 
   const text = (key: FormKey) => (e: { target: { value: string } }) => setField(key, e.target.value as never);
   const needs = (key: FormKey) => (probs.missing.has(key) ? (c.hints as Record<string, string>)[key] : undefined);
@@ -42,6 +50,8 @@ export function Confirm() {
     <main className="sheet">
       <h1>{c.title}</h1>
 
+      <div className="confirm">
+      <div className="confirm__main">
       {message && (
         <section aria-labelledby="your-message" className="message-box">
           <p id="your-message" className="small message-box__label">
@@ -157,12 +167,25 @@ export function Confirm() {
         <TrustLine kind="review">{c.trustReview}</TrustLine>
         <p className="small">{c.readBy}</p>
       </div>
+      </div>
 
-      <div>
+      <aside className="confirm__side" aria-labelledby="live-title">
+        <h2 id="live-title" className="confirm__live-title">
+          {c.liveTitle}
+        </h2>
+        {live ? (
+          <>
+            <Board variant="dark" size="card" lines={liveLines} flipKey={liveLines.join("|")} />
+            {(live.passNote ?? live.noCashNote) && <p className="confirm__why">{live.passNote ?? live.noCashNote}</p>}
+          </>
+        ) : (
+          <p className="confirm__waiting">{c.liveWaiting}</p>
+        )}
         <Button type="button" disabled={decision.status !== "ok"} onClick={() => navigate("/result")}>
           {c.submit}
         </Button>
         {decision.status !== "ok" && <p className="small submit-note">{c.missingCount}</p>}
+      </aside>
       </div>
       <p className="small">{s.disclaimer}</p>
     </main>

@@ -35,7 +35,7 @@
 }
 
 .board__rows {
-  --tile: clamp(13px, 4.1cqw, 30px);
+  --tile: clamp(14px, 5.2cqw, 30px);
   display: grid;
   gap: calc(var(--tile) * 0.45);
 }

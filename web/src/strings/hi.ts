@@ -43,7 +43,7 @@ export const hi: Strings = {
     },
   },
   confirm: {
-    title: "क्या यह सही है?",
+    title: "देखें Raasta ने क्या पढ़ा",
     yourMessage: "आपका संदेश",
     flight: "उड़ान",
     airlineLabel: "एयरलाइन",
@@ -95,8 +95,10 @@ export const hi: Strings = {
     },
     readBy: "आपके संदेश से पढ़ा गया। जो गलत हो उसे ठीक करें।",
     trustReview: "आपके संदेश से पढ़ा गया; जाँच लें",
-    submit: "हाँ, मेरे अधिकार देखें",
+    submit: "मेरा पास दिखाएँ",
     missingCount: "आगे बढ़ने के लिए खाली खाने भरें।",
+    liveTitle: "अब तक आपका हक़",
+    liveWaiting: "खाली जगहें भरते ही जवाब यहाँ दिखेगा।",
   },
   result: {
     title: "आपका हक़",

@@ -41,7 +41,7 @@ export const en = {
     },
   },
   confirm: {
-    title: "Is this right?",
+    title: "Check what Raasta read",
     yourMessage: "Your message",
     flight: "Flight",
     airlineLabel: "Airline",
@@ -93,8 +93,10 @@ export const en = {
     },
     readBy: "Read from your message. Fix anything that’s wrong.",
     trustReview: "Read from your message; check it",
-    submit: "Yes, check my rights",
+    submit: "Show my pass",
     missingCount: "Add the empty fields to continue.",
+    liveTitle: "What you are owed so far",
+    liveWaiting: "The answer appears here once the empty fields are filled.",
   },
   result: {
     title: "What you’re owed",
