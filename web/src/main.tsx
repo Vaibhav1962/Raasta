@@ -15,6 +15,7 @@ import "./ui/pass.css";
 import "./ui/result.css";
 import "./screens/start.css";
 import "./screens/confirm.css";
+import "./screens/reply.css";
 import "./screens/card.css";
 import "./screens/claim.css";
 import "./screens/days.css";

@@ -27,7 +27,7 @@ export interface LetterInput {
 const OPEN = new Set(["owed", "conditional"]);
 const EXCUSE = new Set(["1.4", "1.5", "3.4.4"]);
 
-function paras(ids: string[]): string {
+export function paras(ids: string[]): string {
   const u = [...new Set(ids)];
   if (u.length === 0) return "";
   if (u.length === 1) return `para ${u[0]}`;
@@ -35,7 +35,7 @@ function paras(ids: string[]): string {
 }
 
 /** First-person wording of an open condition; "" when the request already says it. */
-function conditionPhrase(code: string, e: Entitlement): string {
+export function conditionPhrase(code: string, e: Entitlement): string {
   switch (code) {
     case "airline_cannot_show_extraordinary_circumstances": {
       const p = paras(e.clauses.map((c) => c.id).filter((id) => EXCUSE.has(id)));

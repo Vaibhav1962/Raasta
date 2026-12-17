@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ClaimProvider } from "./state/claim";
 import { LangProvider } from "./state/lang";
 import { Confirm } from "./screens/Confirm";
+import { ReplyReader } from "./screens/ReplyReader";
 import { ReasonRequest } from "./screens/ReasonRequest";
 import { Claim } from "./screens/Claim";
 import { Counter } from "./screens/Counter";
@@ -24,6 +25,7 @@ export function App() {
               <Route path="/card" element={<Counter />} />
               <Route path="/claim" element={<Claim />} />
               <Route path="/reason" element={<ReasonRequest />} />
+              <Route path="/reply" element={<ReplyReader />} />
               <Route path="/follow-up" element={<Followup />} />
               <Route path="/days" element={<DaysList />} />
               <Route path="/days/:id" element={<DayReplay />} />

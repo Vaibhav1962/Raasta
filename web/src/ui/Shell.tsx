@@ -4,10 +4,11 @@ import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 
 /** Where Back goes from each screen. Fixed parents, so a deep link still has somewhere to go. */
-function parentOf(path: string, sampleDay: string | undefined): string | null {
+function parentOf(path: string, sampleDay: string | undefined, tracking: boolean): string | null {
   if (path === "/" || path === "/follow-up") return null;
   if (path === "/check" || path === "/days") return "/";
   if (path === "/result") return sampleDay === "samples" ? "/" : sampleDay ? `/days/${sampleDay}` : "/check";
+  if (path === "/reply") return tracking ? "/follow-up" : "/result";
   if (path === "/card" || path === "/claim" || path === "/reason") return "/result";
   if (path.startsWith("/days/")) return "/days";
   return "/";
@@ -16,9 +17,10 @@ function parentOf(path: string, sampleDay: string | undefined): string | null {
 export function Shell() {
   const { s, lang, setLang } = useLang();
   const { sample, ladder } = useClaim();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const navigate = useNavigate();
-  const parent = parentOf(pathname, sample?.dayId);
+  const tracking = !sample && Boolean(ladder.sent.customer_care);
+  const parent = parentOf(pathname, sample?.dayId, tracking);
 
   // A new screen starts at the top. Without this the next screen opens at the previous one's scroll position.
   // A layout effect, so it happens before the page is painted (or before a view transition takes its snapshot).
@@ -27,8 +29,7 @@ export function Shell() {
   }, [pathname]);
   const dark = pathname === "/"; // the start screen's hero is Night, so its header is too
   const bare = pathname === "/card"; // the counter card fills the screen and has no header
-  // "Track a claim" only when there is a claim to track; otherwise the link would bounce back.
-  const tracking = !sample && Boolean(ladder.sent.customer_care);
+  // "Track a claim" only when there is a claim to track (see `tracking` above); otherwise the link would bounce back.
 
   return (
     <div className="app">
@@ -67,7 +68,7 @@ export function Shell() {
         )}
         {!bare && parent && (
           <div className="crumb">
-            <button type="button" className="back" onClick={() => navigate(parent)}>
+            <button type="button" className="back" onClick={() => (pathname === "/reply" && key !== "default" ? navigate(-1) : navigate(parent))}>
               ← {s.back}
             </button>
           </div>

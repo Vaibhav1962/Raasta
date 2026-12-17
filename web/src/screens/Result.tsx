@@ -280,20 +280,24 @@ export function Result() {
 
       <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
 
-      {!sample && (
-        <div className="nextcards">
+      <div className="nextcards">
+        {!sample && (
           <button type="button" className="nextcard" onClick={() => navigate("/claim")}>
             <span className="nextcard__title">{s.result.next.claimTitle}</span>
             <span className="nextcard__body">{s.result.next.claimBody}</span>
           </button>
-          {tracking && (
-            <button type="button" className="nextcard" onClick={() => navigate("/follow-up")}>
-              <span className="nextcard__title">{s.result.next.trackTitle}</span>
-              <span className="nextcard__body">{s.result.next.trackBody}</span>
-            </button>
-          )}
-        </div>
-      )}
+        )}
+        {tracking && (
+          <button type="button" className="nextcard" onClick={() => navigate("/follow-up")}>
+            <span className="nextcard__title">{s.result.next.trackTitle}</span>
+            <span className="nextcard__body">{s.result.next.trackBody}</span>
+          </button>
+        )}
+        <button type="button" className="nextcard" onClick={() => navigate("/reply")}>
+          <span className="nextcard__title">{s.reply.open}</span>
+          <span className="nextcard__body">{s.reply.openBody}</span>
+        </button>
+      </div>
       <p className="small">{s.disclaimer}</p>
     </main>
   );

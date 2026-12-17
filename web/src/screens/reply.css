@@ -1,0 +1,128 @@
+/* "Airline replied?": paste, then one card per matched case, then the follow-up letter. */
+.reply__head {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.reply__paste,
+.reply__found,
+.reply__letter {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.reply__paste textarea {
+  min-height: 160px;
+}
+
+.replycase {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+}
+
+.replycase h3 {
+  font-size: var(--t-section);
+}
+
+.replycase__part {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.replycase__part h4 {
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--haze);
+}
+
+/* Her own words, as she pasted them: spaces and line breaks kept. */
+.said {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  background: var(--paper-wash);
+  border-left: 4px solid var(--sodium);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.said mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+}
+
+.engineline {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  background: var(--paper-wash);
+  border-radius: var(--radius);
+  max-width: none;
+}
+
+.engineline strong {
+  font-family: var(--font-heading);
+  font-weight: 900;
+  font-size: var(--t-section);
+}
+
+.replytext {
+  padding: var(--s-3) var(--s-4);
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius);
+  font-family: var(--font-heading);
+  font-size: var(--t-letter);
+  line-height: var(--lh-letter);
+  white-space: pre-wrap;
+  max-width: none;
+}
+
+.reply__hindi {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4) var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+}
+
+.reply__hindi h3 {
+  font-size: var(--t-section);
+}
+
+.reply__hindi ul {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding-left: var(--s-5);
+}
+
+@media (min-width: 960px) {
+  .replycase {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--s-5);
+  }
+
+  .replycase h3 {
+    grid-column: 1 / -1;
+  }
+}
+
+.reply__hindi ul {
+  max-width: 62ch;
+}
+
+@media (min-width: 960px) {
+  .replycase--plain {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

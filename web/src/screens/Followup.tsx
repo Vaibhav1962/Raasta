@@ -229,9 +229,14 @@ export function Followup() {
             </Button>
           </div>
         ) : (
-          <Button type="button" variant="secondary" onClick={() => setAsking(true)}>
-            {f.reply}
-          </Button>
+          <>
+            <Button type="button" variant="secondary" onClick={() => setAsking(true)}>
+              {f.reply}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => navigate("/reply")}>
+              {s.reply.open}
+            </Button>
+          </>
         )}
       </section>
 
