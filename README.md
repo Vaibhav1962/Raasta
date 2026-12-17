@@ -48,6 +48,14 @@ Nothing is fetched from a CDN. The worker script and WebAssembly core are served
 - React, React Router and Vite: MIT.
 - AI tool used to build this project: Claude Code (Anthropic).
 
+## Weather evidence
+
+For a fog case (the engine matched "fog" in the reason the airline gave) the result shows the departure airport's raw METAR, its source and issue time, and the visibility in metres read from that raw string, each as a labelled fact. It is evidence only: the module that fetches it (`web/src/lib/weather.ts`) is not imported by the rules engine, the result view, the counter card or any letter, and a test keeps it that way.
+
+- Source: NOAA Aviation Weather Center (aviationweather.gov). It sends no CORS header, so the page asks this app's own `/api/metar`, which `web/metar-proxy.ts` forwards: only a four-letter airport code, an hour count and an optional date reach the service, and nothing about the passenger. It runs wherever the Vite server runs (dev, preview and the Docker container). **A static host would need the same path served by a small function.**
+- Airport codes: the `icao` fields in `data/iata.json`. Each was checked against the station name the service returns for it. Pune and Jodhpur have no report there, so they have no code and show no weather.
+- A flight that has not left shows the latest report and says so. A flight that has left shows the newest report at or before its scheduled departure. The service keeps 30 days; older flights say so.
+
 ## Docker
 
 An isolated environment with Node 24 and every dependency installed from the lockfiles, independent of what is on your machine:

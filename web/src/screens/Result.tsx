@@ -4,7 +4,8 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { describeOutcome } from "../lib/describe";
 import { fill, fmtDate, fmtTime } from "../lib/format";
-import { codeForCity } from "../lib/iata";
+import { codeForCity, icaoForCode } from "../lib/iata";
+import { isFogCase } from "../lib/weather";
 import { evaluate } from "../lib/form";
 import { doNowSteps } from "../lib/doNow";
 import { dayById } from "../lib/replay";
@@ -13,6 +14,7 @@ import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { ProofPanel } from "../ui/ProofPanel";
 import { Pass } from "../ui/Pass";
+import { WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
 
 export function Result() {
@@ -155,6 +157,18 @@ export function Result() {
           })}
         </ul>
       </section>
+
+      {/* Evidence: labelled facts from other sources. They take no part in the decision above. */}
+      {isFogCase(decision) && (
+        <section aria-labelledby="evidence" className="evidence">
+          <h2 id="evidence" className="section-title">
+            {s.evidence.title}
+          </h2>
+          <p className="small">{s.evidence.note}</p>
+          <h3 className="evidence__title">{s.evidence.weather.title}</h3>
+          <WeatherEvidence icao={icaoForCode(codeForCity(form.from))} dep={form.dep} />
+        </section>
+      )}
 
       <TrustLine kind={view.allClausesVerified ? "checked" : "review"}>{view.allClausesVerified ? s.result.checked : s.result.unverified}</TrustLine>
 

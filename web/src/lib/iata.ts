@@ -3,7 +3,7 @@ import data from "../../../data/iata.json";
 interface Iata {
   airlines: Record<string, string>;
   airline_names: string[];
-  airports: Record<string, { city: string; country: string }>;
+  airports: Record<string, { city: string; country: string; icao?: string }>;
 }
 
 const iata = data as unknown as Iata;
@@ -11,6 +11,9 @@ const iata = data as unknown as Iata;
 export const airlineForCode = (code: string): string | undefined => iata.airlines[code.toUpperCase()];
 export const airlineNames = (): string[] => iata.airline_names;
 export const airportForCode = (code: string) => iata.airports[code.toUpperCase()];
+
+/** The airport's ICAO code, when it has one in the data (used only for the weather report). */
+export const icaoForCode = (code: string): string | undefined => iata.airports[code.toUpperCase()]?.icao;
 
 /** true when both airports are in India, false when either is known to be abroad, otherwise unknown. */
 export function isDomesticRoute(from: string, to: string): boolean | undefined {
