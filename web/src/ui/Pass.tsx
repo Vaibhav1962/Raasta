@@ -1,3 +1,5 @@
+import { Board } from "./Board";
+import { boardLines } from "../lib/boardLines";
 import type { ResultView } from "../lib/describe";
 
 export interface Stub {
@@ -19,40 +21,42 @@ interface Props {
   titleId?: string;
   /** The stub is tearing off: set only for the instant after the passenger taps Show at the counter. */
   tearing?: boolean;
+  /** When given, the stub carries the "show at the counter" button. */
+  show?: { ask: string; label: string; onShow: () => void };
 }
 
 /**
- * The one bold element: a boarding pass. Main part, a dashed perforation with two notches, and a
- * stub. Square corners, no shadow. Sodium when something is owed, grey for the honest no-cash
- * case; the shape is the same. A conditional amount always has its condition directly above it.
+ * The entitlement pass: a white card with a light departures board, and a dark stub that tears off
+ * into the counter card. A conditional amount always has its condition directly above it, on the
+ * board and again in full beneath it. The same shape in grey says "no cash".
  */
-export function Pass({ view, stub, labels, tearing, stacked, titleId = "pass-title" }: Props) {
+export function Pass({ view, stub, labels, tearing, stacked, show, titleId = "pass-title" }: Props) {
   const grey = view.tone === "none";
-  // With an amount, the small line names it ("Compensation"). Without one, the title is the headline
-  // and the small line is "You're owed", so nothing is said twice.
   const kicker = grey ? (view.stillOwed ? labels.stillOwed : undefined) : view.passAmount ? view.passTitle : labels.owed;
-  const headline = grey ? (view.stillOwed ?? view.passTitle) : view.passAmount ? undefined : view.passTitle;
+  const spoken = [view.passCondition, view.passAmount ?? view.stillOwed ?? view.passTitle].filter(Boolean).join(". ");
   return (
     <section className={`pass pass--${view.tone}${tearing ? " pass--tearing" : ""}${stacked ? " pass--stacked" : ""}`} aria-labelledby={titleId}>
       <div className="pass__main">
         {kicker && <p className="pass__kicker">{kicker}</p>}
-        {/* An amount never appears without its condition directly above it. */}
-        {view.passAmount && view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
-        {view.passAmount && (
-          <p className="pass__amount" id={titleId}>
-            {view.passAmount}
-          </p>
-        )}
-        {headline && (
-          <p className="pass__headline" id={titleId}>
-            {headline}
-          </p>
-        )}
-        {/* With no amount, the condition follows the headline it qualifies. */}
-        {!view.passAmount && view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
+        <p className="visually-hidden" id={titleId}>
+          {spoken}
+        </p>
+        <Board variant="light" size="card" lines={boardLines(view)} label={spoken} />
+        {view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
         {view.passNote && !grey && <p className="pass__note">{view.passNote}</p>}
+        {(view.passTierId || view.passCite) && (
+          <p className="pass__cites">
+            {view.passTierId && <span className="para">{view.passTierId}</span>}
+            {view.passCite && <span className="para para--dark">{view.passCite}</span>}
+          </p>
+        )}
       </div>
       <div className="pass__stub">
+        <p className="pass__plane" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" focusable="false">
+            <path d="M21 15.5v-1.7L13.5 9V4.2a1.5 1.5 0 0 0-3 0V9L3 13.8v1.7l7.5-2.2v4.1L8.7 18.8v1.4L12 19.3l3.3.9v-1.4l-1.8-1.4v-4.1z" fill="currentColor" />
+          </svg>
+        </p>
         <p className="pass__flight">{stub.flight}</p>
         <p className="pass__route">{stub.route}</p>
         <p className="pass__when">
@@ -60,6 +64,14 @@ export function Pass({ view, stub, labels, tearing, stacked, titleId = "pass-tit
           <br />
           {stub.time}
         </p>
+        {show && (
+          <>
+            <p className="pass__ask">{show.ask}</p>
+            <button type="button" className="btn btn--primary" onClick={show.onShow}>
+              {show.label}
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

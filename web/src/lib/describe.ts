@@ -52,6 +52,9 @@ export interface ResultView {
   passCondition?: string;
   /** The same condition(s) in a few words each, for a departures board. One entry per condition. */
   passConditionShort?: string[];
+  /** The clause(s) the pass rests on, as "CAR 3.3.2", and the tier within it ("3.3.2(c)") when it is a cash tier. */
+  passCite?: string;
+  passTierId?: string;
   passAmount?: string;
   passNote?: string;
   /** The honest-case sentence for a cancellation that pays no cash. */
@@ -237,6 +240,8 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
         ? { passCondition: fill(r.owedIf, { conditions: conditionText(cash.conditions, s) }), passConditionShort: conditionShort(cash.conditions, s) }
         : {}),
       passAmount: fill(cash.amount.upTo ? r.pass.upTo : r.pass.exact, { amount: fmtRupees(cash.amount.inr) }),
+      passCite: cite(cash, s),
+      ...(cash.tierId ? { passTierId: cash.tierId } : {}),
       ...(cash.withFullRefund ? { passNote: r.pass.withRefund } : {}),
     };
   } else if (cashE) {
@@ -257,6 +262,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     view = {
       tone: "owed",
       passTitle: titleFor(firstOpen, s, lang, lim),
+      passCite: cite(firstOpen, s),
       ...(firstOpen.status === "conditional"
         ? { passCondition: fill(r.owedIf, { conditions: conditionText(firstOpen.conditions, s) }), passConditionShort: conditionShort(firstOpen.conditions, s) }
         : {}),

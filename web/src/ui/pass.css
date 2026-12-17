@@ -1,30 +1,36 @@
 /*
-  The entitlement pass: a boarding pass with a perforation, two notches and a stub.
-  Square corners, no shadow. Sodium fills a surface only here (and on the counter card, which is the
-  pass made large). Everything on it is Night. The same shape in grey says "no cash".
+  The entitlement pass: a white card holding a light departures board, and a dark stub beside it
+  (below it on a narrow screen) separated by a dashed perforation with two notches. The stub is
+  what tears off and becomes the counter card.
 */
 .pass {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  background: var(--sodium);
-  color: var(--night);
-  border-radius: 0;
-}
-
-.pass--none {
-  background: var(--haze-wash);
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
 }
 
 .pass__main {
   display: grid;
-  gap: var(--s-2);
+  gap: var(--s-3);
   align-content: start;
-  padding: var(--s-4) var(--s-4) var(--s-5);
+  padding: var(--s-5);
+  background: var(--white);
+  color: var(--night);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+}
+
+.pass--none .pass__main {
+  background: color-mix(in srgb, var(--haze) 8%, var(--white));
 }
 
 .pass__kicker {
   font-size: var(--t-small);
   font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--haze);
 }
 
 .pass__condition {
@@ -33,57 +39,71 @@
   line-height: 1.45;
 }
 
-.pass__amount {
-  font-family: var(--font-heading);
-  font-weight: 900;
-  font-size: var(--t-amount);
-  line-height: 1.12;
-}
-
-.pass__headline {
-  font-family: var(--font-heading);
-  font-weight: 900;
-  font-size: var(--t-headline);
-  line-height: 1.2;
-}
-
 .pass__note {
+  font-weight: 600;
+}
+
+.pass__cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  max-width: none;
+}
+
+/* A clause pill: the paragraph a line rests on. */
+.para {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px var(--s-3);
+  border-radius: var(--radius-pill);
+  background: var(--paper-wash);
+  border: 1px solid var(--hairline);
   font-size: var(--t-small);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
-html[lang="hi"] .pass__amount,
-html[lang="hi"] .pass__headline {
-  line-height: 1.4;
+.para--dark {
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--paper);
 }
 
-/* The stub, torn along a dashed perforation with a notch at each end. */
 .pass__stub {
   position: relative;
   display: grid;
   gap: var(--s-1);
   align-content: start;
-  min-width: 104px;
-  padding: var(--s-4) var(--s-3);
-  border-left: 2px dashed var(--night);
+  padding: var(--s-5);
+  background: var(--night);
+  color: var(--paper);
+  border-top: 2px dashed color-mix(in srgb, var(--paper) 40%, transparent);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
 }
 
 .pass__stub::before,
 .pass__stub::after {
   content: "";
   position: absolute;
-  left: -10px;
-  width: 18px;
-  height: 18px;
+  top: -11px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: var(--notch, var(--paper)); /* the surface the pass sits on */
+  background: var(--notch, var(--paper));
 }
 
 .pass__stub::before {
-  top: -9px;
+  left: -11px;
 }
 
 .pass__stub::after {
-  bottom: -9px;
+  right: -11px;
+}
+
+.pass__plane {
+  color: var(--sodium);
+  margin-bottom: var(--s-2);
 }
 
 .pass__flight {
@@ -100,11 +120,22 @@ html[lang="hi"] .pass__headline {
 
 .pass__when {
   font-size: var(--t-small);
+  color: var(--haze-on-night);
+}
+
+.pass__ask {
+  margin-top: var(--s-4);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pass__stub .btn {
+  margin-top: var(--s-3);
 }
 
 /*
   The one motion in the product: the stub tears off the pass and becomes the full-screen counter card.
-  It happens only when the passenger taps "Show at the counter". The stub lifts and tilts for an instant
+  It happens only when the passenger taps "Show at counter". The stub lifts and tilts for an instant
   (this rule), then the browser morphs it into the card (the view transition named "stub", which the card
   also carries). Without view transitions, or with reduced motion, the card simply opens.
 */
@@ -115,33 +146,33 @@ html[lang="hi"] .pass__headline {
   transition: transform 170ms ease-out;
 }
 
-/* Stacked: the same ticket with its stub along the bottom, torn along a horizontal perforation. */
-.pass--stacked {
-  grid-template-columns: minmax(0, 1fr);
-}
+@media (min-width: 760px) {
+  .pass:not(.pass--stacked) {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
 
-.pass--stacked .pass__stub {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-1) var(--s-3);
-  min-width: 0;
-  border-left: 0;
-  border-top: 2px dashed var(--night);
-}
+  .pass:not(.pass--stacked) .pass__main {
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+  }
 
-.pass--stacked .pass__stub::before,
-.pass--stacked .pass__stub::after {
-  top: -9px;
-  bottom: auto;
-}
+  .pass:not(.pass--stacked) .pass__stub {
+    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+    border-top: 0;
+    border-left: 2px dashed color-mix(in srgb, var(--paper) 40%, transparent);
+  }
 
-.pass--stacked .pass__stub::before {
-  left: -9px;
-}
+  .pass:not(.pass--stacked) .pass__stub::before,
+  .pass:not(.pass--stacked) .pass__stub::after {
+    left: -11px;
+    right: auto;
+  }
 
-.pass--stacked .pass__stub::after {
-  left: auto;
-  right: -9px;
+  .pass:not(.pass--stacked) .pass__stub::before {
+    top: -11px;
+  }
+
+  .pass:not(.pass--stacked) .pass__stub::after {
+    top: auto;
+    bottom: -11px;
+  }
 }

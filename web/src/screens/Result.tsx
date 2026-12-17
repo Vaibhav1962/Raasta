@@ -15,6 +15,7 @@ import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { ProofPanel } from "../ui/ProofPanel";
+import { AmountChart } from "../ui/AmountChart";
 import { Pass } from "../ui/Pass";
 import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
@@ -23,7 +24,8 @@ export function Result() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
   const [tearing, setTearing] = useState(false);
-  const { form, parsed, sample } = useClaim();
+  const { form, parsed, sample, ladder } = useClaim();
+  const [done, setDone] = useState<Record<string, boolean>>({});
   // One rule open at a time.
   const [open, setOpen] = useState<string | null>(null);
   const { decision } = useMemo(() => evaluate(form), [form]);
@@ -70,15 +72,51 @@ export function Result() {
   });
   const sentence = view.tone === "none" && (view.noCashNote || view.passNote) ? (view.noCashNote ?? s.result.noCashTitle) : null;
 
+  const routeText = form.from && form.to ? fill(s.result.pass.route, { from: form.from.trim(), to: form.to.trim() }) + ", " : "";
+  const subtitle = fill(s.result.subtitle, {
+    route: routeText,
+    date: fmtDate(form.dep, lang),
+    time: fmtTime(form.dep),
+    event: s.confirm.events[decision.event as keyof typeof s.confirm.events] ?? "",
+  });
+  const tracking = !sample && Boolean(ladder.sent.customer_care);
+
   return (
-    <main className="sheet">
+    <main className="sheet result">
       {sample && (
         <p className="sample-banner" role="note">
           {sample.dayId === "samples" ? s.days.bannerSample : s.days.banner.replace("{day}", dayById(sample.dayId)?.title[lang] ?? "")}
         </p>
       )}
 
-      {/* What to do first, ahead of the pass. Which steps show comes from the engine's outcome (lib/doNow.ts). */}
+      <header className="result__head">
+        {fromCode && toCode && (
+          <p className="routeline" aria-hidden="true">
+            <span>{fromCode}</span>
+            <span className="routeline__line">
+              <svg width="22" height="22" viewBox="0 0 24 24" focusable="false">
+                <path d="M21 15.5v-1.7L13.5 9V4.2a1.5 1.5 0 0 0-3 0V9L3 13.8v1.7l7.5-2.2v4.1L8.7 18.8v1.4L12 19.3l3.3.9v-1.4l-1.8-1.4v-4.1z" fill="currentColor" transform="rotate(90 12 12)" />
+              </svg>
+            </span>
+            <span>{toCode}</span>
+          </p>
+        )}
+        <h1>{fill(s.result.titleFlight, { flight: stub.flight })}</h1>
+        <p className="result__sub">{subtitle}</p>
+        {sentence && <p className="result__sentence">{sentence}</p>}
+      </header>
+
+      <Pass
+        view={view}
+        stub={stub}
+        labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }}
+        tearing={tearing}
+        show={{ ask: s.result.stubAsk, label: s.result.showAtCounter, onShow: openCounter }}
+      />
+      {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
+      {view.passNote && view.tone === "none" && <p className="result-lead">{view.passNote}</p>}
+
+      {/* What to do first. Which steps show comes from the engine's outcome (lib/doNow.ts). */}
       {steps.length > 0 && (
         <section className="donow" aria-labelledby="donow">
           <h2 id="donow" className="section-title">
@@ -86,32 +124,35 @@ export function Result() {
           </h2>
           <ol className="donow__list">
             {steps.map((st) => (
-              <li key={st.id} className="donow__step">
-                {st.id === "refund" && (
-                  <>
-                    <p className="donow__title">{s.result.doNow.refund.title}</p>
-                    <p>{fill(s.result.doNow.refund.body, { options: st.title })}</p>
-                    <p className="owed-row__cite">{st.cite}</p>
-                  </>
-                )}
-                {st.id === "card" && (
-                  <>
-                    <p className="donow__title">{s.result.doNow.card.title}</p>
-                    <p>{s.result.doNow.card.body}</p>
-                    <Button type="button" variant="secondary" onClick={openCounter}>
+              <li key={st.id} className={`donow__step${done[st.id] ? " donow__step--done" : ""}`}>
+                <div className="donow__top">
+                  <input
+                    type="checkbox"
+                    className="donow__check"
+                    aria-labelledby={`donow-t-${st.id}`}
+                    checked={Boolean(done[st.id])}
+                    onChange={(e) => setDone((d) => ({ ...d, [st.id]: e.target.checked }))}
+                  />
+                  <p className="donow__title" id={`donow-t-${st.id}`}>
+                    {s.result.doNow[st.id].title}
+                  </p>
+                </div>
+                {st.id === "refund" && <p>{fill(s.result.doNow.refund.body, { options: st.title })}</p>}
+                {st.id === "card" && <p>{s.result.doNow.card.body}</p>}
+                {st.id === "reason" && <p>{s.result.doNow.reason.body}</p>}
+                <div className="donow__foot">
+                  {st.id === "card" && (
+                    <Button type="button" variant="secondary" className="btn--auto" onClick={openCounter}>
                       {s.result.doNow.card.button}
                     </Button>
-                  </>
-                )}
-                {st.id === "reason" && (
-                  <>
-                    <p className="donow__title">{s.result.doNow.reason.title}</p>
-                    <p>{s.result.doNow.reason.body}</p>
-                    <Button type="button" variant="secondary" onClick={() => navigate("/reason")}>
+                  )}
+                  {st.id === "reason" && (
+                    <Button type="button" variant="secondary" className="btn--auto" onClick={() => navigate("/reason")}>
                       {s.result.doNow.reason.button}
                     </Button>
-                  </>
-                )}
+                  )}
+                  {st.id === "refund" && <span className="para">{st.cite}</span>}
+                </div>
               </li>
             ))}
           </ol>
@@ -153,12 +194,7 @@ export function Result() {
         </section>
       )}
 
-      {/* The honest case says its sentence (page 13) directly above the pass; otherwise the heading is for screen readers. */}
-      {sentence ? <h1>{sentence}</h1> : <h1 className="visually-hidden">{s.result.title}</h1>}
-
-      <Pass view={view} stub={stub} labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }} tearing={tearing} />
-      {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
-      {view.passNote && view.tone === "none" && <p className="result-lead">{view.passNote}</p>}
+      {view.passTierId && decision.entitlements.some((e) => e.ruleId === "cancel.cash" && e.tierId === view.passTierId) && <AmountChart tierId={view.passTierId} />}
 
       <section aria-labelledby="applies">
         <h2 id="applies" className="section-title">
@@ -170,14 +206,19 @@ export function Result() {
             const key = `row-${i}`;
             const isOpen = open === key;
             return (
-              <div key={key} className={`owed-row${r.status === "owed" || r.status === "conditional" ? " owed-row--open" : ""}`}>
+              <div key={key} className={`owed-row${r.status === "owed" || r.status === "conditional" ? " owed-row--open" : ""}${isOpen ? " owed-row--expanded" : ""}`}>
                 <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
                   <span className="tap__text">
                     <span className="owed-row__title">{r.title}</span>
                     <span className="owed-row__status">{r.statusLine}</span>
-                    <span className="owed-row__cite">{r.cite}</span>
                   </span>
-                  <span className="tap__go">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                  <span className="para para--dark">{r.cite}</span>
+                  <span className="tap__go">
+                    <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                    <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                      <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
                 </button>
                 {isOpen && <ProofPanel id={`proof-${key}`} spec={r.proof} />}
               </div>
@@ -198,7 +239,12 @@ export function Result() {
               <li key={key}>
                 <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
                   <span className="tap__text">{w}</span>
-                  <span className="tap__go">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                  <span className="tap__go">
+                    <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                    <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                      <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
                 </button>
                 {isOpen && view.whyProofs[i] && <ProofPanel id={`proof-${key}`} spec={view.whyProofs[i]!} />}
               </li>
@@ -231,13 +277,20 @@ export function Result() {
 
       <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
 
-      <div className="actions">
-        {!sample && (
-          <Button type="button" onClick={() => navigate("/claim")}>
-            {s.result.claim}
-          </Button>
-        )}
-      </div>
+      {!sample && (
+        <div className="nextcards">
+          <button type="button" className="nextcard" onClick={() => navigate("/claim")}>
+            <span className="nextcard__title">{s.result.next.claimTitle}</span>
+            <span className="nextcard__body">{s.result.next.claimBody}</span>
+          </button>
+          {tracking && (
+            <button type="button" className="nextcard" onClick={() => navigate("/follow-up")}>
+              <span className="nextcard__title">{s.result.next.trackTitle}</span>
+              <span className="nextcard__body">{s.result.next.trackBody}</span>
+            </button>
+          )}
+        </div>
+      )}
       <p className="small">{s.disclaimer}</p>
     </main>
   );

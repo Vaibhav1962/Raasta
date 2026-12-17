@@ -3,11 +3,19 @@
 }
 
 .owed-list {
-  border-top: 1px solid var(--hairline);
+  display: grid;
+  gap: var(--s-3);
 }
 
 .owed-row {
-  border-bottom: 1px solid var(--hairline);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 0 var(--s-4);
+}
+
+.owed-row--open {
+  border-color: var(--hairline-strong);
 }
 
 .owed-row__title {
@@ -34,28 +42,23 @@
   list-style: none;
 }
 
-.why-list li {
-  position: relative;
-  padding-left: var(--s-5);
-  border-bottom: 1px solid var(--hairline);
+.why-list {
+  display: grid;
+  gap: var(--s-2);
 }
 
-.why-list li::before {
-  content: "";
-  position: absolute;
-  left: var(--s-1);
-  top: 1.15em;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--night);
+.why-list li {
+  padding: 0 var(--s-4);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
 }
 
 /* A tappable line: the text on the left, a plain "Show rule" on the right. */
 .tap {
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: start;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
   gap: var(--s-3);
   width: 100%;
   min-height: var(--target);
@@ -74,11 +77,20 @@
 }
 
 .tap__go {
-  font-size: var(--t-small);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  white-space: nowrap;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--paper-wash);
+}
+
+.tap[aria-expanded="true"] .tap__chev {
+  transform: rotate(180deg);
+}
+
+.why-list .tap {
+  grid-template-columns: 1fr auto;
 }
 
 /* The exact clause, from the rules file, with the words the line rests on underlined. */
@@ -86,8 +98,9 @@
   display: grid;
   gap: var(--s-3);
   margin: 0 0 var(--s-4);
-  padding: var(--s-3) var(--s-4);
-  border: 1px solid var(--hairline);
+  padding: var(--s-4) var(--s-5);
+  background: var(--paper-wash);
+  border-radius: var(--radius-lg);
 }
 
 .proof__clause {
@@ -98,6 +111,10 @@
 .proof__clause + .proof__clause {
   padding-top: var(--s-3);
   border-top: 1px solid var(--hairline);
+}
+
+.owed-row__status {
+  line-height: 1.4;
 }
 
 .proof__head {
@@ -138,44 +155,6 @@
 
 .sample-banner {
   font-weight: 600;
-}
-
-/* "Do this now": numbered steps, each a plain row, above the pass. */
-.donow__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-  border-top: 1px solid var(--hairline);
-}
-
-.donow__step {
-  counter-increment: step;
-  display: grid;
-  gap: var(--s-2);
-  justify-items: start;
-  padding: var(--s-3) 0 var(--s-3) var(--s-6);
-  border-bottom: 1px solid var(--hairline);
-  position: relative;
-}
-
-.donow__step::before {
-  content: counter(step);
-  position: absolute;
-  left: 0;
-  top: var(--s-3);
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: var(--t-body);
-  line-height: 1.2;
-}
-
-.donow__step p {
-  margin: 0;
-}
-
-.donow__title {
-  font-weight: 700;
 }
 
 /* Evidence: labelled facts, plain rows, nothing coloured. */
@@ -255,4 +234,254 @@
 
 .changebox__when {
   font-weight: 700;
+}
+
+/* Header: the route, the title, one line of what happened. */
+.result__head {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.routeline {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--haze);
+}
+
+.routeline__line {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: 0 1 140px;
+  color: var(--sodium);
+}
+
+.routeline__line::before,
+.routeline__line::after {
+  content: "";
+  flex: 1;
+  border-top: 2px dashed var(--hairline-strong);
+}
+
+.result__sub {
+  color: var(--haze);
+  font-size: var(--t-lead);
+}
+
+.result__sentence {
+  margin-top: var(--s-3);
+  padding: var(--s-4) var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-left: 6px solid var(--haze);
+  border-radius: var(--radius);
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: var(--t-section);
+  line-height: 1.45;
+}
+
+/* Do this now: three cards, each with a tick-off circle. */
+.donow__list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.donow__step {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  padding: var(--s-5);
+  background: var(--white);
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+}
+
+.donow__step--done {
+  background: var(--paper-wash);
+}
+
+.donow__step--done .donow__title {
+  text-decoration: line-through;
+  text-decoration-color: var(--haze);
+}
+
+.donow__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.donow__check {
+  appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 1px 0 0;
+  border: 2px solid var(--night);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.donow__check:checked {
+  background: var(--sodium) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23182235' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  border-color: var(--sodium);
+}
+
+.donow__title {
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.donow__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: auto;
+}
+
+/* How the amount is set: one bar per tier, the passenger's tier in Sodium. */
+.amount {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.amount__bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s-4);
+  align-items: end;
+  margin: 0;
+  padding: var(--s-5);
+  list-style: none;
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+}
+
+.amount__bar {
+  display: grid;
+  grid-template-rows: 24px auto 150px auto;
+  gap: var(--s-2);
+  justify-items: stretch;
+  text-align: center;
+}
+
+.amount__mark {
+  align-self: end;
+  justify-self: center;
+  padding: 0 var(--s-3);
+  border-radius: var(--radius-pill);
+  background: var(--night);
+  color: var(--paper);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.amount__mark:empty {
+  display: none;
+}
+
+.amount__value {
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+.amount__fill {
+  align-self: end;
+  min-height: 12px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--haze-wash);
+}
+
+.amount__bar--mine .amount__fill {
+  background: var(--sodium);
+}
+
+.amount__label {
+  color: var(--haze);
+  font-size: var(--t-small);
+  line-height: 1.35;
+}
+
+.amount__bar--mine .amount__label {
+  color: var(--night);
+  font-weight: 700;
+}
+
+/* Where to go next. */
+.nextcards {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.nextcard {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-5);
+  background: var(--white);
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+  color: var(--night);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nextcard:hover {
+  border-color: var(--night);
+}
+
+.nextcard__title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: var(--t-section);
+}
+
+.nextcard__body {
+  color: var(--haze);
+}
+
+@media (min-width: 960px) {
+  .result {
+    gap: var(--s-7);
+  }
+
+  .donow__list,
+  .nextcards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .nextcards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .tap {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .tap > .para {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+    white-space: normal;
+  }
+
+  .tap > .tap__go {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .why-list .tap > .tap__go {
+    grid-row: 1;
+  }
 }
