@@ -1,8 +1,10 @@
 // "Play in Hindi" for the counter card. The card talks to a SpeechProvider, not to the browser, so the
 // browser's own voice can be swapped for Polly later: a Polly provider would fetch the cached audio for
-// the card and play it, and implement this same interface. Nothing else in the app changes.
+// the card and play it, and implement this same interface. Nothing else in the app changes. (Polly is now
+// wired in below, with the browser's voice behind it.)
 
 import type { CardModel } from "./card";
+import { createPollySpeech } from "./pollySpeech";
 
 export interface SpeechAvailability {
   available: boolean;
@@ -131,5 +133,42 @@ export function createBrowserSpeech(
   };
 }
 
-/** The provider the app uses. To use Polly later, change this one line. */
-export const speech: SpeechProvider = createBrowserSpeech();
+// ---- Polly first, the browser's voice as the fallback ---------------------------------------------
+
+/**
+ * Tries `primary`. If it fails, the lines it had not spoken yet go to `fallback`, so a passenger hears the
+ * whole card either way. A Stop pressed in the meantime is not a failure and starts nothing.
+ */
+export function createFallbackSpeech(primary: SpeechProvider, fallback: SpeechProvider): SpeechProvider {
+  let stopped = false;
+  return {
+    id: `${primary.id}+${fallback.id}`,
+    async availability() {
+      const [a, b] = await Promise.all([primary.availability(), fallback.availability()]);
+      return a.available || b.available ? { available: true } : b;
+    },
+    async speak(lines) {
+      stopped = false;
+      try {
+        await primary.speak(lines);
+      } catch (e) {
+        if (stopped) return;
+        const spoken = Math.min(lines.length, Math.max(0, (e as { spoken?: number }).spoken ?? 0));
+        await fallback.speak(lines.slice(spoken));
+      }
+    },
+    stop() {
+      stopped = true;
+      primary.stop();
+      fallback.stop();
+    },
+  };
+}
+
+// Vite fills import.meta.env; the root typecheck (which also covers the tests) does not know its type.
+const env = (import.meta as unknown as { env?: { DEV?: boolean; VITE_AUDIO_URL?: string } }).env;
+/** Where the Polly audio comes from: VITE_AUDIO_URL when set, else the dev server's own /api/audio, else nowhere. */
+const audioUrl = env?.VITE_AUDIO_URL || (env?.DEV ? "/api/audio" : undefined);
+
+/** The provider the app uses: Polly's Hindi voice where an audio endpoint exists, with the browser's voice behind it. */
+export const speech: SpeechProvider = audioUrl ? createFallbackSpeech(createPollySpeech(audioUrl), createBrowserSpeech()) : createBrowserSpeech();

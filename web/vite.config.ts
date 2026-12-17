@@ -1,4 +1,5 @@
 import { metarProxy } from "./metar-proxy";
+import { pollyDev } from "./polly-dev";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,7 +43,7 @@ function ocrAssets(): Plugin {
 // The rules engine in ../rules has no AWS imports, so the app can run it directly
 // until the /decide endpoint exists. Vite must be allowed to read the repo root.
 export default defineConfig({
-  plugins: [react(), ocrAssets(), metarProxy()],
+  plugins: [react(), ocrAssets(), metarProxy(), pollyDev()],
   server: {
     // Listen on IPv4 loopback explicitly. Left alone, Vite on Windows can bind only to ::1, and then
     // http://127.0.0.1:5173 is refused. Both http://localhost:5173 and http://127.0.0.1:5173 work with
