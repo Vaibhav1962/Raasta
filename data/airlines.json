@@ -1,0 +1,50 @@
+{
+  "_note": "Airline directory for the claim letter and the follow-up ladder. Nothing here is guessed: an address, nodal officer or appellate authority is filled in only from the airline's own page, with the page and the date checked. A null means the owner has not supplied it yet.",
+  "airlines": [
+    {
+      "name": "IndiGo",
+      "website": "goindigo.in",
+      "customer_care_email": null,
+      "nodal_officer": null,
+      "appellate_authority": null,
+      "source_page": null,
+      "checked_date": null
+    },
+    {
+      "name": "Air India",
+      "website": null,
+      "customer_care_email": null,
+      "nodal_officer": null,
+      "appellate_authority": null,
+      "source_page": null,
+      "checked_date": null
+    },
+    {
+      "name": "Air India Express",
+      "website": null,
+      "customer_care_email": null,
+      "nodal_officer": null,
+      "appellate_authority": null,
+      "source_page": null,
+      "checked_date": null
+    },
+    {
+      "name": "SpiceJet",
+      "website": null,
+      "customer_care_email": null,
+      "nodal_officer": null,
+      "appellate_authority": null,
+      "source_page": null,
+      "checked_date": null
+    },
+    {
+      "name": "Akasa Air",
+      "website": null,
+      "customer_care_email": null,
+      "nodal_officer": null,
+      "appellate_authority": null,
+      "source_page": null,
+      "checked_date": null
+    }
+  ]
+}

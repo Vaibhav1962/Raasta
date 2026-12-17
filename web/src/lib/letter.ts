@@ -1,0 +1,188 @@
+// The claim letter. With MODEL_PROVIDER=none this is the whole letter: a fixed English
+// template filled from the engine's outcome, with quotes taken from the rules file. When a
+// model words a letter later, chooseLetter() runs the checker on it and falls back to this
+// template on any failure, every time.
+
+import type { Entitlement, Facts, Outcome, RulesFile } from "../../../rules";
+import { checkLetter, type CheckResult } from "../../../checker/check";
+import { limitsFrom } from "./describe";
+import { fmtDuration, fmtLongDate, fmtRs, fmtTime } from "./format";
+import { quoteFor } from "./quotes";
+
+/** Raasta's reminder gap, not a legal deadline. */
+export const REPLY_DAYS = 15;
+export const FOOTER = "Raasta checks Indian airline rules. It isn't legal advice.";
+
+export interface LetterInput {
+  outcome: Outcome;
+  facts: Facts;
+  rules: RulesFile;
+  airline: string;
+  from: string;
+  to: string;
+  name: string;
+  replyDays?: number;
+}
+
+const OPEN = new Set(["owed", "conditional"]);
+const EXCUSE = new Set(["1.4", "1.5", "3.4.4"]);
+
+function paras(ids: string[]): string {
+  const u = [...new Set(ids)];
+  if (u.length === 0) return "";
+  if (u.length === 1) return `para ${u[0]}`;
+  return `paras ${u.slice(0, -1).join(", ")} and ${u[u.length - 1]}`;
+}
+
+/** First-person wording of an open condition; "" when the request already says it. */
+function conditionPhrase(code: string, e: Entitlement): string {
+  switch (code) {
+    case "airline_cannot_show_extraordinary_circumstances": {
+      const p = paras(e.clauses.map((c) => c.id).filter((id) => EXCUSE.has(id)));
+      return `unless you can show extraordinary circumstances beyond your control${p ? ` (${p})` : ""}`;
+    }
+    case "checked_in_on_time":
+      return "if I checked in on time";
+    case "reported_for_original_flight":
+      return "if I had already reported for my original flight";
+    case "elects_alternate_flight":
+      return "if I choose an alternate flight";
+    case "denied_due_to_overbooking":
+      return "if my boarding was denied because the flight was oversold";
+    default:
+      return ""; // hotel_when_necessary and waiting_for_alternate_flight are already in the request
+  }
+}
+
+function eventSentence(i: LetterInput): string {
+  const { facts: f, outcome: o } = i;
+  const route = i.from && i.to ? ` from ${i.from} to ${i.to}` : "";
+  const date = fmtLongDate(f.scheduledDeparture!);
+  const flight = `${f.flightNumber}${route} on ${date}`;
+  const reason = typeof f.reason === "string" && f.reason.trim() ? f.reason.trim() : null;
+
+  if (o.event === "cancellation") {
+    const told = f.toldAt!;
+    const when = o.derived.toldAfterDeparture
+      ? ", after the scheduled departure"
+      : `, ${fmtDuration(o.derived.effectiveNoticeMinutes ?? 0, "en")} before departure`;
+    return `Flight ${flight} was cancelled. I was told at ${fmtTime(told)} on ${fmtLongDate(told)}${when}${reason ? `, and the reason given was “${reason}”` : ""}.`;
+  }
+  if (o.event === "delay") {
+    const newer = f.delayedDeparture!;
+    const sameDay = fmtLongDate(newer) === fmtLongDate(f.scheduledDeparture!);
+    return (
+      `Flight ${flight} was due to leave at ${fmtTime(f.scheduledDeparture!)} and is now expected to leave at ${fmtTime(newer)}${sameDay ? "" : ` on ${fmtLongDate(newer)}`}, ` +
+      `a delay of ${fmtDuration(o.derived.delayMinutes ?? 0, "en")}.${reason ? ` The reason given was “${reason}”.` : ""}`
+    );
+  }
+  const off = o.derived.alternateOffsetMinutes;
+  const after = off === null || off === undefined ? " I was not put on another flight." : off > 0 ? ` I was put on a flight leaving ${fmtDuration(off, "en")} later.` : "";
+  return `I was denied boarding on flight ${flight} against my will.${after}`;
+}
+
+function askLines(i: LetterInput): string[] {
+  const o = i.outcome;
+  const lim = limitsFrom(i.rules);
+  const cashOpen = o.entitlements.find((e) => e.kind === "cash_compensation" && OPEN.has(e.status) && e.amount);
+  const lines: string[] = [];
+
+  for (const e of o.entitlements) {
+    if (!OPEN.has(e.status)) continue;
+    // 3.3.2 offers another flight, or a refund with compensation: say it as one request.
+    if (e.kind === "refund_or_alternate" && o.event === "cancellation" && cashOpen) continue;
+
+    const cite = paras(e.clauses.map((c) => c.id).filter((id) => !EXCUSE.has(id)));
+    const conds = [...e.conditions]
+      .sort((a, b) => Number(b === "airline_cannot_show_extraordinary_circumstances") - Number(a === "airline_cannot_show_extraordinary_circumstances"))
+      .map((c) => conditionPhrase(c, e))
+      .filter(Boolean);
+    let text: string;
+    switch (e.kind) {
+      case "refund_or_alternate":
+        text =
+          e.ruleId === "delay.alternate_or_refund"
+            ? `Another flight within ${fmtDuration(lim.altWindow, "en")}, or a full refund`
+            : e.ruleId === "denied.tiers"
+              ? "A full refund"
+              : "Another flight, or a full refund, as acceptable to me";
+        break;
+      case "cash_compensation": {
+        const a = e.amount!;
+        const money = `${a.upTo ? "up to " : ""}${fmtRs(a.inr)}`;
+        const refund = e.withFullRefund ? "a full refund and compensation" : "compensation";
+        text = o.event === "cancellation" ? `Either another flight that is acceptable to me, or ${refund} of ${money}` : `${e.withFullRefund ? "A full refund and compensation" : "Compensation"} of ${money}`;
+        break;
+      }
+      case "meals":
+        text = "Meals and refreshments while I wait";
+        break;
+      case "hotel":
+        text = "A hotel and transfers, when necessary";
+        break;
+      case "airport_facilities":
+        text = "Meals and refreshments at the airport while I wait for the alternate flight";
+        break;
+    }
+    lines.push(`- ${text}${cite ? ` (${cite})` : ""}${conds.length ? `, ${conds.join(" and ")}` : ""}.`);
+  }
+  return lines;
+}
+
+/** The standard letter. */
+export function buildLetter(i: LetterInput): string {
+  const o = i.outcome;
+  const reply = i.replyDays ?? REPLY_DAYS;
+  const cashOpen = o.entitlements.some((e) => e.kind === "cash_compensation" && OPEN.has(e.status));
+  const lead =
+    o.entitlements.find((e) => e.kind === "cash_compensation" && OPEN.has(e.status) && e.amount) ?? o.entitlements.find((e) => OPEN.has(e.status));
+  const q = lead ? quoteFor(lead, i.rules, cashOpen) : null;
+
+  const parts = [
+    `Dear ${i.airline.trim()} team,`,
+    eventSentence(i),
+    `Under DGCA CAR Section 3, Series M, Part IV, I request:\n${askLines(i).join("\n")}`,
+    ...(q ? [`The CAR says: “${q.text}” (para ${q.clauseId}).`] : []),
+    `Please reply within ${reply} days.`,
+    `Regards,\n${i.name.trim() || "[your name]"}`,
+    FOOTER,
+  ];
+  return parts.join("\n\n");
+}
+
+export function check(i: LetterInput, text: string): CheckResult {
+  return checkLetter({
+    text,
+    outcome: i.outcome,
+    facts: i.facts,
+    rules: i.rules,
+    route: i.from && i.to ? { from: i.from, to: i.to } : undefined,
+    allowedDurations: [(i.replyDays ?? REPLY_DAYS) * 1440],
+  });
+}
+
+export interface ChosenLetter {
+  text: string;
+  check: CheckResult;
+  /** A candidate was offered, failed the checker, and the standard letter was used instead. */
+  usedStandard: boolean;
+}
+
+/** A model-worded candidate is used only if it passes every check; otherwise the standard letter. */
+export function chooseLetter(i: LetterInput, candidate?: string): ChosenLetter {
+  if (candidate !== undefined) {
+    const c = check(i, candidate);
+    if (c.ok) return { text: candidate, check: c, usedStandard: false };
+  }
+  const text = buildLetter(i);
+  return { text, check: check(i, text), usedStandard: candidate !== undefined };
+}
+
+export function mailtoHref(to: string | null, subject: string, body: string): string {
+  const enc = (s: string) => encodeURIComponent(s.replace(/\r?\n/g, "\r\n"));
+  return `mailto:${to ?? ""}?subject=${enc(subject)}&body=${enc(body)}`;
+}
+
+export function letterSubject(i: LetterInput): string {
+  return `Claim: flight ${i.facts.flightNumber}, ${fmtLongDate(i.facts.scheduledDeparture!)}`;
+}

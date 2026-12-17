@@ -220,7 +220,7 @@ export function decide(facts: Facts, rules: RulesFile): Decision {
           kind: "airport_facilities",
           status: "conditional",
           ruleId: "cancel.airport_facilities",
-          clauses: refs(rules, [noContact ? "3.3.3" : "3.3.2", "3.8.1"]),
+          clauses: refs(rules, [noContact ? "3.3.3" : "3.3.2", "3.8.1", ...(cause.class === "unclear" ? ["1.4", "1.5"] : [])]),
           facts: common,
           conditions: [
             noContact ? "elects_alternate_flight" : "reported_for_original_flight",
