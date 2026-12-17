@@ -1,5 +1,6 @@
-import type { BoardLine } from "../ui/Board";
 import type { ResultView } from "./describe";
+
+export type BoardLine = string | { text: string; dim?: boolean };
 
 /**
  * What a departures board says about an outcome, from the same view the pass uses. A conditional

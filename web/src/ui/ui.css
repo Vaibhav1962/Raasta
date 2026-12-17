@@ -104,7 +104,7 @@
 /* The language switch: two segments in a pill, the active one filled with Sodium. */
 .lang-switch {
   display: inline-flex;
-  padding: 3px;
+  padding: 2px;
   border: 1.5px solid var(--hairline-strong);
   border-radius: var(--radius-pill);
 }
@@ -114,7 +114,7 @@
 }
 
 .lang-switch__opt {
-  min-height: 38px;
+  min-height: 44px;
   min-width: 64px;
   padding: 0 var(--s-4);
   background: transparent;

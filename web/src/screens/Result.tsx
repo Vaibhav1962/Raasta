@@ -126,13 +126,16 @@ export function Result() {
             {steps.map((st) => (
               <li key={st.id} className={`donow__step${done[st.id] ? " donow__step--done" : ""}`}>
                 <div className="donow__top">
-                  <input
-                    type="checkbox"
-                    className="donow__check"
-                    aria-labelledby={`donow-t-${st.id}`}
-                    checked={Boolean(done[st.id])}
-                    onChange={(e) => setDone((d) => ({ ...d, [st.id]: e.target.checked }))}
-                  />
+                  <span className="donow__box">
+                    <input
+                      type="checkbox"
+                      className="donow__check"
+                      aria-labelledby={`donow-t-${st.id}`}
+                      checked={Boolean(done[st.id])}
+                      onChange={(e) => setDone((d) => ({ ...d, [st.id]: e.target.checked }))}
+                    />
+                    <span className="donow__circle" aria-hidden="true" />
+                  </span>
                   <p className="donow__title" id={`donow-t-${st.id}`}>
                     {s.result.doNow[st.id].title}
                   </p>

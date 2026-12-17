@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export type BoardLine = string | { text: string; dim?: boolean };
+import type { BoardLine } from "../lib/boardLines";
 
 interface Props {
   lines: BoardLine[];
