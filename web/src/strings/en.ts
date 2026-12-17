@@ -274,7 +274,7 @@ export const en = {
     quoteFrom: "DGCA CAR Section 3, Series M, Part IV, para {id}",
   },
   claim: {
-    title: "Your claim to {airline}",
+    title: "Your claim letter to {airline}",
     to: "To",
     toValue: "{airline} customer care",
     noAddress: "We don’t have {airline}'s customer care address yet. Add it from {where} in your email app.",

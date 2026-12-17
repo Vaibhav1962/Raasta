@@ -206,7 +206,7 @@ export function Followup() {
         </section>
       )}
 
-      <section aria-labelledby="reply-title">
+      <section aria-labelledby="reply-title" className="replypanel">
         <h2 id="reply-title" className="visually-hidden">
           {f.reply}
         </h2>

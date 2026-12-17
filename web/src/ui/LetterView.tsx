@@ -27,11 +27,13 @@ export function LetterView({ text, check, usedStandard, note }: Props) {
   const n = check.numbers.checked;
   const q = check.quotes.checked;
   return (
-    <>
-      <div className="letter">
-        {parts.map((p, i) => (p.traced ? <span key={i} className="trace">{p.text}</span> : <span key={i}>{p.text}</span>))}
+    <div className="letterview">
+      <div className="letterview__doc">
+        <div className="letter">
+          {parts.map((p, i) => (p.traced ? <span key={i} className="trace">{p.text}</span> : <span key={i}>{p.text}</span>))}
+        </div>
+        <p className="small letter-note">{note ?? c.letterNote}</p>
       </div>
-      <p className="small letter-note">{note ?? c.letterNote}</p>
       <div className="checks" aria-live="polite">
         {usedStandard && <p className="note">{c.usedStandard}</p>}
         {check.ok ? (
@@ -46,6 +48,6 @@ export function LetterView({ text, check, usedStandard, note }: Props) {
           </p>
         )}
       </div>
-    </>
+    </div>
   );
 }

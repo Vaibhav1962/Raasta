@@ -1,60 +1,74 @@
-.fact-list,
-.replay-list {
+.dayhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+/* The real days, as cards. */
+.day-list {
+  display: grid;
+  gap: var(--s-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--hairline);
 }
 
-.fact-list li,
-.replay-list li {
-  border-bottom: 1px solid var(--hairline);
-}
-
-.fact-list li {
-  display: grid;
-  gap: var(--s-1);
-  padding: var(--s-3) 0;
-}
-
-/* One replay row: time and reason, what the engine says, and a plain Open link. */
-.replay-row {
+.day-row {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: var(--s-1) var(--s-3);
-  align-items: start;
-  width: 100%;
-  min-height: 56px;
-  padding: var(--s-3) 0;
-  background: none;
-  border: 0;
+  align-items: center;
+  gap: 0 var(--s-3);
+  min-height: 72px;
+  padding: var(--s-4) var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
   color: var(--night);
-  text-align: left;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.replay-row__title {
-  font-weight: 700;
+.day-row:hover {
+  border-color: var(--night);
 }
 
-.replay-row__result,
-.replay-row__detail {
+.day-row__title {
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
+.day-row__date {
   grid-column: 1;
   font-size: var(--t-small);
   color: var(--haze);
 }
 
-.replay-row__result {
-  color: var(--night);
-  font-weight: 600;
-}
-
-.replay-row__go {
+.day-row__go {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 1 / span 2;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* What was reported: white cards. */
+.fact-list {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact-list li {
+  display: grid;
+  gap: var(--s-1);
+  align-content: start;
+  padding: var(--s-4) var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
 }
 
 /* Source links: a full-height target, since they are the thing a judge taps to check a fact. */
@@ -64,92 +78,62 @@
   min-height: var(--target);
 }
 
-/* Side by side: hidden on a phone (the list below is used), shown from 960 px. */
-.compare {
-  display: none;
+/* Replay rows: who on the left; what the engine says, on a board, on the right. */
+.replay-rows {
+  display: grid;
+  gap: var(--s-4);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replay-row {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+}
+
+.replay-row__who {
+  display: grid;
+  gap: var(--s-1);
+  align-content: start;
+  justify-items: start;
+}
+
+.replay-row__title {
+  font-family: var(--font-heading);
+  font-size: var(--t-section);
+}
+
+.replay-row__says {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  min-width: 0;
+}
+
+.replay-row__detail {
+  font-weight: 600;
+}
+
+.replay-row__cites {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  max-width: none;
 }
 
 @media (min-width: 960px) {
-  .replay-list {
-    display: none;
-  }
-
-  .compare {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s-5);
-    align-items: stretch;
-    margin-top: var(--s-3);
-  }
-
-  /* Every column shares the same five rows, so passes, lists and links line up across passengers. */
-  .compare {
-    grid-template-rows: auto auto auto 1fr auto;
-    row-gap: var(--s-3);
-  }
-
-  .compare__col {
-    display: grid;
-    grid-row: span 5;
-    grid-template-rows: subgrid;
-  }
-
-  .compare__col > .compare__title { grid-row: 1; }
-  .compare__col > .pass { grid-row: 2; }
-  .compare__col > .compare__detail { grid-row: 3; }
-  .compare__col > .compare__lines { grid-row: 4; }
-  .compare__col > .link-action { grid-row: 5; }
-
-  .compare__title {
-    font-family: var(--font-body);
-    font-size: var(--t-body);
-    font-weight: 700;
-  }
-
-  .compare__detail {
-    font-size: var(--t-small);
-    font-weight: 600;
-  }
-
-  .compare__lines {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-top: 1px solid var(--hairline);
-    align-self: start;
-  }
-
-  .compare__lines li {
-    display: grid;
-    gap: 2px;
-    padding: var(--s-2) 0;
-    border-bottom: 1px solid var(--hairline);
-    font-size: var(--t-small);
-  }
-
-  .compare__line-title {
-    font-weight: 700;
-  }
-
-  .compare__line-status {
-    color: var(--haze);
-  }
-
-  .compare__col > .link-action {
-    justify-self: start;
-  }
-
-  /* The facts sit side by side too, so the day reads as one page. */
   .fact-list {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 var(--s-5);
-    border-top: 0;
   }
 
-  .fact-list li {
-    align-content: start;
-    border-top: 1px solid var(--hairline);
-    border-bottom: 0;
+  .replay-row {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: var(--s-6);
+    align-items: start;
   }
 }

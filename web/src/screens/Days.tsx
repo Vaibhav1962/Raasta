@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { describeOutcome } from "../lib/describe";
@@ -6,7 +7,8 @@ import { codeForCity } from "../lib/iata";
 import { dayById, passengerState, replayDays, replayRow, type ReplayDay } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
-import { Pass } from "../ui/Pass";
+import { Board } from "../ui/Board";
+import { boardLines } from "../lib/boardLines";
 
 const dayDate = (d: ReplayDay, lang: "en" | "hi") => fmtDate(`${d.date}T00:00`, lang).replace(/^\S+\s/, "") + ` ${d.date.slice(0, 4)}`;
 
@@ -39,6 +41,7 @@ export function DayReplay() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
   const { begin } = useClaim();
+  const [round, setRound] = useState(0); // a tap on Replay flips every board again
   const day = id ? dayById(id) : undefined;
   if (!day) return <Navigate to="/days" replace />;
 
@@ -51,9 +54,14 @@ export function DayReplay() {
 
   return (
     <main className="sheet">
-      <h1>
-        {day.title[lang]}, {dayDate(day, lang)}
-      </h1>
+      <div className="dayhead">
+        <h1>
+          {day.title[lang]}, {dayDate(day, lang)}
+        </h1>
+        <button type="button" className="btn btn--secondary btn--auto" onClick={() => setRound((n) => n + 1)}>
+          {s.days.replay}
+        </button>
+      </div>
 
       <section aria-labelledby="reported">
         <h2 id="reported" className="section-title">
@@ -81,53 +89,28 @@ export function DayReplay() {
           {s.days.passengersTitle}
         </h2>
         <p className="note">{s.days.banner.replace("{day}", day.title[lang])}</p>
-        {/* From 960 px the four passengers sit side by side, each with the same pass the result screen shows. */}
-        <div className="compare">
+        <ul className="replay-rows">
           {day.passengers.map((p) => {
             const st = passengerState(day, p);
             if (st.decision.status !== "ok") return null;
             const view = describeOutcome(st.decision, lang, s, defaultRules);
             const row = replayRow(st.decision, lang, s);
-            const stub = {
-              flight: st.form.flightNumber,
-              route: fill(s.result.pass.route, { from: codeForCity(st.form.from), to: codeForCity(st.form.to) }),
-              date: fmtDate(st.form.dep, lang),
-              time: fmtTime(st.form.dep),
-            };
+            const title = `${fmtTime(p.received)} ${st.form.reason || s.days.noReason}`;
+            const flightLine = [st.form.flightNumber, st.form.from && st.form.to ? fill(s.result.pass.route, { from: codeForCity(st.form.from), to: codeForCity(st.form.to) }) : ""].filter(Boolean).join(", ");
             return (
-              <article className="compare__col" key={p.id} aria-label={`${fmtTime(p.received)} ${st.form.reason || s.days.noReason}`}>
-                <h3 className="compare__title">{`${fmtTime(p.received)} ${st.form.reason || s.days.noReason}`}</h3>
-                <Pass view={view} stub={stub} stacked titleId={`pass-title-${p.id}`} labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }} />
-                {row?.detail && row.detail !== view.passCondition && <p className="compare__detail">{row.detail}</p>}
-                <ul className="compare__lines">
-                  {view.rows.map((r, i) => (
-                    <li key={i}>
-                      <span className="compare__line-title">{r.title}</span>
-                      <span className="compare__line-status">{r.statusLine}</span>
-                    </li>
-                  ))}
-                </ul>
-                <button type="button" className="link-action" onClick={() => open(p.id)}>
-                  {s.days.open}
-                </button>
-              </article>
-            );
-          })}
-        </div>
-        <ul className="replay-list">
-          {day.passengers.map((p) => {
-            const st = passengerState(day, p);
-            const row = replayRow(st.decision, lang, s);
-            if (!row) return null;
-            const { headline, detail } = row;
-            return (
-              <li key={p.id}>
-                <button type="button" className="replay-row" onClick={() => open(p.id)}>
-                  <span className="replay-row__title">{`${fmtTime(p.received)} ${st.form.reason || s.days.noReason}`}</span>
-                  <span className="replay-row__result">{headline}</span>
-                  {detail && <span className="replay-row__detail">{detail}</span>}
-                  <span className="replay-row__go">{s.days.open}</span>
-                </button>
+              <li key={p.id} className="replay-row">
+                <div className="replay-row__who">
+                  <h3 className="replay-row__title">{title}</h3>
+                  <p className="small">{flightLine}</p>
+                  <button type="button" className="link-action" onClick={() => open(p.id)}>
+                    {s.days.open}
+                  </button>
+                </div>
+                <div className="replay-row__says">
+                  <Board variant="dark" size="compact" lines={boardLines(view)} flipKey={round} />
+                  {row?.detail && row.detail !== view.passCondition && <p className="replay-row__detail">{row.detail}</p>}
+                  {view.passCite && <p className="replay-row__cites">{view.passTierId && <span className="para">{view.passTierId}</span>}<span className="para para--dark">{view.passCite}</span></p>}
+                </div>
               </li>
             );
           })}
