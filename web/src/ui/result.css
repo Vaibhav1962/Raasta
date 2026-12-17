@@ -7,9 +7,6 @@
 }
 
 .owed-row {
-  display: grid;
-  gap: 2px;
-  padding: var(--s-3) 0;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -39,9 +36,8 @@
 
 .why-list li {
   position: relative;
-  padding: var(--s-3) 0 var(--s-3) var(--s-5);
+  padding-left: var(--s-5);
   border-bottom: 1px solid var(--hairline);
-  max-width: var(--measure);
 }
 
 .why-list li::before {
@@ -53,6 +49,91 @@
   height: 7px;
   border-radius: 50%;
   background: var(--night);
+}
+
+/* A tappable line: the text on the left, a plain "Show rule" on the right. */
+.tap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--s-3) 0;
+  background: none;
+  border: 0;
+  color: var(--night);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tap__text {
+  display: grid;
+  gap: 2px;
+  max-width: var(--measure);
+}
+
+.tap__go {
+  font-size: var(--t-small);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  white-space: nowrap;
+}
+
+/* The exact clause, from the rules file, with the words the line rests on underlined. */
+.proof {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-4);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--hairline);
+}
+
+.proof__clause {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.proof__clause + .proof__clause {
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--hairline);
+}
+
+.proof__head {
+  font-family: var(--font-body);
+  font-size: var(--t-small);
+  font-weight: 700;
+}
+
+.proof__section {
+  margin-left: var(--s-2);
+  font-weight: 400;
+  color: var(--haze);
+}
+
+.proof__text {
+  font-family: var(--font-heading);
+  font-size: var(--t-letter);
+  line-height: var(--lh-letter);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.proof__mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--sodium);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.proof__meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
 }
 
 .sample-banner {

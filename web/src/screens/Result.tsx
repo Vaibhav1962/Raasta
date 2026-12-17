@@ -9,6 +9,7 @@ import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
+import { ProofPanel } from "../ui/ProofPanel";
 import { Pass } from "../ui/Pass";
 import { TrustLine } from "../ui/TrustLine";
 
@@ -20,6 +21,8 @@ export function Result() {
   // Remembered from the first render: clearing the navigation state below must not cancel the animation.
   const [reveal] = useState(arrivedByTap);
   const { form, parsed, sample } = useClaim();
+  // One rule open at a time.
+  const [open, setOpen] = useState<string | null>(null);
   const { decision } = useMemo(() => evaluate(form), [form]);
 
   // The reveal belongs to the tap that opened this screen, so a reload or a Back does not replay it.
@@ -57,14 +60,25 @@ export function Result() {
         <h2 id="applies" className="section-title">
           {s.result.rowsTitle}
         </h2>
+        <p className="small">{s.result.proof.hint}</p>
         <div className="owed-list">
-          {view.rows.map((r) => (
-            <div key={`${r.kind}-${r.ruleId}`} className={`owed-row${r.status === "owed" || r.status === "conditional" ? " owed-row--open" : ""}`}>
-              <p className="owed-row__title">{r.title}</p>
-              <p className="owed-row__status">{r.statusLine}</p>
-              <p className="owed-row__cite">{r.cite}</p>
-            </div>
-          ))}
+          {view.rows.map((r, i) => {
+            const key = `row-${i}`;
+            const isOpen = open === key;
+            return (
+              <div key={key} className={`owed-row${r.status === "owed" || r.status === "conditional" ? " owed-row--open" : ""}`}>
+                <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
+                  <span className="tap__text">
+                    <span className="owed-row__title">{r.title}</span>
+                    <span className="owed-row__status">{r.statusLine}</span>
+                    <span className="owed-row__cite">{r.cite}</span>
+                  </span>
+                  <span className="tap__go">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                </button>
+                {isOpen && <ProofPanel id={`proof-${key}`} spec={r.proof} />}
+              </div>
+            );
+          })}
         </div>
       </section>
 
@@ -73,9 +87,19 @@ export function Result() {
           {s.result.whyTitle}
         </h2>
         <ul className="why-list">
-          {view.why.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
+          {view.why.map((w, i) => {
+            const key = `why-${i}`;
+            const isOpen = open === key;
+            return (
+              <li key={key}>
+                <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
+                  <span className="tap__text">{w}</span>
+                  <span className="tap__go">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                </button>
+                {isOpen && view.whyProofs[i] && <ProofPanel id={`proof-${key}`} spec={view.whyProofs[i]!} />}
+              </li>
+            );
+          })}
         </ul>
       </section>
 
