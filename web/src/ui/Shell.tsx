@@ -1,3 +1,4 @@
+import { useLayoutEffect } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
@@ -18,6 +19,12 @@ export function Shell() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const parent = parentOf(pathname, sample?.dayId);
+
+  // A new screen starts at the top. Without this the next screen opens at the previous one's scroll position.
+  // A layout effect, so it happens before the page is painted (or before a view transition takes its snapshot).
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   const wide = pathname === "/";
   const bare = pathname === "/card"; // the counter card fills the screen and has no header
 

@@ -159,7 +159,7 @@ export function Confirm() {
       </div>
 
       <div>
-        <Button type="button" disabled={decision.status !== "ok"} onClick={() => navigate("/result", { state: { reveal: true } })}>
+        <Button type="button" disabled={decision.status !== "ok"} onClick={() => navigate("/result")}>
           {c.submit}
         </Button>
         {decision.status !== "ok" && <p className="small submit-note">{c.missingCount}</p>}

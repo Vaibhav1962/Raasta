@@ -58,7 +58,7 @@ export function Start() {
     setMessage(run.message);
     setNotFlight(false);
     claim.begin(run.message, run.parsed, run.form, run.sources, { dayId: SAMPLES_ID, passengerId: sample.id });
-    navigate("/result", { state: { reveal: true } });
+    navigate("/result");
   }
 
   async function check(text: string = message) {

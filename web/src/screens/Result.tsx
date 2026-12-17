@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { flushSync } from "react-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { describeOutcome } from "../lib/describe";
 import { fill, fmtDate, fmtTime } from "../lib/format";
@@ -16,19 +17,28 @@ import { TrustLine } from "../ui/TrustLine";
 export function Result() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
-  const location = useLocation();
-  const arrivedByTap = (location.state as { reveal?: boolean } | null)?.reveal === true;
-  // Remembered from the first render: clearing the navigation state below must not cancel the animation.
-  const [reveal] = useState(arrivedByTap);
+  const [tearing, setTearing] = useState(false);
   const { form, parsed, sample } = useClaim();
   // One rule open at a time.
   const [open, setOpen] = useState<string | null>(null);
   const { decision } = useMemo(() => evaluate(form), [form]);
 
-  // The reveal belongs to the tap that opened this screen, so a reload or a Back does not replay it.
-  useEffect(() => {
-    if (arrivedByTap) navigate(location.pathname, { replace: true, state: null });
-  }, [arrivedByTap, navigate, location.pathname]);
+  // The one motion: on the tap, the stub lifts and the browser morphs it into the counter card. Without
+  // view transitions, or when the passenger prefers reduced motion, the card just opens.
+  function openCounter() {
+    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !doc.startViewTransition) {
+      navigate("/card");
+      return;
+    }
+    // The stub has to be on screen for the passenger to see it tear: bring the pass into view first (a jump, not a scroll).
+    document.querySelector(".pass")?.scrollIntoView({ block: "center", behavior: "instant" });
+    setTearing(true);
+    window.setTimeout(() => {
+      doc.startViewTransition!(() => flushSync(() => navigate("/card")));
+    }, 180);
+  }
 
   if (!parsed) return <Navigate to="/" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
@@ -52,7 +62,7 @@ export function Result() {
         </p>
       )}
 
-      <Pass view={view} stub={stub} labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }} reveal={reveal} />
+      <Pass view={view} stub={stub} labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }} tearing={tearing} />
       {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
       {view.passNote && view.tone === "none" && <p className="result-lead">{view.passNote}</p>}
 
@@ -106,7 +116,7 @@ export function Result() {
       <TrustLine kind={view.allClausesVerified ? "checked" : "review"}>{view.allClausesVerified ? s.result.checked : s.result.unverified}</TrustLine>
 
       <div className="actions">
-        <Button type="button" onClick={() => navigate("/card")}>
+        <Button type="button" onClick={openCounter}>
           {s.result.counter}
         </Button>
         {!sample && (

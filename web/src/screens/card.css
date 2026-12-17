@@ -143,3 +143,30 @@
   font-weight: 600;
   max-width: none;
 }
+
+/* The card is what the stub becomes. */
+.card {
+  view-transition-name: stub;
+}
+
+::view-transition-group(stub) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+::view-transition-old(stub) {
+  animation-duration: 240ms;
+}
+
+::view-transition-new(stub) {
+  animation-duration: 380ms;
+  animation-delay: 100ms;
+  animation-fill-mode: both;
+  object-fit: cover;
+  object-position: top;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+}

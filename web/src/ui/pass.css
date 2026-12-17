@@ -102,16 +102,15 @@ html[lang="hi"] .pass__headline {
   font-size: var(--t-small);
 }
 
-/* The only motion on this screen, and only when the passenger has just tapped to open it. */
-.pass--reveal {
-  animation: pass-reveal 320ms cubic-bezier(0.2, 0.7, 0.2, 1) 1 both;
-}
-
-@keyframes pass-reveal {
-  from {
-    transform: translateY(24px);
-  }
-  to {
-    transform: none;
-  }
+/*
+  The one motion in the product: the stub tears off the pass and becomes the full-screen counter card.
+  It happens only when the passenger taps "Show at the counter". The stub lifts and tilts for an instant
+  (this rule), then the browser morphs it into the card (the view transition named "stub", which the card
+  also carries). Without view transitions, or with reduced motion, the card simply opens.
+*/
+.pass--tearing .pass__stub {
+  view-transition-name: stub;
+  transform: translate(10px, -8px) rotate(4deg);
+  transform-origin: 0 0;
+  transition: transform 170ms ease-out;
 }
