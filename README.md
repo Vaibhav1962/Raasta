@@ -32,6 +32,18 @@ npm run dev     # starts the app at http://localhost:5173
 
 The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser until the `/decide` endpoint exists. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
 
+## Docker
+
+An isolated environment with Node 24 and every dependency installed from the lockfiles, independent of what is on your machine:
+
+```sh
+docker compose up --build                              # the app at http://localhost:5180, with live reload
+docker compose --profile test run --rm --build test    # the tests, on Linux
+docker compose down                                    # stop the app
+```
+
+(`npm run docker:up` and `npm run docker:test` do the first two.) The app is on port 5180 because 5173 is often taken by other Vite projects; set `WEB_PORT` to change it. The container keeps its own `node_modules`, so the Windows ones are never used inside it. After changing a lockfile, run `docker compose up --build -V` so the container's dependencies are renewed.
+
 ## Field test
 
 `fieldtest/` runs real airline messages through the same parser, engine, letter and checker and logs what it got wrong. See `fieldtest/README.md`. Run it with `npm run fieldtest`. Messages must have names, phone numbers, emails and PNRs removed first: this repository is public.
