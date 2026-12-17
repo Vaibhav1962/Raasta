@@ -15,6 +15,10 @@ export interface CheckInput {
   route?: { from: string; to: string };
   /** Extra durations the letter may state, in minutes (the reply window, for example). */
   allowedDurations?: number[];
+  /** Extra dates the letter may state: when earlier steps were taken. ISO or "YYYY-MM-DDTHH:MM". */
+  allowedDates?: string[];
+  /** Text that must appear, such as a Case ID. */
+  requiredText?: string[];
 }
 
 export interface CheckResult {
@@ -138,7 +142,7 @@ export function checkLetter(i: CheckInput): CheckResult {
   }
 
   // ---- dates and times --------------------------------------------------------
-  const walls = [i.facts.scheduledDeparture, i.facts.scheduledArrival, i.facts.toldAt, i.facts.delayedDeparture, i.facts.alternateDeparture]
+  const walls = [i.facts.scheduledDeparture, i.facts.scheduledArrival, i.facts.toldAt, i.facts.delayedDeparture, i.facts.alternateDeparture, ...(i.allowedDates ?? [])]
     .map(wall)
     .filter((w): w is Wall => w !== null);
   const times = new Set(walls.map((w) => w.hhmm));
@@ -160,6 +164,7 @@ export function checkLetter(i: CheckInput): CheckResult {
   if (i.facts.flightNumber && !flat.includes(norm(i.facts.flightNumber))) detailFailures.push(`flight number ${i.facts.flightNumber} is missing`);
   if (i.route?.from && !flat.includes(norm(i.route.from))) detailFailures.push(`origin ${i.route.from} is missing`);
   if (i.route?.to && !flat.includes(norm(i.route.to))) detailFailures.push(`destination ${i.route.to} is missing`);
+  for (const t of i.requiredText ?? []) if (t && !i.text.includes(t)) detailFailures.push(`"${t}" is missing`);
   const dep = wall(i.facts.scheduledDeparture);
   if (dep && !flat.includes(norm(`${dep.d} ${MONTHS[dep.mo - 1]} ${dep.y}`))) detailFailures.push("the flight date is missing");
 

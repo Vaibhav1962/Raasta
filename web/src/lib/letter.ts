@@ -54,7 +54,7 @@ function conditionPhrase(code: string, e: Entitlement): string {
   }
 }
 
-function eventSentence(i: LetterInput): string {
+export function eventSentence(i: LetterInput): string {
   const { facts: f, outcome: o } = i;
   const route = i.from && i.to ? ` from ${i.from} to ${i.to}` : "";
   const date = fmtLongDate(f.scheduledDeparture!);
@@ -81,7 +81,7 @@ function eventSentence(i: LetterInput): string {
   return `I was denied boarding on flight ${flight} against my will.${after}`;
 }
 
-function askLines(i: LetterInput): string[] {
+export function askLines(i: LetterInput): string[] {
   const o = i.outcome;
   const lim = limitsFrom(i.rules);
   const cashOpen = o.entitlements.find((e) => e.kind === "cash_compensation" && OPEN.has(e.status) && e.amount);
@@ -149,7 +149,7 @@ export function buildLetter(i: LetterInput): string {
   return parts.join("\n\n");
 }
 
-export function check(i: LetterInput, text: string): CheckResult {
+export function check(i: LetterInput, text: string, extra: { allowedDates?: string[]; requiredText?: string[] } = {}): CheckResult {
   return checkLetter({
     text,
     outcome: i.outcome,
@@ -157,7 +157,16 @@ export function check(i: LetterInput, text: string): CheckResult {
     rules: i.rules,
     route: i.from && i.to ? { from: i.from, to: i.to } : undefined,
     allowedDurations: [(i.replyDays ?? REPLY_DAYS) * 1440],
+    ...extra,
   });
+}
+
+/** The lead entitlement's quote, shared by the claim letter and the escalation letters. */
+export function leadQuote(i: LetterInput) {
+  const o = i.outcome;
+  const cashOpen = o.entitlements.some((e) => e.kind === "cash_compensation" && OPEN.has(e.status));
+  const lead = o.entitlements.find((e) => e.kind === "cash_compensation" && OPEN.has(e.status) && e.amount) ?? o.entitlements.find((e) => OPEN.has(e.status));
+  return lead ? quoteFor(lead, i.rules, cashOpen) : null;
 }
 
 export interface ChosenLetter {

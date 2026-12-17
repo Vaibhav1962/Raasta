@@ -50,3 +50,13 @@ export function quoteFor(e: Entitlement, rules: RulesFile, cashOpen = false): Qu
   if (start < 0 || endMarker < 0) throw new Error(`clause ${pick.clause} no longer contains the quoted words`);
   return { clauseId: pick.clause, text: clause.text.slice(start, endMarker + pick.to.length) };
 }
+
+/** A contiguous piece of one clause, from a marker to a marker (both included). */
+export function quoteBetween(rules: RulesFile, clauseId: string, from: string, to: string): Quote {
+  const clause = rules.clauses[clauseId];
+  if (!clause) throw new Error(`rules file has no clause ${clauseId}`);
+  const start = clause.text.indexOf(from);
+  const end = start < 0 ? -1 : clause.text.indexOf(to, start);
+  if (start < 0 || end < 0) throw new Error(`clause ${clauseId} no longer contains the quoted words`);
+  return { clauseId, text: clause.text.slice(start, end + to.length) };
+}
