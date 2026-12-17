@@ -274,6 +274,7 @@ export const en = {
     passengersTitle: "Sample passengers",
     sample: "Sample",
     replay: "Replay",
+    open: "Open",
     banner: "Sample message based on reported events: {day}. It is not a real passenger, so nothing here can be sent.",
     realDays: "Or see it on a real day",
     ifStated: "If the airline's stated reason is {cause}.",

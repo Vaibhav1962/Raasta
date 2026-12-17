@@ -16,11 +16,10 @@ export function DaysList() {
       <ul className="day-list">
         {replayDays().map((d) => (
           <li key={d.id}>
-            <Link to={`/days/${d.id}`} className="day-link">
-              <span className="day-link__title">{d.title[lang]}</span>
-              <span className="day-link__date">{dayDate(d, lang)}</span>
-              <span className="day-link__fact">{d.facts[0]!.text[lang]}</span>
-              <span className="tag tag--entered">{s.days.replay}</span>
+            <Link to={`/days/${d.id}`} className="day-row">
+              <span className="day-row__title">{d.title[lang]}</span>
+              <span className="day-row__date">{dayDate(d, lang)}</span>
+              <span className="day-row__go">{s.days.replay}</span>
             </Link>
           </li>
         ))}
@@ -87,15 +86,10 @@ export function DayReplay() {
             return (
               <li key={p.id}>
                 <button type="button" className="replay-row" onClick={() => open(p.id)}>
-                  <span className="replay-row__time">{fmtTime(p.received)}</span>
-                  <span className="replay-row__body">
-                    <span className="replay-row__reason">
-                      {st.form.flightNumber} · {st.form.reason || s.days.noReason}
-                    </span>
-                    <span className="replay-row__result">{headline}</span>
-                    {detail && <span className="replay-row__detail">{detail}</span>}
-                  </span>
-                  <span className="tag tag--entered">{s.days.sample}</span>
+                  <span className="replay-row__title">{`${fmtTime(p.received)} ${st.form.reason || s.days.noReason}`}</span>
+                  <span className="replay-row__result">{headline}</span>
+                  {detail && <span className="replay-row__detail">{detail}</span>}
+                  <span className="replay-row__go">{s.days.open}</span>
                 </button>
               </li>
             );
