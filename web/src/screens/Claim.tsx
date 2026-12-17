@@ -47,7 +47,7 @@ export function Claim() {
   if (!input || !chosen) return <Navigate to="/check" replace />;
 
   const entry = airlineEntry(form.airline);
-  const address = entry?.customer_care_email ?? null;
+  const address = entry?.customer_care.kind === "email" ? (entry.customer_care.email ?? null) : null;
   const href = mailtoHref(address, letterSubject(input), chosen.text);
   const nameMissing = name.trim().length === 0;
   const canSend = chosen.check.ok && !nameMissing;

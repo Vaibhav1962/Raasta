@@ -50,10 +50,15 @@ export interface ResultView {
 
 const OPEN = new Set(["owed", "conditional"]);
 
+/** The extraordinary-circumstances condition always comes first. */
+export function orderedConditions(codes: string[]): string[] {
+  const first = "airline_cannot_show_extraordinary_circumstances";
+  return [...codes].sort((a, b) => Number(b === first) - Number(a === first));
+}
+
 export function conditionText(codes: string[], s: Strings): string {
   const table = s.result.conditions as Record<string, string>;
-  const ordered = [...codes].sort((a, b) => (a === "airline_cannot_show_extraordinary_circumstances" ? -1 : b === "airline_cannot_show_extraordinary_circumstances" ? 1 : 0));
-  return ordered.map((c) => table[c] ?? c).join(s.result.joinConditions);
+  return orderedConditions(codes).map((c) => table[c] ?? c).join(s.result.joinConditions);
 }
 
 function reasonText(codes: string[], s: Strings, lang: Lang, lim: Limits): string {

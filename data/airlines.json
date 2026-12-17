@@ -1,50 +1,57 @@
 {
-  "_note": "Airline directory for the claim letter and the follow-up ladder. Nothing here is guessed: an address, nodal officer or appellate authority is filled in only from the airline's own page, with the page and the date checked. A null means the owner has not supplied it yet.",
+  "_note": "Airline directory for the claim letter and the follow-up ladder. Only IndiGo and Air India are supported. Mailboxes are stored, never officer names: people change, the mailboxes do not. Nothing is guessed: a null means the exact value has not been confirmed.",
+  "supplied_by": "The owner, checked on the airlines' own pages on 2026-12-17. Claude could not load those pages from the build machine (requests timed out on 2026-12-17), so Claude has not re-checked these values.",
+  "checked_date": "2026-12-17",
   "airlines": [
     {
       "name": "IndiGo",
       "website": "goindigo.in",
-      "customer_care_email": null,
-      "nodal_officer": null,
-      "appellate_authority": null,
-      "source_page": null,
-      "checked_date": null
+      "customer_care": {
+        "kind": "email",
+        "email": "customer.experience@goindigo.in",
+        "source_url": "https://www.goindigo.in/contact-us.html",
+        "checked_date": "2026-12-17"
+      },
+      "nodal_officer": {
+        "email": "NodalOfficer@goindigo.in",
+        "source_url": "https://app-static-s6web-prod-skyplus6e.goindigo.in/indigo-norse-airlines-notice-to-passengers.html",
+        "checked_date": "2026-12-17"
+      },
+      "appellate_authority": {
+        "email": "AppellateAuthority@goindigo.in",
+        "source_url": "https://app-static-s6web-prod-skyplus6e.goindigo.in/indigo-norse-airlines-notice-to-passengers.html",
+        "checked_date": "2026-12-17"
+      }
     },
     {
       "name": "Air India",
-      "website": null,
-      "customer_care_email": null,
-      "nodal_officer": null,
-      "appellate_authority": null,
-      "source_page": null,
-      "checked_date": null
-    },
-    {
-      "name": "Air India Express",
-      "website": null,
-      "customer_care_email": null,
-      "nodal_officer": null,
-      "appellate_authority": null,
-      "source_page": null,
-      "checked_date": null
-    },
-    {
-      "name": "SpiceJet",
-      "website": null,
-      "customer_care_email": null,
-      "nodal_officer": null,
-      "appellate_authority": null,
-      "source_page": null,
-      "checked_date": null
-    },
-    {
-      "name": "Akasa Air",
-      "website": null,
-      "customer_care_email": null,
-      "nodal_officer": null,
-      "appellate_authority": null,
-      "source_page": null,
-      "checked_date": null
+      "website": "airindia.com",
+      "customer_care": {
+        "kind": "portal",
+        "portal_url": null,
+        "portal_url_note": "The owner asked for the exact portal link from the page below. That page could not be loaded from the build machine on 2026-12-17, so no portal URL is stored. Until it is filled in, the app links to the page that carries the link.",
+        "page_url": "https://airindia.com/in/en/contact-us/grievance-resolution.html",
+        "case_id_needed_for": "nodal_officer",
+        "source_url": "https://airindia.com/in/en/contact-us/grievance-resolution.html",
+        "checked_date": "2026-12-17"
+      },
+      "nodal_officer": {
+        "email": "nodalofficer@airindia.com",
+        "source_url": "https://airindia.com/in/en/passenger-rights.html",
+        "checked_date": "2026-12-17"
+      },
+      "appellate_authority": {
+        "email": "appellateauthority@airindia.com",
+        "source_url": "https://airindia.com/in/en/passenger-rights.html",
+        "checked_date": "2026-12-17"
+      }
     }
-  ]
+  ],
+  "airsewa": {
+    "url": "https://airsewa.gov.in",
+    "source_url": "http://www.civilaviation.gov.in/airsewa",
+    "checked_date": "2026-12-17",
+    "verified": false,
+    "note": "The domain comes from a search-result summary of the Ministry of Civil Aviation's AirSewa page, which Claude did not open. The owner is to confirm it. The CAR itself (para 3.9.2) names the Air Sewa App or Portal and gives no address."
+  }
 }

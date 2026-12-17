@@ -3,7 +3,7 @@
 // the rules file.
 
 import type { Entitlement, Outcome, RulesFile } from "../../../rules";
-import { conditionText, limitsFrom } from "./describe";
+import { limitsFrom, orderedConditions } from "./describe";
 import { fill, fmtDuration, fmtRupees } from "./format";
 import { quoteFor, type Quote } from "./quotes";
 import { en } from "../strings/en";
@@ -16,9 +16,10 @@ export interface Bi {
 }
 export interface CardBlock {
   text: Bi;
-  /** The amount, large. Its condition, when there is one, is in `tail`. */
+  /** The amount, large. Its conditions, when there are any, are in `tails`. */
   big?: Bi;
-  tail?: Bi;
+  /** One short line per open condition, never chained into one sentence. */
+  tails?: Bi[];
 }
 export interface CardModel {
   flight: string;
@@ -49,8 +50,12 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardMod
   }
 
   // What is asked for: one block per entitlement that is owed or owed on a condition.
-  const tail = (e: Entitlement): Bi | undefined =>
-    e.status === "conditional" ? both((s) => fill(s.card.applies, { conditions: conditionText(e.conditions, s) })) : undefined;
+  const tails = (e: Entitlement): Bi[] | undefined =>
+    e.status === "conditional"
+      ? orderedConditions(e.conditions).map((code) =>
+          both((s) => fill(s.card.applies, { conditions: (s.result.conditions as Record<string, string>)[code] ?? code })),
+        )
+      : undefined;
 
   for (const e of o.entitlements) {
     if (e.kind === "meals" && e.status === "not_yet" && e.threshold) {
@@ -58,8 +63,8 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardMod
       continue;
     }
     if (!OPEN.has(e.status)) continue;
-    const t = tail(e);
-    const withTail = t ? { tail: t } : {};
+    const t = tails(e);
+    const withTail = t ? { tails: t } : {};
     switch (e.kind) {
       case "refund_or_alternate":
         blocks.push({

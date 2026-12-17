@@ -1,0 +1,128 @@
+{
+  "_note": "Replay days: a real date, its public facts with sources, and sample passengers run through the same engine. The passengers and their messages are SAMPLES written for this app from reported events; they are not real people or real messages, and every screen that shows them says so. Every public fact is unverified until the owner confirms it against the linked report.",
+  "checked_date": "2026-12-17",
+  "source_note": "Figures are as they appear in the headline or address of the linked report. Claude did not open the pages themselves.",
+  "days": [
+    {
+      "id": "indigo-crew-2025-12-05",
+      "date": "2025-12-05",
+      "airport": "DEL",
+      "title": { "en": "IndiGo crew shortage", "hi": "IndiGo में क्रू की कमी" },
+      "facts": [
+        {
+          "text": { "en": "IndiGo cancelled more than 750 flights on 5 December 2025.", "hi": "IndiGo ने 5 दिसंबर 2025 को 750 से ज़्यादा उड़ानें रद्द कीं।" },
+          "source_title": "IndiGo flight chaos: 750 flight cancellations, DGCA steps in (Business Today)",
+          "source_url": "https://www.businesstoday.in/latest/corporate/story/indigo-flight-chaos-750-flight-cancellations-dgca-steps-in-heres-what-we-know-so-far-505289-2025-12-05",
+          "verified": false
+        },
+        {
+          "text": { "en": "IndiGo cancelled all its departing flights from Delhi airport until midnight.", "hi": "IndiGo ने आधी रात तक दिल्ली हवाई अड्डे से अपनी सभी उड़ानें रद्द कर दीं।" },
+          "source_title": "IndiGo cancels all departing flights from Delhi airport till Friday midnight (Tribune India)",
+          "source_url": "https://www.tribuneindia.com/news/delhi/indigo-cancels-all-departing-flights-from-delhi-airport-till-friday-midnight",
+          "verified": false
+        },
+        {
+          "text": { "en": "IndiGo's crew plans fell short of the new pilot rest rules.", "hi": "IndiGo की क्रू योजना पायलटों के आराम के नए नियमों के हिसाब से कम पड़ गई।" },
+          "source_title": "IndiGo cancels 550 flights after pilot rest rules exceed crew forecasts at Mumbai, Bengaluru hubs (Gulf News)",
+          "source_url": "https://gulfnews.com/business/aviation/indigo-cancels-550-flights-after-pilot-rest-rules-exceed-crew-forecasts-at-mumbai-bengaluru-hubs-1.500369820",
+          "verified": false
+        }
+      ],
+      "passengers": [
+        {
+          "id": "indigo-1",
+          "received": "2025-12-05T02:40",
+          "message": "Dear Customer, due to operational reasons your flight 6E 2134 DEL–BLR on 5 Dec 2025, scheduled 06:00, stands cancelled. Please visit goindigo.in to rebook or request a refund.",
+          "arrival": "2025-12-05T08:50",
+          "contact": "yes",
+          "expected": { "refund": "owed", "cash": { "status": "conditional", "inr": 10000, "upTo": true } }
+        },
+        {
+          "id": "indigo-2",
+          "received": "2025-12-05T04:10",
+          "message": "Dear Customer, due to crew unavailability your flight 6E 6921 DEL–JAI on 5 Dec 2025, scheduled 09:10, stands cancelled. Please visit goindigo.in to rebook or request a refund.",
+          "arrival": "2025-12-05T10:05",
+          "contact": "yes",
+          "expected": { "refund": "owed", "cash": { "status": "conditional", "inr": 5000, "upTo": true } }
+        },
+        {
+          "id": "indigo-3",
+          "received": "2025-12-02T14:00",
+          "message": "Dear Customer, due to operational reasons your flight 6E 2171 DEL–CCU on 5 Dec 2025, scheduled 14:20, stands cancelled. Please visit goindigo.in to rebook or request a refund.",
+          "arrival": "2025-12-05T16:40",
+          "contact": "yes",
+          "expected": { "refund": "owed", "cash": { "status": "not_owed" } }
+        },
+        {
+          "id": "indigo-4",
+          "received": "2025-12-05T15:10",
+          "message": "Dear Customer, due to operational reasons your flight 6E 7301 DEL–HYD on 5 Dec 2025, scheduled 17:45, stands cancelled. Please visit goindigo.in to rebook or request a refund.",
+          "arrival": "2025-12-05T20:00",
+          "contact": "no",
+          "expected": { "refund": "owed", "cash": { "status": "not_owed" } }
+        }
+      ]
+    },
+    {
+      "id": "delhi-fog-2025-12-31",
+      "date": "2025-12-31",
+      "airport": "DEL",
+      "title": { "en": "Delhi fog", "hi": "दिल्ली में कोहरा" },
+      "facts": [
+        {
+          "text": { "en": "148 flights were cancelled at Delhi airport that day.", "hi": "उस दिन दिल्ली हवाई अड्डे पर 148 उड़ानें रद्द हुईं।" },
+          "source_title": "148 flights cancelled at Delhi airport as dense fog cripples visibility and schedules (Business Today)",
+          "source_url": "https://www.businesstoday.in/india/story/148-flights-cancelled-at-delhi-airport-as-dense-fog-cripples-visibility-and-schedules-508799-2025-12-31",
+          "verified": false
+        },
+        {
+          "text": { "en": "78 of them were arrivals and 70 were departures.", "hi": "इनमें 78 आगमन और 70 प्रस्थान की उड़ानें थीं।" },
+          "source_title": "78 arrivals, 70 departures flights cancelled at Delhi airport due to dense fog (Millennium Post)",
+          "source_url": "https://www.millenniumpost.in/amp/delhi/delhi-airport-sees-148-flight-cancellations-due-to-low-visibility-conditions-642062",
+          "verified": false
+        },
+        {
+          "text": { "en": "Around 150 more flights were delayed.", "hi": "करीब 150 और उड़ानें लेट हुईं।" },
+          "source_title": "Delhi: 148 flights cancelled, 150 delayed due to low visibility (Scroll.in)",
+          "source_url": "https://scroll.in/latest/1089680/scroll_in",
+          "verified": false
+        }
+      ],
+      "passengers": [
+        {
+          "id": "fog-1",
+          "received": "2025-12-31T05:40",
+          "message": "IndiGo: Flight 6E 6115 DEL–BOM on 31 Dec 2025, scheduled 07:40, is cancelled due to dense fog at Delhi. We regret the inconvenience.",
+          "arrival": "2025-12-31T09:50",
+          "contact": "yes",
+          "expected": { "refund": "owed", "cash": { "status": "not_owed" } }
+        },
+        {
+          "id": "fog-2",
+          "received": "2025-12-31T06:15",
+          "message": "IndiGo: Flight 6E 5083 DEL–AMD on 31 Dec 2025, scheduled 08:00, is delayed by 4 hours 30 minutes due to technical reasons.",
+          "arrival": "2025-12-31T09:35",
+          "contact": "yes",
+          "checkedIn": "yes",
+          "expected": { "meals": "conditional", "hotel": "not_yet", "refund": "not_yet" }
+        },
+        {
+          "id": "fog-3",
+          "received": "2025-12-31T07:05",
+          "message": "Dear Customer, due to crew unavailability your flight 6E 5013 DEL–AMD on 31 Dec 2025, scheduled 10:05, stands cancelled. Please visit goindigo.in to rebook or request a refund.",
+          "arrival": "2025-12-31T11:40",
+          "contact": "yes",
+          "expected": { "refund": "owed", "cash": { "status": "conditional", "inr": 7500, "upTo": true } }
+        },
+        {
+          "id": "fog-4",
+          "received": "2025-12-31T07:50",
+          "message": "IndiGo: Flight 6E 2431 DEL–BLR on 31 Dec 2025, scheduled 11:50, stands cancelled.",
+          "arrival": "2025-12-31T14:40",
+          "contact": "yes",
+          "expected": { "refund": "owed", "cash": { "status": "conditional", "inr": 10000, "upTo": true } }
+        }
+      ]
+    }
+  ]
+}

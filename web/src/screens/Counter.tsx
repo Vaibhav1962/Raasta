@@ -83,16 +83,16 @@ export function Counter() {
               </p>
             </>
           )}
-          {b.tail && (
-            <>
+          {b.tails?.map((t, j) => (
+            <div className="card__tail-pair" key={j}>
               <p className="card__hi card__tail" lang="hi">
-                {b.tail.hi}
+                {t.hi}
               </p>
               <p className="card__en card__tail" lang="en">
-                {b.tail.en}
+                {t.en}
               </p>
-            </>
-          )}
+            </div>
+          ))}
         </section>
       ))}
 

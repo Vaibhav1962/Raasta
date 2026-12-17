@@ -1,19 +1,38 @@
 import data from "../../../data/airlines.json";
 
+export interface Source {
+  source_url: string;
+  checked_date: string;
+}
+export interface Mailbox extends Source {
+  email: string;
+}
+export interface CustomerCare extends Source {
+  kind: "email" | "portal";
+  email?: string;
+  portal_url?: string | null;
+  page_url?: string;
+  case_id_needed_for?: string;
+}
 export interface AirlineEntry {
   name: string;
   website: string | null;
-  customer_care_email: string | null;
-  nodal_officer: string | null;
-  appellate_authority: string | null;
-  source_page: string | null;
-  checked_date: string | null;
+  customer_care: CustomerCare;
+  nodal_officer: Mailbox;
+  appellate_authority: Mailbox;
+}
+export interface AirSewa extends Source {
+  url: string;
+  verified: boolean;
 }
 
-const airlines = (data as unknown as { airlines: AirlineEntry[] }).airlines;
+const file = data as unknown as { airlines: AirlineEntry[]; airsewa: AirSewa };
 
-/** The directory entry for an airline by name, or undefined when it is not listed. */
+/** The directory entry for a supported airline (IndiGo, Air India), or undefined for any other airline. */
 export function airlineEntry(name: string): AirlineEntry | undefined {
   const n = name.trim().toLowerCase();
-  return airlines.find((a) => a.name.toLowerCase() === n);
+  return file.airlines.find((a) => a.name.toLowerCase() === n);
 }
+
+export const airsewa: AirSewa = file.airsewa;
+export const supportedAirlines = (): string[] => file.airlines.map((a) => a.name);
