@@ -1,0 +1,634 @@
+{
+  "_meta": {
+    "title": "DGCA CAR Section 3, Series M, Part IV: rules used by Raasta",
+    "document": "Civil Aviation Requirements, Section 3 - Air Transport, Series M Part IV, Issue I dated 6 August 2010, Rev. 4 dated 25 January 2023, effective 15 February 2023 (File No. 23-15/2016-AED)",
+    "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+    "source_pdf_sha256": "3b4b50844edc6a46099cce3b94626d29b03f90ccc61318aa1aa2db6d0fa3ff4a",
+    "checked_date": "2026-12-17",
+    "rules_version": "car-m-iv/rev4-2023-01-25/draft-1",
+    "verified": false,
+    "verification_note": "Nothing in this file is verified yet. The owner checks each clause against the PDF and sets verified to true per clause. The rules and cause_phrases sections are Raasta's reading of the clauses, not DGCA text.",
+    "text_normalisation": "Clause text is copied from the PDF text layer. Line wraps are joined with one space (a hyphen at a line end is joined without a space). Each list item (a), (b), (c) and a paragraph that follows a list starts a new line (\"\\n\"). Page headers, footers and page numbers are removed. Nothing is reworded.",
+    "not_included": "CAR Section 3, Series M, Part II (refunds) is not in this file. Paragraph 3.3.5 sends refunds to Part II."
+  },
+  "cause_phrases": {
+    "_note": "Only reasons the CAR itself names (paragraphs 1.4 and 1.5) go in outside_control. 'quoted' means the phrase is the CAR's own wording; 'plain_language' means a common word for something the CAR names, and is for the owner to approve or remove. Anything not listed here is unclear, which shows cash as conditional and never as no compensation. Phrases are matched as whole words, case-insensitively, with an optional plural s.",
+    "outside_control": [
+      {
+        "phrase": "air traffic control",
+        "clauses": [
+          "1.5"
+        ],
+        "basis": "Air Traffic Control",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "air traffic management",
+        "clauses": [
+          "1.5"
+        ],
+        "basis": "air traffic management decision",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "atc",
+        "clauses": [
+          "1.5"
+        ],
+        "basis": "(ATC)",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "meteorological conditions",
+        "clauses": [
+          "1.5"
+        ],
+        "basis": "meteorological conditions",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "security risk",
+        "clauses": [
+          "1.5"
+        ],
+        "basis": "security risks",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "political instability",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "political instability",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "natural disaster",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "natural disaster",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "civil war",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "civil war",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "insurrection",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "insurrection",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "riot",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "riot",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "flood",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "flood",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "explosion",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "explosion",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "government regulation",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "government regulation",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "government order",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "government regulation or order",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "labour dispute",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "labour disputes",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "force majeure",
+        "clauses": [
+          "1.4"
+        ],
+        "basis": "force majeure",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "extraordinary circumstance",
+        "clauses": [
+          "1.4",
+          "1.5"
+        ],
+        "basis": "extraordinary circumstance",
+        "mapping": "quoted"
+      },
+      {
+        "phrase": "weather",
+        "clauses": [
+          "1.5"
+        ],
+        "basis": "meteorological conditions",
+        "mapping": "plain_language"
+      },
+      {
+        "phrase": "fog",
+        "clauses": [
+          "1.5"
+        ],
+        "basis": "meteorological conditions",
+        "mapping": "plain_language"
+      }
+    ],
+    "airline_caused": [],
+    "airline_caused_note": "Deliberately empty. The CAR has no list of airline-caused reasons, so no phrase is classed as airline-caused from memory. Add one only on the owner's decision.",
+    "known_unclear": [
+      {
+        "phrase": "operational reasons",
+        "conflicts_with_outside_control": true,
+        "note": "The CAR does not say whether this is within the airline's control."
+      },
+      {
+        "phrase": "operational",
+        "conflicts_with_outside_control": true,
+        "note": "As above."
+      },
+      {
+        "phrase": "technical reasons",
+        "conflicts_with_outside_control": true,
+        "note": "The CAR does not classify technical problems."
+      },
+      {
+        "phrase": "technical snag",
+        "conflicts_with_outside_control": true,
+        "note": "As above."
+      },
+      {
+        "phrase": "technical",
+        "conflicts_with_outside_control": true,
+        "note": "As above."
+      },
+      {
+        "phrase": "crew unavailability",
+        "conflicts_with_outside_control": true,
+        "note": "1.4 names strikes and labour disputes, not crew availability."
+      },
+      {
+        "phrase": "crew shortage",
+        "conflicts_with_outside_control": true,
+        "note": "As above."
+      },
+      {
+        "phrase": "crew",
+        "conflicts_with_outside_control": true,
+        "note": "As above."
+      },
+      {
+        "phrase": "aircraft not available",
+        "conflicts_with_outside_control": true,
+        "note": "The CAR does not classify this."
+      },
+      {
+        "phrase": "schedule change",
+        "conflicts_with_outside_control": true,
+        "note": "The CAR does not classify this."
+      },
+      {
+        "phrase": "commercial reasons",
+        "conflicts_with_outside_control": true,
+        "note": "The CAR does not classify this."
+      },
+      {
+        "phrase": "low visibility",
+        "conflicts_with_outside_control": false,
+        "note": "Visibility is a weather matter but the CAR does not use the words; unclear unless the message also says fog or weather."
+      },
+      {
+        "phrase": "unrest",
+        "conflicts_with_outside_control": false,
+        "note": "Near 'political instability' and 'riot' in 1.4 but not the CAR's words."
+      },
+      {
+        "phrase": "curfew",
+        "conflicts_with_outside_control": false,
+        "note": "Not in 1.4 or 1.5."
+      },
+      {
+        "phrase": "disaster",
+        "conflicts_with_outside_control": false,
+        "note": "1.4 says 'natural disaster'; a bare 'disaster' is not enough."
+      },
+      {
+        "phrase": "airport congestion",
+        "conflicts_with_outside_control": false,
+        "note": "Not in 1.4 or 1.5."
+      }
+    ]
+  },
+  "rules": {
+    "_note": "Thresholds are in minutes and amounts in INR. Each rule lists the clauses it rests on; 'interpretation' says how Raasta reads them, for the owner to confirm.",
+    "cancel.notice": {
+      "clauses": [
+        "3.3.1",
+        "3.3.2"
+      ],
+      "informed_at_least_minutes": 20160,
+      "informed_up_to_minutes": 1440,
+      "interpretation": "Told at least two weeks before: informed. Told less than two weeks before and up to 24 hours before (24 hours exactly counts): informed, and the airline must offer an alternate flight or refund. Told less than 24 hours before, or after departure: not informed as per 3.3.1, so 3.3.2 applies. A negative notice is treated as zero."
+    },
+    "cancel.refund_or_alternate": {
+      "clauses": [
+        "3.3.1",
+        "3.3.2",
+        "3.3.3"
+      ],
+      "interpretation": "An alternate flight or a refund of the ticket, as acceptable to the passenger. Never excused by 3.3.4, which removes only compensation. How the refund is paid out is governed by Part II, which is not in this file."
+    },
+    "cancel.cash": {
+      "clauses": [
+        "3.3.2"
+      ],
+      "tiers": [
+        {
+          "id": "3.3.2(a)",
+          "block_minutes_up_to_and_including": 60,
+          "amount_inr": 5000
+        },
+        {
+          "id": "3.3.2(b)",
+          "block_minutes_up_to_and_including": 120,
+          "amount_inr": 7500
+        },
+        {
+          "id": "3.3.2(c)",
+          "block_minutes_over": 120,
+          "amount_inr": 10000
+        }
+      ],
+      "cap": "lower_of_tier_amount_and_booked_one_way_basic_fare_plus_airline_fuel_charge",
+      "paid_with_full_refund": true,
+      "interpretation": "3.3.2 says the airline provides an alternate flight as acceptable to the passenger, or compensation in addition to the full refund. Raasta reports the cash as owed with the full refund, and does not say it is owed on top of an alternate flight."
+    },
+    "cancel.no_cash.outside_control": {
+      "clauses": [
+        "3.3.4",
+        "1.4",
+        "1.5"
+      ],
+      "interpretation": "No compensation when the cancellation is due to extraordinary circumstances (1.4, 1.5)."
+    },
+    "cancel.no_cash.no_contact": {
+      "clauses": [
+        "3.3.3"
+      ],
+      "interpretation": "No financial compensation without adequate contact information given at booking or ticketing."
+    },
+    "cancel.no_cash.informed_in_time": {
+      "clauses": [
+        "3.3.1",
+        "3.3.2"
+      ],
+      "interpretation": "3.3.2 compensation applies only to passengers not informed as per 3.3.1."
+    },
+    "cancel.airport_facilities": {
+      "clauses": [
+        "3.3.2",
+        "3.3.3",
+        "3.8.1"
+      ],
+      "interpretation": "Meals and refreshments at the airport while waiting for the alternate flight, if the passenger had already reported for the original flight (3.3.2) or elects an alternate flight (3.3.3). Not promised when the cause is outside the airline's control: 3.4.4 excuses facilities for delays, and the CAR does not say the same for cancellations."
+    },
+    "delay.meals": {
+      "clauses": [
+        "3.4.1",
+        "3.8.1"
+      ],
+      "requires_checked_in_on_time": true,
+      "bands": [
+        {
+          "block_minutes_up_to_and_including": 150,
+          "delay_minutes_at_least": 120
+        },
+        {
+          "block_minutes_over": 150,
+          "block_minutes_up_to_and_including": 300,
+          "delay_minutes_at_least": 180
+        },
+        {
+          "block_minutes_over": 300,
+          "delay_minutes_at_least": 240
+        }
+      ],
+      "interpretation": "Block times of 2 ½ hours and 5 hours are in the lower band, as the text says 'up to 2 ½ hrs' and 'up to 5 hours'. Band (c) is 'not falling under (a) and (b)'."
+    },
+    "delay.alternate_or_refund": {
+      "clauses": [
+        "3.4.2"
+      ],
+      "domestic_only": true,
+      "delay_minutes_over": 360,
+      "alternate_within_minutes": 360,
+      "interpretation": "A domestic delay of more than 6 hours. 3.4.4 excuses only Para 3.8, so this option is not removed by weather or ATC."
+    },
+    "delay.hotel": {
+      "clauses": [
+        "3.4.3",
+        "3.8.1"
+      ],
+      "delay_minutes_over": 1440,
+      "night_departure_window": {
+        "from": "20:00",
+        "to": "03:00",
+        "inclusive": true
+      },
+      "night_delay_minutes_over": 360,
+      "interpretation": "3.8.1(b) says hotel accommodation 'when necessary'. The window 'between 2000 and 0300 hrs' is read as including both ends; the CAR does not say."
+    },
+    "delay.excused": {
+      "clauses": [
+        "3.4.4",
+        "1.4",
+        "1.5"
+      ],
+      "excuses": [
+        "delay.meals",
+        "delay.hotel"
+      ],
+      "interpretation": "Para 3.8 facilities are excused for extraordinary circumstances. Written for delays only."
+    },
+    "denied.no_liability": {
+      "clauses": [
+        "3.2.2"
+      ],
+      "alternate_departs_within_minutes": 60,
+      "interpretation": "No compensation if an alternate flight departs within one hour of the original scheduled departure (exactly one hour counts)."
+    },
+    "denied.tiers": {
+      "clauses": [
+        "3.2.2"
+      ],
+      "tiers": [
+        {
+          "id": "3.2.2(a)",
+          "alternate_departs_within_minutes": 1440,
+          "percent_of_fare_plus_fuel": 200,
+          "max_inr": 10000,
+          "with_full_refund": false
+        },
+        {
+          "id": "3.2.2(b)",
+          "alternate_departs_after_minutes": 1440,
+          "percent_of_fare_plus_fuel": 400,
+          "max_inr": 20000,
+          "with_full_refund": false
+        },
+        {
+          "id": "3.2.2(c)",
+          "no_alternate": true,
+          "percent_of_fare_plus_fuel": 400,
+          "max_inr": 20000,
+          "with_full_refund": true
+        }
+      ],
+      "interpretation": "Compensation is a percentage of the booked one-way basic fare plus airline fuel charge, up to the maximum. With the fare unknown, Raasta reports 'up to' the maximum. 3.2.2 applies when boarding is denied due to the oversold condition in 3.2.1."
+    },
+    "compensation.mode": {
+      "clauses": [
+        "3.7.1"
+      ],
+      "interpretation": "Compensation under 3.2.2 and 3.3.2 is paid in cash, by bank transfer or, if the passenger signs agreement, as travel vouchers."
+    },
+    "redress.ladder": {
+      "clauses": [
+        "3.9.1",
+        "3.9.2",
+        "3.9.3",
+        "3.10.4",
+        "3.10.5"
+      ],
+      "interpretation": "Complain to the airline first (3.9.1), with its nodal officer and appellate authority (3.10.4); the Air Sewa app or portal (3.9.2); then any statutory body or court (3.9.3). The 15-day gaps in the app are Raasta's reminders, not CAR deadlines."
+    }
+  },
+  "clauses": {
+    "1.4": {
+      "paragraph": "1.4",
+      "section": "1. INTRODUCTION",
+      "text": "The operating airline would not have the obligation to pay compensation in cases where the cancellations and delays have been caused by an event(s) of force majeure i.e. extraordinary circumstance(s) beyond the control of the airline, the impact of which lead to the cancellation/delay of flight(s), and which could not have been avoided even if all reasonable measures had been taken by the airline. Such extraordinary circumstances may in particular, occur due to political instability, natural disaster, civil war, insurrection or riot, flood, explosion, government regulation or order affecting the aircraft, strikes and labour disputes causing cessation, slowdown or interruption of work or any other factors that are beyond the control of the airline.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "1.5": {
+      "paragraph": "1.5",
+      "section": "1. INTRODUCTION",
+      "text": "Additionally, airlines would also not be liable to pay any compensation in respect of cancellations and delays clearly attributable to Air Traffic Control (ATC), meteorological conditions, security risks, or any other causes that are beyond the control of the airline but which affect their ability to operate flights on schedule. Extraordinary circumstances should be deemed to exist where the impact of an air traffic management decision in relation to a particular aircraft or several aircraft on a particular day, gives rise to a long delay or delays, an overnight delay, or the cancellation of one or more flights by that aircraft, and which could not be avoided even though the airline concerned had taken all reasonable measures to avoid or overcome of the impact of the relevant factor and, therefore, the delays or cancellations.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.2.1": {
+      "paragraph": "3.2.1",
+      "section": "3.2 Denied Boarding",
+      "text": "When the number of passengers, who have been given confirmed bookings for travel on the flight and who have reported for the flight well within the specified time ahead of the departure of the flight, are more than the number of seats available, an airline must first ask for volunteers to give up their seats so as to make seats available for other booked passengers to travel on the flight, in exchange of such benefits/facilities as the airline, at its own discretion, may wish to offer, provided airports concerned have dedicated check-in facilities/gate areas which make it practical for the airline to do so.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.2.2": {
+      "paragraph": "3.2.2",
+      "section": "3.2 Denied Boarding",
+      "text": "If the boarding is denied due to condition stated at Para 3.2.1 to passengers against their will, the airline shall not be liable for any compensation in case alternate flight is arranged that is scheduled to depart within one hour of the original schedule departure time of the initial reservation. Failing to do so, the airline shall compensate the passengers as per the following provisions:\na) An amount equal to 200% of booked one-way basic fare plus airline fuel charge, subject to maximum of INR 10,000, in case airline arranges alternate flight that is scheduled to depart within the 24 hours of the booked scheduled departure.\nb) An amount equal to 400% of booked one-way basic fare plus airline fuel charge, subject to maximum of INR 20,000, in case airline arranges alternate flight that is scheduled to depart more than 24 hours of the booked scheduled departure.\nc) In case passenger does not opt for alternate flight, refund of full value of ticket and compensation equal to 400% of booked one-way basic fare plus airline fuel charge, subject to maximum of INR 20,000.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.3.1": {
+      "paragraph": "3.3.1",
+      "section": "3.3 Cancellation of Flight",
+      "text": "In order to reduce inconvenience caused to the passengers as a result of the cancellations of the flights on which they are booked to travel, airline shall inform the passenger of the cancellation at least two weeks before the scheduled time of departure and arrange alternate flight/refund as acceptable to the passenger. In case the passengers are informed of the cancellation less than two weeks before and up to 24 hours of the scheduled time of departure, the airline shall offer an alternate flight or refund the ticket, as acceptable to the passenger.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.3.2": {
+      "paragraph": "3.3.2",
+      "section": "3.3 Cancellation of Flight",
+      "text": "Passengers who have not been informed as per the provisions contained in Para 3.3.1, or missed the connecting flight booked on the same ticket number of an airline, the airlines shall either provide alternate flight as acceptable to the passenger or provide compensation in addition to the full refund of air ticket in accordance with the following provisions:\na) INR 5,000 or booked one-way basic fare plus airline fuel charge, whichever is less for flights having a block time of up to and including 01 hour\nb) INR 7,500 or booked one-way basic fare plus airline fuel charge, whichever is less for flights having block time of more than 01 hour and up to and including 02 hours.\nc) INR 10,000 or booked one-way basic fare plus airline fuel charge, whichever is less for flights having a block time of more than 02 hours.\nAdditionally, the airline shall provide them facilities at the airport in accordance with Para 3.8.1 (a) in the event they have already reported for their original flight and whilst they are waiting for the alternate flight.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.3.3": {
+      "paragraph": "3.3.3",
+      "section": "3.3 Cancellation of Flight",
+      "text": "No financial compensation shall be payable to passengers who have not provided adequate contact information (email id or a phone number) at the time of making booking or when the ticket for firm travel on the selected flight is issued. Airlines shall require travel agents to provide that information to the airline for operational purposes only. In respect of such passengers the airlines will either refund the ticket prices or make reasonable endeavour to make alternate travel arrangements as per the choice of the passengers. Additionally, in respect of such passengers who elect to travel to their destination on an alternate flight, the airline shall provide them with reasonable facilities during the period that they are required to wait at the airport for the alternate flights in accordance with Para 3.8.1 (a).",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.3.4": {
+      "paragraph": "3.3.4",
+      "section": "3.3 Cancellation of Flight",
+      "text": "No such compensation shall be payable to any of the affected passengers in case the cancellations occur due to extraordinary circumstances beyond the control of the airline (as described in Para 1.4 and Para 1.5) even if all reasonable measures had been taken by the airline.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.4.1": {
+      "paragraph": "3.4.1",
+      "section": "3.4 Delays in Flight",
+      "text": "The airlines shall provide facilities in accordance with Para 3.8.1 (a) if the passenger has checked in on time, and if the airline expects a delay beyond its original announced scheduled time of departure or a revised time of departure. of:\na) 2 hours or more in case of flights having a block time of up to 2 ½ hrs; or\nb) 3 hours or more in case of flights having a block time of more than 2 ½ hrs and up to 5 hours; or\nc) 4 hours or more in case of flights not falling under sub-para (a) and (b) of Para 3.4.1.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false,
+      "needs_manual_check": true,
+      "extraction_notes": [
+        "Contains non-ASCII character(s): ½.",
+        "The source itself has a stray full stop before \"of:\" (\"revised time of departure. of:\"); kept as printed. The \"½\" glyph was confirmed against the rendered page."
+      ]
+    },
+    "3.4.2": {
+      "paragraph": "3.4.2",
+      "section": "3.4 Delays in Flight",
+      "text": "When domestic flight is expected to be delayed for more than 6 hrs from the published scheduled time of departure or previously revised departure time (communicated more than 24 hours prior to original scheduled departure time), airlines shall offer an option of either an alternate flight within a period of 6 hours or full refund of ticket to the passenger.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.4.3": {
+      "paragraph": "3.4.3",
+      "section": "3.4 Delays in Flight",
+      "text": "When total delay is more than 24 hrs from the published scheduled time of departure or more than 6 hrs for flights scheduled to depart between 2000 and 0300 hrs, passenger shall be offered facility in accordance with the provisions of Para 3.8.1 (b) of this CAR.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.4.4": {
+      "paragraph": "3.4.4",
+      "section": "3.4 Delays in Flight",
+      "text": "An operating airline shall not be obliged to adhere to Para 3.8 if the delay is caused due to extra ordinary circumstances as defined in Para 1.4 and Para 1.5 which could not have been avoided even if all reasonable measures had been taken.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false,
+      "extraction_notes": [
+        "The source prints \"extra ordinary\" as two words; kept as printed."
+      ]
+    },
+    "3.7.1": {
+      "paragraph": "3.7.1",
+      "section": "3.7 Mode of Compensation",
+      "text": "The compensation referred to in Para 3.2.2 and 3.3.2 shall be paid in cash, by bank transfer or with the signed agreement of the passenger in the form of travel vouchers.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.8.1": {
+      "paragraph": "3.8.1",
+      "section": "3.8 Facilities to be offered to Passengers",
+      "text": "Passengers shall be offered free of charge the following:\na) Meals and refreshments in relation to waiting time.\nb) Hotel Accommodation when necessary (including transfers).",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.9.1": {
+      "paragraph": "3.9.1",
+      "section": "3.9 Passenger Redressal",
+      "text": "When affected by denied boarding, a cancellation or a long delay, the passenger may complain directly to the airline in the event the airline has not provided the compensation and/or reasonable facilities as specified in this CAR.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.9.2": {
+      "paragraph": "3.9.2",
+      "section": "3.9 Passenger Redressal",
+      "text": "The passenger may file the grievance on Air Sewa App or Portal.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.9.3": {
+      "paragraph": "3.9.3",
+      "section": "3.9 Passenger Redressal",
+      "text": "If the passenger is not satisfied with the resolution of grievance by airline and/or Air Sewa, the passenger has liberty to complain to any statutory body/court set up under relevant applicable laws.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.10.1": {
+      "paragraph": "3.10.1",
+      "section": "3.10 General",
+      "text": "If airlines offer a flight to/from an airport or terminal alternative to that for which booking was made, where it is served by several airports or terminals, the airline shall bear the cost of transferring the passenger to/from that alternate airport or terminal to the one for which the booking was made. In the event, the passenger has been informed of the change at least 6 hrs in advance, the passenger shall be responsible for his/her own travel arrangements.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.10.2": {
+      "paragraph": "3.10.2",
+      "section": "3.10 General",
+      "text": "The airlines shall display their policies in regard to compensation, refunds and the facilities that will be provided by the airline in the event of denied boardings, cancellations and delays on their respective websites as part of their passenger Charter of Rights. Passengers shall be fully informed by the airlines of their rights in the event of denied boarding, cancellations or delays of their flights so that they can effectively exercise their rights provided at the time of making bookings/ticketing, they have given adequate contact information to the airline or their agents. The obligation of airlines to fully inform the passenger(s) shall be included in ticketing documents and websites of the airlines and concerned third parties (GDS and travel agents) issuing such documents on airlines’ behalf.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.10.3": {
+      "paragraph": "3.10.3",
+      "section": "3.10 General",
+      "text": "Airline shall display policy on their respective websites about passenger handling in the event of cancellation and delays. Airline counters at airports shall disseminate reasons of cancellation and delays to the affected passengers and attend to their grievances.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.10.4": {
+      "paragraph": "3.10.4",
+      "section": "3.10 General",
+      "text": "Each Airline shall appoint a Nodal officer and Appellate Authority to settle passenger grievances in a stipulated time frame. Airlines shall conspicuously display the details of Nodal Officer and Appellate Authority on their respective website.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.10.5": {
+      "paragraph": "3.10.5",
+      "section": "3.10 General",
+      "text": "The internal grievance mechanism of airlines shall be transparent with a provision of on line complaint handling. All complaints registered shall be issued a unique reference number.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    },
+    "3.10.6": {
+      "paragraph": "3.10.6",
+      "section": "3.10 General",
+      "text": "Airline shall regularly submit data on number of cases of denied boarding, cancellations and delays along with the status on a monthly basis so as to reach DGCA office before the tenth day of the next month.",
+      "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
+      "checked_date": "2026-12-17",
+      "verified": false
+    }
+  }
+}
