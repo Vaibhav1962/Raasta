@@ -169,17 +169,20 @@ textarea.field-text {
 }
 
 @media (min-width: 960px) {
-  .page {
-    margin-top: var(--s-5);
-    margin-bottom: var(--s-5);
-    min-height: 0;
-  }
-
+  /* The start page fills the window in Paper, with its content centred at 1200 px (page 14). Every other
+     screen is a single 440 px Paper column that runs the full height of the window, on Fog either side. */
   .page--wide {
-    max-width: var(--wide);
+    max-width: none;
+    margin: 0;
   }
 
-  .page--wide .top {
+  .page--wide > .top,
+  .page--wide > .sheet {
+    width: min(100%, var(--wide));
+    margin-inline: auto;
+  }
+
+  .page--wide > .top {
     padding: var(--s-4) var(--s-7);
   }
 

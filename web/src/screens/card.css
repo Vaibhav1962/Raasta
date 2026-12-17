@@ -123,12 +123,7 @@
 }
 
 @media (min-width: 960px) {
-  .page--card {
-    margin-top: var(--s-5);
-  }
-
   .card {
-    min-height: 0;
     padding-bottom: var(--s-5);
   }
 }

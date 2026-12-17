@@ -84,6 +84,7 @@
     gap: var(--s-7);
     align-items: start;
     padding: var(--s-5) var(--s-7) var(--s-7);
+    min-height: calc(100vh - 92px); /* the page, not a card, fills the window */
   }
 
   .start__promise {
