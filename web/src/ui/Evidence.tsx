@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { fill } from "../lib/format";
-import { snapshot, type SnapshotCheck } from "../lib/cancelled";
+import { sectorText, snapshot, type SnapshotCheck } from "../lib/cancelled";
 import { fmtDate } from "../lib/format";
 import { fetchWeather, fmtIstUtc, WEATHER_SOURCE, type WeatherResult } from "../lib/weather";
 import { useLang } from "../state/lang";
@@ -91,9 +91,9 @@ export function CancelledEvidence({ check, route }: { check: Exclude<SnapshotChe
   const listDate = dayYear(snapshot.list_date, lang);
   const answer =
     check.kind === "listed"
-      ? fill(c.listed, { flight: check.row.flight, sector: check.row.sector, date: listDate })
+      ? fill(c.listed, { flight: check.row.flight, sector: sectorText(check.row), date: listDate })
       : check.kind === "not_in_snapshot"
-        ? fill(c.notListed, { n: check.rows })
+        ? fill(c.notListed, { n: check.rows, listDate })
         : fill(c.otherDate, { listDate, flightDate: dayYear(check.flightDate, lang) });
   return (
     <dl className="evidence__facts">
@@ -103,7 +103,7 @@ export function CancelledEvidence({ check, route }: { check: Exclude<SnapshotChe
       <div>
         <dt>{c.status}</dt>
         <dd>{answer}</dd>
-        {check.kind === "listed" && check.routeAgrees === false && <dd>{fill(c.sectorDiffers, { sector: check.row.sector, route })}</dd>}
+        {check.kind === "listed" && check.routeAgrees === false && <dd>{fill(c.sectorDiffers, { sector: sectorText(check.row), route })}</dd>}
       </div>
       <div>
         <dt>{c.listDate}</dt>
@@ -115,11 +115,7 @@ export function CancelledEvidence({ check, route }: { check: Exclude<SnapshotChe
       </div>
       <div>
         <dt>{c.copied}</dt>
-        <dd>{snapshot.fetched_at ? fmtIstUtc(snapshot.fetched_at, lang).ist : c.copiedUnknown}</dd>
-      </div>
-      <div>
-        <dt>{c.givenOn}</dt>
-        <dd>{dayYear(snapshot.given_to_raasta_on, lang)}</dd>
+        <dd>{snapshot.fetched_at ? fmtIstUtc(snapshot.fetched_at, lang).ist : fill(c.copiedNoLater, { time: fmtIstUtc(snapshot.copied_no_later_than, lang).ist })}</dd>
       </div>
       <div>
         <dt>{c.source}</dt>
