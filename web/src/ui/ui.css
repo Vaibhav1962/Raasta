@@ -113,7 +113,7 @@ textarea.field-text {
 }
 
 @media (min-width: 960px) {
-  .bar {
+  .bar--wide {
     max-width: 1100px;
   }
 

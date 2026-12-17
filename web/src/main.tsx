@@ -8,6 +8,7 @@ import "@fontsource/mukta/700.css";
 import "./tokens.css";
 import "./base.css";
 import "./ui/ui.css";
+import "./ui/rows.css";
 import "./screens/start.css";
 import { App } from "./App";
 
