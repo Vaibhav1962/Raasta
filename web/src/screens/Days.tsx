@@ -1,8 +1,6 @@
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { defaultRules } from "../../../rules";
-import { describeOutcome } from "../lib/describe";
 import { fmtDate, fmtTime } from "../lib/format";
-import { dayById, passengerState, replayDays, type ReplayDay } from "../lib/replay";
+import { dayById, passengerState, replayDays, replayRow, type ReplayDay } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 
@@ -74,6 +72,7 @@ export function DayReplay() {
                   {f.source_title}
                 </a>
               </p>
+              {f.note && <p className="small">{f.note[lang]}</p>}
             </li>
           ))}
         </ul>
@@ -88,10 +87,9 @@ export function DayReplay() {
         <ul className="replay-list">
           {day.passengers.map((p) => {
             const st = passengerState(day, p);
-            if (st.decision.status !== "ok") return null;
-            const v = describeOutcome(st.decision, lang, s, defaultRules);
-            const headline = [v.passTitle, v.passAmount].filter(Boolean).join(": ");
-            const detail = v.passCondition ?? v.noCashNote ?? v.passNote;
+            const row = replayRow(st.decision, lang, s);
+            if (!row) return null;
+            const { headline, detail } = row;
             return (
               <li key={p.id}>
                 <button type="button" className="replay-row" onClick={() => open(p.id)}>

@@ -21,8 +21,10 @@ export interface AirlineEntry {
   nodal_officer: Mailbox;
   appellate_authority: Mailbox;
 }
-export interface AirSewa extends Source {
+export interface AirSewa {
   url: string;
+  source_urls: string[];
+  checked_date: string;
   verified: boolean;
 }
 

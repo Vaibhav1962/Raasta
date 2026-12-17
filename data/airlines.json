@@ -28,8 +28,8 @@
       "website": "airindia.com",
       "customer_care": {
         "kind": "portal",
-        "portal_url": null,
-        "portal_url_note": "The owner asked for the exact portal link from the page below. That page could not be loaded from the build machine on 2026-12-17, so no portal URL is stored. Until it is filled in, the app links to the page that carries the link.",
+        "portal_url": "https://www.airindia.com/in/en/contact-us/customer-support-portal.html",
+        "portal_url_note": "Supplied by the owner: the portal link on the grievance page below, checked 2026-12-17. The owner will open it once. Claude has not opened it.",
         "page_url": "https://airindia.com/in/en/contact-us/grievance-resolution.html",
         "case_id_needed_for": "nodal_officer",
         "source_url": "https://airindia.com/in/en/contact-us/grievance-resolution.html",
@@ -48,10 +48,13 @@
     }
   ],
   "airsewa": {
-    "url": "https://airsewa.gov.in",
-    "source_url": "http://www.civilaviation.gov.in/airsewa",
+    "url": "https://airsewa.gov.in/#/home",
+    "source_urls": [
+      "https://airindia.com/in/en/contact-us/grievance-resolution.html",
+      "http://www.civilaviation.gov.in/airsewa"
+    ],
     "checked_date": "2026-12-17",
-    "verified": false,
-    "note": "The domain comes from a search-result summary of the Ministry of Civil Aviation's AirSewa page, which Claude did not open. The owner is to confirm it. The CAR itself (para 3.9.2) names the Air Sewa App or Portal and gives no address."
+    "verified": true,
+    "note": "Supplied by the owner, who checked it on 2026-12-17 against the Air India grievance page and the Ministry of Civil Aviation site. Claude has not opened it. The CAR itself (para 3.9.2) names the Air Sewa App or Portal and gives no address."
   }
 }

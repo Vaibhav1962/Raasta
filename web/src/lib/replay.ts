@@ -5,7 +5,10 @@
 import raw from "../../../data/replays.json";
 import { evaluate, formFromParsed, type Form, type Sources } from "./form";
 import { parseMessage, type ParsedMessage } from "./parseMessage";
-import type { Decision, Facts } from "../../../rules";
+import { defaultRules, type Decision, type Facts } from "../../../rules";
+import { describeOutcome } from "./describe";
+import { fill, type Lang } from "./format";
+import type { Strings } from "../strings/en";
 
 export interface Bilingual {
   en: string;
@@ -15,6 +18,9 @@ export interface ReplayFact {
   text: Bilingual;
   source_title: string;
   source_url: string;
+  /** Date of the report, when known. */
+  reported_on: string | null;
+  note?: Bilingual;
   verified: boolean;
 }
 export interface ReplayPassenger {
@@ -72,4 +78,26 @@ export function passengerState(day: ReplayDay, p: ReplayPassenger): PassengerSta
   if (form.event === "delay" && p.checkedIn) set("checkedIn", p.checkedIn);
   const { facts, decision } = evaluate(form);
   return { parsed, form, sources, facts, decision };
+}
+
+export interface ReplayRow {
+  headline: string;
+  detail?: string;
+}
+
+/**
+ * One line for a replay list. A no-cash answer that rests on the stated reason says so
+ * ("If the airline's stated reason is fog"); it never says fog always means no cash.
+ */
+export function replayRow(decision: Decision, lang: Lang, s: Strings): ReplayRow | null {
+  if (decision.status !== "ok") return null;
+  const v = describeOutcome(decision, lang, s, defaultRules);
+  const headline = [v.passTitle, v.passAmount].filter(Boolean).join(": ");
+  const cash = decision.entitlements.find((e) => e.kind === "cash_compensation");
+  if (cash?.status === "not_owed" && cash.reasons.includes("cause_outside_airline_control")) {
+    const phrase = decision.derived.cause.matched[0]?.phrase ?? "";
+    const word = (s.days.causeWords as Record<string, string>)[phrase] ?? phrase;
+    return { headline, detail: fill(s.days.ifStated, { cause: word }) };
+  }
+  return { headline, detail: v.passCondition ?? v.noCashNote ?? v.passNote };
 }

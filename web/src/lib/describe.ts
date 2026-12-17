@@ -43,6 +43,8 @@ export interface ResultView {
   passNote?: string;
   /** The honest-case sentence for a cancellation that pays no cash. */
   noCashNote?: string;
+  /** What that answer rests on: the reason the airline gave, in the airline's own words. */
+  noCashBasis?: string;
   rows: RowView[];
   why: string[];
   allClausesVerified: boolean;
@@ -181,6 +183,8 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     if (cashE.reasons.includes("cause_outside_airline_control")) {
       const weather = o.derived.cause.matched.some((m) => m.basis === "meteorological conditions");
       view.noCashNote = weather ? r.weather : r.outsideOther;
+      const given = typeof cashE.facts.reason === "string" ? cashE.facts.reason : "";
+      if (given) view.noCashBasis = fill(r.basedOnReason, { reason: given });
     } else {
       view.passNote = fill(r.notOwed, { reason: reasonText(cashE.reasons, s, lang, lim) });
     }

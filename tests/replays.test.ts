@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import raw from "../data/replays.json";
 import { defaultRules } from "../rules";
 import { describeOutcome } from "../web/src/lib/describe";
-import { dayById, passengerState, replayDays } from "../web/src/lib/replay";
+import { dayById, passengerState, replayDays, replayRow } from "../web/src/lib/replay";
 import { buildLetter } from "../web/src/lib/letter";
 import { check } from "../web/src/lib/letter";
 import { en } from "../web/src/strings/en";
@@ -33,8 +33,41 @@ describe("the two real days", () => {
     }
   });
 
-  it("the fog day carries the 148 cancellations the book cites", () => {
-    expect(dayById("delhi-fog-2025-12-31")!.facts[0]!.text.en).toBe("148 flights were cancelled at Delhi airport that day.");
+  it("the fog day: CAT III, 148 cancelled (70 departures, 78 arrivals), 2 diverted, and Scroll's 150+ delayed", () => {
+    const f = dayById("delhi-fog-2025-12-31")!.facts.map((x) => x.text.en);
+    expect(f[0]).toBe("Delhi airport ran CAT III low-visibility protocols.");
+    expect(f[1]).toBe("148 flights were cancelled at Delhi airport that day, 70 departures and 78 arrivals. Two flights were diverted.");
+    expect(f[2]).toBe("Scroll.in reported 148 cancelled and more than 150 delayed.");
+  });
+
+  it("the fog day names the earlier 128 figure and its source, and admits the time is not recorded", () => {
+    const earlier = dayById("delhi-fog-2025-12-31")!.facts[3]!;
+    expect(earlier.text.en).toContain("128");
+    expect(earlier.source_url).toContain("thenewsminute.com");
+    expect(earlier.note?.en).toBe("Publication time not recorded yet.");
+  });
+
+  it("the IndiGo day: 2 December start, 750+ on 5 December after about 550, all 235 Delhi flights, November's 1,232 and 755", () => {
+    const f = dayById("indigo-crew-2025-12-05")!.facts.map((x) => x.text.en);
+    expect(f[0]).toBe("IndiGo's disruption began on 2 December 2025.");
+    expect(f[1]).toBe("On Friday 5 December, IndiGo cancelled more than 750 flights, after about 550 the day before.");
+    expect(f[2]).toBe("All 235 of IndiGo's domestic flights at Delhi were cancelled until midnight that day.");
+    expect(f[3]).toBe("In November, IndiGo cancelled 1,232 flights, 755 of them because of crew and flight duty time rules (FDTL).");
+    expect(dayById("indigo-crew-2025-12-05")!.facts[3]!.source_url).toContain("asianews.network");
+  });
+
+  it("states no total for the whole IndiGo crisis, and never says fog always means no cash", () => {
+    for (const d of replayDays()) {
+      const text = d.facts.map((f) => f.text.en + " " + f.text.hi).join(" ");
+      expect(text).not.toMatch(/\btotal\b|million|in all\b|always/i);
+    }
+    expect(JSON.stringify(raw)).not.toMatch(/always means|fog means no cash/i);
+  });
+
+  it("every fact stays unverified until the owner opens the link, and carries its report date when known", () => {
+    for (const d of replayDays()) for (const f of d.facts) expect(f.verified).toBe(false);
+    expect(dayById("delhi-fog-2025-12-31")!.facts[1]!.reported_on).toBe("2025-12-31");
+    expect(dayById("indigo-crew-2025-12-05")!.facts[3]!.reported_on).toBe("2025-12-04");
   });
 
   it("the data says plainly that the passengers and messages are samples", () => {
@@ -124,6 +157,38 @@ describe("what the book shows for the Delhi fog morning", () => {
     expect(v.rows.find((r) => r.kind === "refund_or_alternate")?.statusLine).toBe("Yours to claim");
     expect(v.passAmount).toBe("Up to ₹10,000");
     expect(v.passCondition).toBeTruthy();
+  });
+});
+
+describe("the fog sample is labelled by the stated reason", () => {
+  const fog = dayById("delhi-fog-2025-12-31")!;
+  const row = (id: string, lang: "en" | "hi") => replayRow(passengerState(fog, fog.passengers.find((x) => x.id === id)!).decision, lang, lang === "en" ? en : hi)!;
+
+  it("05:40: 'If the airline's stated reason is fog', not a flat claim", () => {
+    expect(row("fog-1", "en")).toEqual({ headline: "No cash", detail: "If the airline's stated reason is fog." });
+  });
+
+  it("in Hindi too", () => {
+    expect(row("fog-1", "hi").detail).toBe("अगर एयरलाइन का बताया कारण कोहरा है।");
+  });
+
+  it("no other row carries that label, because only the fog cancellation depends on it", () => {
+    for (const p of fog.passengers.filter((x) => x.id !== "fog-1")) expect(row(p.id, "en").detail ?? "").not.toMatch(/stated reason is/);
+  });
+
+  it("the result screen says the no-cash answer rests on the reason the airline gave", () => {
+    const st = passengerState(fog, fog.passengers[0]!);
+    if (st.decision.status !== "ok") throw new Error("rejected");
+    const v = describeOutcome(st.decision, "en", en, defaultRules);
+    expect(v.noCashBasis).toBe("This is based on the reason the airline gave: “dense fog at Delhi”.");
+  });
+
+  it("a different stated reason gives different cash, so fog is not hard-wired", () => {
+    const p = fog.passengers[0]!;
+    const swapped = { ...p, message: p.message.replace("dense fog at Delhi", "operational reasons") };
+    const st = passengerState(fog, swapped);
+    if (st.decision.status !== "ok") throw new Error("rejected");
+    expect(st.decision.entitlements.find((x) => x.kind === "cash_compensation")?.status).toBe("conditional");
   });
 });
 

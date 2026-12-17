@@ -88,7 +88,7 @@ describe("the ladder: customer care, nodal officer, appellate authority, AirSewa
 
     it("Air India: step 1 is the portal, not an email", () => {
       const v = view(airIndia, emptyLadder, "2026-12-18T00:00");
-      expect(v.customer_care).toMatchObject({ channel: "portal", address: "https://airindia.com/in/en/contact-us/grievance-resolution.html" });
+      expect(v.customer_care).toMatchObject({ channel: "portal", address: "https://www.airindia.com/in/en/contact-us/customer-support-portal.html" });
       expect(v.nodal_officer).toMatchObject({ channel: "email", address: "nodalofficer@airindia.com" });
     });
 
@@ -101,9 +101,9 @@ describe("the ladder: customer care, nodal officer, appellate authority, AirSewa
       expect(steps.map((s) => s.key)).toHaveLength(5);
     });
 
-    it("AirSewa carries its address but is flagged unverified until the owner confirms it", () => {
+    it("AirSewa carries the owner's address", () => {
       const s = view(indigo, emptyLadder, "2026-12-18T00:00").airsewa!;
-      expect(s).toMatchObject({ channel: "web", address: "https://airsewa.gov.in", verified: false });
+      expect(s).toMatchObject({ channel: "web", address: "https://airsewa.gov.in/#/home", verified: true });
     });
   });
 

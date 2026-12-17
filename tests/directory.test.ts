@@ -23,7 +23,7 @@ describe("airline directory, as supplied by the owner on 2026-12-17", () => {
     const e = airlineEntry("Air India")!;
     expect(e.customer_care.kind).toBe("portal");
     expect(e.customer_care.email).toBeUndefined();
-    expect(e.customer_care.portal_url).toBeNull(); // the exact link has not been copied from the page yet
+    expect(e.customer_care.portal_url).toBe("https://www.airindia.com/in/en/contact-us/customer-support-portal.html");
     expect(e.customer_care.page_url).toBe("https://airindia.com/in/en/contact-us/grievance-resolution.html");
     expect(e.customer_care.case_id_needed_for).toBe("nodal_officer");
     expect(e.nodal_officer).toMatchObject({ email: "nodalofficer@airindia.com", source_url: "https://airindia.com/in/en/passenger-rights.html" });
@@ -48,8 +48,11 @@ describe("airline directory, as supplied by the owner on 2026-12-17", () => {
     expect(raw.supplied_by).toMatch(/not re-checked/i);
   });
 
-  it("AirSewa is flagged unverified until the owner confirms the address", () => {
-    expect(airsewa.verified).toBe(false);
-    expect(airsewa.source_url).toBe("http://www.civilaviation.gov.in/airsewa");
+  it("AirSewa: the owner's address, with both sources and the check date", () => {
+    expect(airsewa.url).toBe("https://airsewa.gov.in/#/home");
+    expect(airsewa.verified).toBe(true);
+    expect(airsewa.checked_date).toBe("2026-12-17");
+    expect(airsewa.source_urls).toEqual(["https://airindia.com/in/en/contact-us/grievance-resolution.html", "http://www.civilaviation.gov.in/airsewa"]);
+    expect(raw.airsewa.note).toMatch(/Supplied by the owner/);
   });
 });

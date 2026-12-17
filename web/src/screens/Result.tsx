@@ -37,6 +37,7 @@ export function Result() {
 
       <Pass view={view} stub={stub} />
       {view.noCashNote && <p className="no-cash-note">{view.noCashNote}</p>}
+      {view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
 
       <section aria-labelledby="applies">
         <h2 id="applies" className="section-title">
