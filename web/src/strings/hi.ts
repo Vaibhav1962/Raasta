@@ -150,6 +150,17 @@ export const hi: Strings = {
     notYetOver: "अभी नहीं। देरी {duration} से ज़्यादा होने पर यह मिलेगा।",
     notOwed: "नहीं मिलेगा: {reason}",
     notPromised: "नियम यहाँ इसे देय नहीं बताते।",
+    notOwedLaterAt: "नहीं मिलेगा, देरी {duration} होने पर भी: {reason}",
+    notOwedLaterOver: "नहीं मिलेगा, देरी {duration} से ज़्यादा होने पर भी: {reason}",
+    nothing: {
+      title: "कुछ क्यों नहीं मिलता",
+    },
+    changes: {
+      title: "इसमें क्या बदल सकता है",
+      note: "नियम इंजन ने आपके तथ्यों और ज़्यादा देरी के साथ निकाला है। देरी की सीमाएँ नियम फ़ाइल से आती हैं।",
+      whenAt: "अगर देरी {duration} हो जाए",
+      whenOver: "अगर देरी {duration} से ज़्यादा हो",
+    },
     conditions: {
       airline_cannot_show_extraordinary_circumstances: "जब तक एयरलाइन असाधारण परिस्थितियाँ (जैसे मौसम या एयर ट्रैफिक कंट्रोल) साबित न कर दे",
       checked_in_on_time: "अगर आपने समय पर चेक-इन किया हो",

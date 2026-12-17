@@ -37,6 +37,14 @@ export interface RowView {
   proof: ProofSpec;
 }
 
+/** One line of "What would change this": what the engine says once the delay passes a threshold. */
+export interface ChangeItem {
+  when: string;
+  title: string;
+  statusLine: string;
+  cite: string;
+}
+
 export interface ResultView {
   tone: "owed" | "none";
   passTitle: string;
@@ -51,6 +59,8 @@ export interface ResultView {
   /** On the grey pass: the thing that is still owed (the refund or another flight). */
   stillOwed?: string;
   rows: RowView[];
+  /** Only for a delay that owes nothing yet, and only when the caller passed the longer-delay outcomes. */
+  changes: ChangeItem[];
   why: string[];
   /** One proof per line of `why`, in the same order. */
   whyProofs: ProofSpec[];
@@ -162,18 +172,48 @@ function whyLines(o: Outcome, s: Strings, lang: Lang, lim: Limits, rules: RulesF
   return out;
 }
 
-export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: RulesFile): ResultView {
+/**
+ * `later`: for each "not yet" entitlement, how the engine decides it once the delay passes its threshold
+ * (lib/later.ts). Where that is "not owed" the row says so now, instead of promising that it unlocks.
+ */
+export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: RulesFile, later?: Map<string, Entitlement>): ResultView {
   const lim = limitsFrom(rules);
   const r = s.result;
-  const rows: RowView[] = o.entitlements.map((e) => ({
-    kind: e.kind,
-    ruleId: e.ruleId,
-    title: titleFor(e, s, lang, lim),
-    status: e.status,
-    statusLine: statusLine(e, s, lang, lim),
-    cite: cite(e, s),
-    proof: rowProof(e, o, rules),
-  }));
+  const rows: RowView[] = o.entitlements.map((e) => {
+    const l = later?.get(e.kind);
+    if (e.status === "not_yet" && l?.status === "not_owed") {
+      const duration = fmtDuration(e.threshold?.delayMinutes ?? 0, lang);
+      return {
+        kind: e.kind,
+        ruleId: e.ruleId,
+        title: titleFor(e, s, lang, lim),
+        status: "not_owed" as const,
+        statusLine: fill(e.threshold?.inclusive ? r.notOwedLaterAt : r.notOwedLaterOver, { duration, reason: reasonText(l.reasons, s, lang, lim) }),
+        cite: cite(l, s),
+        proof: rowProof(l, o, rules),
+      };
+    }
+    return {
+      kind: e.kind,
+      ruleId: e.ruleId,
+      title: titleFor(e, s, lang, lim),
+      status: e.status,
+      statusLine: statusLine(e, s, lang, lim),
+      cite: cite(e, s),
+      proof: rowProof(e, o, rules),
+    };
+  });
+  const changes: ChangeItem[] = [];
+  for (const e of o.entitlements) {
+    const l = later?.get(e.kind);
+    if (e.status !== "not_yet" || !e.threshold || !l) continue;
+    changes.push({
+      when: fill(e.threshold.inclusive ? r.changes.whenAt : r.changes.whenOver, { duration: fmtDuration(e.threshold.delayMinutes, lang) }),
+      title: titleFor(e, s, lang, lim),
+      statusLine: statusLine(l, s, lang, lim),
+      cite: cite(l, s),
+    });
+  }
   const whyItems = whyLines(o, s, lang, lim, rules);
 
   const cashE = o.entitlements.find((e) => e.kind === "cash_compensation");
@@ -181,7 +221,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
   const firstOpen = o.entitlements.find((e) => OPEN.has(e.status));
   const allClausesVerified = o.entitlements.every((e) => e.clauses.every((c) => c.verified));
 
-  let view: Omit<ResultView, "rows" | "why" | "whyProofs" | "allClausesVerified">;
+  let view: Omit<ResultView, "rows" | "changes" | "why" | "whyProofs" | "allClausesVerified">;
   if (cash?.amount) {
     view = {
       tone: "owed",
@@ -214,5 +254,5 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     view = { tone: "none", passTitle: r.pass.nothingYet };
   }
 
-  return { ...view, rows, why: whyItems.map((w) => w.text), whyProofs: whyItems.map((w) => w.proof), allClausesVerified };
+  return { ...view, rows, changes, why: whyItems.map((w) => w.text), whyProofs: whyItems.map((w) => w.proof), allClausesVerified };
 }

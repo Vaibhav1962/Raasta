@@ -148,6 +148,17 @@ export const en = {
     notYetOver: "Not yet. Unlocks once the delay is more than {duration}.",
     notOwed: "Not owed: {reason}",
     notPromised: "The rules don’t say this is owed here.",
+    notOwedLaterAt: "Not owed, even once the delay reaches {duration}: {reason}",
+    notOwedLaterOver: "Not owed, even once the delay is more than {duration}: {reason}",
+    nothing: {
+      title: "Why nothing is owed",
+    },
+    changes: {
+      title: "What would change this",
+      note: "Worked out by the rules engine with your facts and a longer delay. The delay limits come from the rules file.",
+      whenAt: "If the delay reaches {duration}",
+      whenOver: "If the delay is more than {duration}",
+    },
     conditions: {
       airline_cannot_show_extraordinary_circumstances: "unless the airline shows extraordinary circumstances (such as weather or air traffic control)",
       checked_in_on_time: "if you checked in on time",

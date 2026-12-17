@@ -8,6 +8,7 @@ import { codeForCity, icaoForCode } from "../lib/iata";
 import { isFogCase } from "../lib/weather";
 import { evaluate } from "../lib/form";
 import { doNowSteps } from "../lib/doNow";
+import { laterEntitlements } from "../lib/later";
 import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
@@ -46,7 +47,7 @@ export function Result() {
   if (!parsed) return <Navigate to="/" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
-  const view = describeOutcome(decision, lang, s, defaultRules);
+  const view = describeOutcome(decision, lang, s, defaultRules, laterEntitlements(form, decision));
   const stub = {
     flight: form.flightNumber.trim() || form.airline.trim(),
     route: form.from && form.to ? fill(s.result.pass.route, { from: codeForCity(form.from), to: codeForCity(form.to) }) : form.airline.trim(),
@@ -101,6 +102,41 @@ export function Result() {
               </li>
             ))}
           </ol>
+        </section>
+      )}
+
+      {/* Nothing owed: say why, and what the engine says would change it. Both come from the rules file and the engine. */}
+      {steps.length === 0 && (
+        <section className="nothing" aria-labelledby="nothing">
+          <h2 id="nothing" className="section-title">
+            {s.result.nothing.title}
+          </h2>
+          <ul className="nothing__list">
+            {view.rows
+              .filter((x) => x.status !== "owed" && x.status !== "conditional")
+              .map((x, i) => (
+                <li key={i}>
+                  <span className="owed-row__title">{x.title}</span>
+                  <span className="owed-row__status">{x.statusLine}</span>
+                </li>
+              ))}
+          </ul>
+          {view.changes.length > 0 && (
+            <div className="changebox">
+              <h3 className="changebox__title">{s.result.changes.title}</h3>
+              <p className="small">{s.result.changes.note}</p>
+              <ul className="nothing__list">
+                {view.changes.map((c, i) => (
+                  <li key={i}>
+                    <span className="changebox__when">{c.when}</span>
+                    <span className="owed-row__title">{c.title}</span>
+                    <span className="owed-row__status">{c.statusLine}</span>
+                    <span className="owed-row__cite">{c.cite}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
 

@@ -218,3 +218,41 @@
   align-items: center;
   min-height: var(--target);
 }
+
+/* Nothing is owed: the reasons, and the box of what would change it. */
+.nothing__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.nothing__list li {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.changebox {
+  margin-top: var(--s-4);
+  padding: var(--s-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--sodium-wash);
+}
+
+.changebox__title {
+  font-family: var(--font-body);
+  font-size: var(--t-body);
+  font-weight: 700;
+  margin: 0 0 var(--s-1);
+}
+
+.changebox .nothing__list li:last-child {
+  border-bottom: 0;
+}
+
+.changebox__when {
+  font-weight: 700;
+}
