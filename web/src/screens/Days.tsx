@@ -11,9 +11,6 @@ export function DaysList() {
   const { s, lang } = useLang();
   return (
     <main className="sheet">
-      <Link to="/" className="back">
-        {s.back}
-      </Link>
       <h1>{s.days.title}</h1>
       <p>{s.days.intro}</p>
       <ul className="day-list">
@@ -51,9 +48,6 @@ export function DayReplay() {
 
   return (
     <main className="sheet">
-      <Link to="/days" className="back">
-        {s.back}
-      </Link>
       <h1>
         {day.title[lang]}, {dayDate(day, lang)}
       </h1>
@@ -63,8 +57,8 @@ export function DayReplay() {
           {s.days.factsTitle}
         </h2>
         <ul className="fact-list">
-          {day.facts.map((f) => (
-            <li key={f.source_url}>
+          {day.facts.map((f, i) => (
+            <li key={i}>
               <p>{f.text[lang]}</p>
               <p className="small">
                 {s.days.source}:{" "}

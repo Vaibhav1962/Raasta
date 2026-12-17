@@ -1,18 +1,29 @@
+/* Section label: plain Mukta bold, sentence case. No tracked capitals. */
 .section-title {
-  margin-bottom: 8px;
-  font-size: 15px;
   font-family: var(--font-body);
+  font-size: var(--t-section);
   font-weight: 700;
+  line-height: var(--lh-body);
+}
+
+/* The pasted message, with the words each value came from underlined in amber. */
+.message-box {
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  border: 1px solid var(--hairline);
+}
+
+.message-box__label {
+  margin-bottom: var(--s-1);
 }
 
 .message {
   margin: 0;
-  padding: 12px;
-  background: var(--paper);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
-  line-height: 1.6;
+  line-height: 1.65;
   overflow-wrap: anywhere;
+}
+
+html[lang="hi"] .message {
+  line-height: var(--lh-body-hi);
 }
 
 .src {
@@ -22,12 +33,13 @@
   text-underline-offset: 4px;
 }
 
+/* Field rows: label left in Haze, value right in 600, a hairline between rows. */
 .rows {
   border-top: 1px solid var(--hairline);
 }
 
 .row {
-  padding: 6px 0;
+  padding: var(--s-1) 0;
   border-bottom: 1px solid var(--hairline);
 }
 
@@ -35,7 +47,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--s-3);
   min-height: var(--target);
 }
 
@@ -55,7 +67,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px 6px;
+  gap: var(--s-1) var(--s-2);
   font-weight: 600;
   text-align: right;
 }
@@ -63,14 +75,14 @@
 .row--stack .row__line {
   flex-direction: column;
   align-items: stretch;
-  gap: 4px;
+  gap: var(--s-1);
 }
 
 .row--stack .row__label {
   flex: none;
   max-width: none;
   min-height: 0;
-  padding-top: 8px;
+  padding-top: var(--s-2);
 }
 
 .row--stack .row__value {
@@ -82,16 +94,25 @@
   flex: 1 1 130px;
   min-width: 0;
   min-height: var(--target);
-  padding: 0 8px;
+  padding: 0 var(--s-2);
   background: transparent;
-  border: 1.5px solid transparent;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
   font-weight: 600;
   text-align: right;
 }
 
 .row__input--short {
   flex-basis: 90px;
+}
+
+.row__input--text {
+  flex: 1 1 100%;
+}
+
+.row__input[type="datetime-local"] {
+  flex: 0 1 200px;
+  min-width: 190px;
 }
 
 .row__input:hover,
@@ -108,32 +129,41 @@ select.row__input {
   text-align-last: right;
 }
 
+.row__value > span:not(.tag) {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+}
+
+/* Source tags: "from message" in sodium wash, "you entered" in Fog. */
 .tag {
   flex: none;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 2px var(--s-2);
+  border-radius: var(--radius);
   color: var(--night);
-  font-size: var(--size-tag);
+  font-size: var(--t-tag);
   font-weight: 600;
+  line-height: 1.5;
   white-space: nowrap;
 }
 
 .tag--message {
-  background: var(--sodium-tint);
+  background: var(--sodium-wash);
 }
 
 .tag--entered {
-  background: var(--fog-tint);
+  background: var(--fog);
 }
 
 .row__needs,
 .row__note,
 .row__error {
-  margin-top: 2px;
-  font-size: var(--size-small);
+  margin-top: var(--s-1);
+  font-size: var(--t-small);
 }
 
-.row__needs {
+.row__needs,
+.row__error {
   color: var(--night);
   font-weight: 600;
 }
@@ -142,15 +172,10 @@ select.row__input {
   color: var(--haze);
 }
 
-.row__error {
-  color: var(--deadline);
-  font-weight: 600;
-}
-
 .choice {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--s-2);
   width: 100%;
 }
 
@@ -173,7 +198,7 @@ select.row__input {
   align-items: center;
   justify-content: center;
   min-height: var(--target);
-  padding: 0 12px;
+  padding: 0 var(--s-3);
   border: 1.5px solid var(--night);
   border-radius: var(--radius);
   font-weight: 600;
@@ -190,44 +215,32 @@ select.row__input {
   outline-offset: 2px;
 }
 
+/* Trust line: a green tick for "checked", an amber ring for "read, check it". */
 .trust {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: var(--s-2);
   font-weight: 600;
 }
 
 .trust__icon {
   flex: none;
+  margin-top: 3px;
 }
 
 .trust--checked {
-  color: var(--verified);
+  color: var(--verified); /* Verified on Paper only */
 }
 
 .trust--review .trust__icon {
   color: var(--sodium);
 }
 
-.confirm-end > * + * {
-  margin-top: 4px;
+.confirm-end {
+  display: grid;
+  gap: var(--s-1);
 }
 
 .submit-note {
-  margin-top: 8px;
-}
-
-.row__input[type="datetime-local"] {
-  flex: 0 1 200px;
-  min-width: 190px;
-}
-
-.row__input--text {
-  flex: 1 1 100%;
-}
-
-.row__value > span:not(.tag) {
-  display: flex;
-  align-items: center;
-  min-height: var(--target);
+  margin-top: var(--s-2);
 }

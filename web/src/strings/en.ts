@@ -10,6 +10,8 @@ export const en = {
     messageLabel: "Airline message",
     messagePlaceholder: "Paste the SMS or email here",
     check: "Check what I'm owed",
+    checkMyFlight: "Check my flight",
+    replayLink: "Replay {day}",
     reading: "Reading your message...",
     notFlight: "This doesn't look like an airline message. Paste the SMS or email about your flight.",
     promiseTitle: "Your flight was cancelled. Here's what you're owed.",

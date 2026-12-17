@@ -52,9 +52,6 @@ export function Claim() {
 
   return (
     <main className="sheet">
-      <button type="button" className="back" onClick={() => navigate(-1)}>
-        {s.back}
-      </button>
       <h1>{fill(c.title, { airline: form.airline })}</h1>
 
       <section className="rows" aria-label={fill(c.title, { airline: form.airline })}>

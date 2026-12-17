@@ -8,7 +8,7 @@
 }
 
 .pass--none {
-  background: var(--pass-grey);
+  background: var(--haze-wash);
 }
 
 .pass__main {
@@ -38,12 +38,12 @@
 .pass__amount {
   font-family: var(--font-heading);
   font-weight: 900;
-  font-size: var(--size-amount);
+  font-size: var(--t-amount);
   line-height: 1.15;
 }
 
 .pass__note {
-  font-size: var(--size-small);
+  font-size: var(--t-small);
 }
 
 .pass__stub {

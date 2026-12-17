@@ -25,7 +25,7 @@
 
 .owed-row__cite {
   margin-top: 2px;
-  font-size: var(--size-small);
+  font-size: var(--t-small);
   color: var(--haze);
 }
 

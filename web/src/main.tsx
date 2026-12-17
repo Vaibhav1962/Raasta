@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import "@fontsource/martel/400.css";
 import "@fontsource/martel/800.css";
 import "@fontsource/martel/900.css";
 import "@fontsource/mukta/400.css";

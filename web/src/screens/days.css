@@ -82,7 +82,7 @@
 }
 
 .replay-row__detail {
-  font-size: var(--size-small);
+  font-size: var(--t-small);
   color: var(--haze);
 }
 

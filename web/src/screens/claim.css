@@ -78,9 +78,9 @@
 .rule-quote {
   margin: 8px 0 0;
   padding: 12px;
-  background: var(--sodium-tint);
+  background: var(--sodium-wash);
   border-radius: var(--radius);
-  font-size: var(--size-small);
+  font-size: var(--t-small);
 }
 
 .rule-quote footer {

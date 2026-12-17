@@ -12,6 +12,8 @@ export const hi: Strings = {
     messageLabel: "एयरलाइन का संदेश",
     messagePlaceholder: "SMS या ईमेल यहाँ चिपकाएँ",
     check: "देखें मुझे क्या मिलना चाहिए",
+    checkMyFlight: "मेरी उड़ान जाँचें",
+    replayLink: "{day} रीप्ले करें",
     reading: "आपका संदेश पढ़ा जा रहा है...",
     notFlight: "यह एयरलाइन का संदेश नहीं लगता। अपनी उड़ान का SMS या ईमेल चिपकाएँ।",
     promiseTitle: "आपकी उड़ान रद्द हुई। यह रहा आपका हक़।",

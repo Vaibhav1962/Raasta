@@ -1,14 +1,35 @@
+/* The page: a Paper column. Fog is only the browser background around it. */
 .app {
   min-height: 100vh;
 }
 
-.bar {
+.page {
+  min-height: 100vh;
+  max-width: var(--column);
+  margin: 0 auto;
+  background: var(--paper);
+}
+
+.sheet {
+  display: grid;
+  gap: var(--s-5);
+  padding: var(--s-2) var(--s-4) var(--s-6);
+}
+
+/* Header: Back and the language pill on inner screens; the wordmark on the start and follow-up screens. */
+.top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: var(--column);
-  margin: 0 auto;
-  padding: 8px var(--gutter);
+  gap: var(--s-3);
+  min-height: 60px;
+  padding: var(--s-2) var(--s-4);
+}
+
+.top__right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
 }
 
 .wordmark {
@@ -22,33 +43,43 @@
   text-decoration: none;
 }
 
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  padding: 0 var(--s-2) 0 0;
+  background: none;
+  border: 0;
+  color: var(--haze);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.top__link {
+  display: none;
+  align-items: center;
+  min-height: var(--target);
+  font-weight: 600;
+  text-decoration: none;
+}
+
 .lang-toggle {
   min-height: var(--target);
   min-width: var(--target);
-  padding: 0 14px;
+  padding: 0 var(--s-4);
   background: transparent;
-  border: 1.5px solid var(--night);
+  border: 1px solid var(--night);
   border-radius: var(--radius);
   font-weight: 600;
   cursor: pointer;
 }
 
-.sheet {
-  max-width: var(--column);
-  margin: 0 auto;
-  padding: 20px var(--gutter) 32px;
-  background: var(--paper);
-}
-
-.sheet > * + * {
-  margin-top: 20px;
-}
-
+/* Buttons: Night fill, Paper text, one radius, full width. Each says exactly what happens. */
 .btn {
   display: block;
   width: 100%;
   min-height: 48px;
-  padding: 10px 16px;
+  padding: var(--s-3) var(--s-4);
   border-radius: var(--radius);
   border: 1.5px solid var(--night);
   font-weight: 700;
@@ -67,37 +98,37 @@
 }
 
 .btn:disabled {
-  background: var(--hairline);
+  background: transparent;
   border-color: var(--hairline);
-  color: var(--night);
-  opacity: 0.55;
+  color: var(--haze);
   cursor: not-allowed;
 }
 
-.back {
+/* A plain underlined action: Close, Open, Replay. */
+.link-action {
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
   padding: 0;
   background: none;
   border: 0;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 
 .small {
-  font-size: var(--size-small);
-  color: var(--haze); /* Haze is for Paper surfaces only */
+  font-size: var(--t-small);
+  color: var(--haze); /* Haze is for Paper only, and every screen is Paper */
 }
 
 .field-text {
   display: block;
   width: 100%;
-  padding: 12px;
+  padding: var(--s-3);
   background: var(--paper);
-  border: 1.5px solid var(--hairline);
+  border: 1px solid var(--night);
   border-radius: var(--radius);
   line-height: 1.5;
 }
@@ -107,18 +138,50 @@ textarea.field-text {
   resize: vertical;
 }
 
-.error {
-  color: var(--deadline);
+/* An error or a "look at this": Night text with an amber ring, never Deadline red (that is for dates). */
+.error,
+.note {
   font-weight: 600;
 }
 
+.error::before,
+.note::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: var(--s-2);
+  border: 2px solid var(--sodium);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+
+.actions {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.actions > .small {
+  text-align: center;
+  margin-inline: auto;
+}
+
 @media (min-width: 960px) {
-  .bar--wide {
-    max-width: 1100px;
+  .page {
+    margin-top: var(--s-5);
+    margin-bottom: var(--s-5);
+    min-height: 0;
   }
 
-  .sheet {
-    margin-top: 8px;
-    border-radius: var(--radius);
+  .page--wide {
+    max-width: var(--wide);
+  }
+
+  .page--wide .top {
+    padding: var(--s-4) var(--s-7);
+  }
+
+  .top__link {
+    display: inline-flex;
   }
 }

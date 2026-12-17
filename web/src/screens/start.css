@@ -1,20 +1,26 @@
-.start-promise {
+/* Start. Mobile: one job, paste. From 960 px: the promise on the left, the working product on the right. */
+.start__promise,
+.start__label,
+.start__example {
   display: none;
 }
 
-.start-product > * + * {
-  margin-top: 16px;
+.start__product {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.start__title {
+  font-size: var(--t-title);
 }
 
 .points {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-4) 0 0;
   list-style: none;
-  margin: 24px 0 0;
-  padding: 16px 0 0;
   border-top: 1px solid var(--hairline);
-}
-
-.points li + li {
-  margin-top: 12px;
 }
 
 .points strong {
@@ -25,34 +31,110 @@
   color: var(--haze);
 }
 
-@media (min-width: 960px) {
-  .sheet--start {
-    max-width: 1100px;
-    display: grid;
-    grid-template-columns: 1fr 440px;
-    gap: 64px;
-    padding: 48px 48px 56px;
-  }
-
-  .start-promise {
-    display: block;
-  }
-
-  .start-promise h1 {
-    font-size: 40px;
-    max-width: 14em;
-  }
-
-  .start-promise p {
-    margin-top: 16px;
-    max-width: 60ch;
-  }
-
-  .start-title {
-    font-size: 19px;
-  }
+/* The two real days: title and date on the left, a plain underlined link on the right. */
+.real-days {
+  display: grid;
+  gap: var(--s-1);
+  padding-top: var(--s-2);
 }
 
-.real-days {
-  margin-top: 28px;
+.day-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.day-list li {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.day-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 var(--s-3);
+  min-height: 56px;
+  padding: var(--s-2) 0;
+  color: var(--night);
+  text-decoration: none;
+}
+
+.day-row__title {
+  font-weight: 700;
+}
+
+.day-row__date {
+  grid-column: 1;
+  font-size: var(--t-small);
+  color: var(--haze);
+}
+
+.day-row__go {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 960px) {
+  .sheet--start {
+    grid-template-columns: minmax(0, 1fr) 460px;
+    gap: var(--s-7);
+    align-items: start;
+    padding: var(--s-5) var(--s-7) var(--s-7);
+  }
+
+  .start__promise {
+    display: grid;
+    gap: var(--s-4);
+  }
+
+  .start__promise h1 {
+    font-size: var(--t-display);
+    line-height: 1.12;
+    max-width: 12em;
+  }
+
+  html[lang="hi"] .start__promise h1 {
+    line-height: 1.4;
+  }
+
+  .start__buttons {
+    display: flex;
+    gap: var(--s-3);
+  }
+
+  .start__buttons .btn {
+    width: auto;
+    padding-inline: var(--s-5);
+    text-decoration: none;
+  }
+
+  /* The product sits in a Fog panel, as in the book. */
+  .start__product {
+    padding: var(--s-5);
+    background: var(--fog);
+  }
+
+  .start__title,
+  .real-days {
+    display: none;
+  }
+
+  .start__label {
+    display: block;
+    font-weight: 700;
+  }
+
+  .start__example {
+    display: grid;
+    gap: var(--s-3);
+  }
+
+  .points {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s-4);
+  }
 }

@@ -40,16 +40,13 @@ export function Confirm() {
 
   return (
     <main className="sheet">
-      <button type="button" className="back" onClick={() => navigate(-1)}>
-        {s.back}
-      </button>
       <h1>{c.title}</h1>
 
       {message && (
-        <section aria-labelledby="your-message">
-          <h2 id="your-message" className="section-title">
+        <section aria-labelledby="your-message" className="message-box">
+          <p id="your-message" className="small message-box__label">
             {c.yourMessage}
-          </h2>
+          </p>
           <MessageWithSources text={message} parsed={parsed} />
         </section>
       )}
