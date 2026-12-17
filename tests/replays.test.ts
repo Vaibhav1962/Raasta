@@ -33,7 +33,7 @@ describe("the two real days", () => {
     }
   });
 
-  it("the fog day: CAT III, 148 cancelled (70 departures, 78 arrivals), 2 diverted, and Scroll's 150+ delayed", () => {
+  it("the fog day: CAT III, 148 cancelled (70 departures, 78 arrivals), 2 diverted, and Scroll’s 150+ delayed", () => {
     const f = dayById("delhi-fog-2025-12-31")!.facts.map((x) => x.text.en);
     expect(f[0]).toBe("Delhi airport ran CAT III low-visibility protocols.");
     expect(f[1]).toBe("148 flights were cancelled at Delhi airport that day, 70 departures and 78 arrivals. Two flights were diverted.");
@@ -56,7 +56,7 @@ describe("the two real days", () => {
     for (const d of replayDays()) expect(JSON.stringify(d)).not.toContain("thenewsminute");
   });
 
-  it("the IndiGo day: 2 December start, 750+ on 5 December after about 550, all 235 Delhi flights, November's 1,232 and 755", () => {
+  it("the IndiGo day: 2 December start, 750+ on 5 December after about 550, all 235 Delhi flights, November’s 1,232 and 755", () => {
     const f = dayById("indigo-crew-2025-12-05")!.facts.map((x) => x.text.en);
     expect(f[0]).toBe("IndiGo's disruption began on 2 December 2025.");
     expect(f[1]).toBe("On Friday 5 December, IndiGo cancelled more than 750 flights, after about 550 the day before.");
@@ -94,7 +94,7 @@ describe("every sample passenger goes through the real pipeline", () => {
     describe(`${day.id} / ${p.id}`, () => {
       const st = passengerState(day, p);
 
-      it("the message reads as a flight message on the day's own date", () => {
+      it("the message reads as a flight message on the day’s own date", () => {
         expect(st.parsed.looksLikeFlightMessage).toBe(true);
         expect(st.form.dep.slice(0, 10)).toBe(day.date);
         expect(st.form.airline).toBe("IndiGo");
@@ -104,7 +104,7 @@ describe("every sample passenger goes through the real pipeline", () => {
         expect(st.decision.status).toBe("ok");
       });
 
-      it("the engine's result is the stored expected result", () => {
+      it("the engine’s result is the stored expected result", () => {
         if (st.decision.status !== "ok") throw new Error("rejected");
         const e = (kind: string) => st.decision.status === "ok" ? st.decision.entitlements.find((x) => x.kind === kind) : undefined;
         if (p.expected.refund) expect(e("refund_or_alternate")?.status, "refund").toBe(p.expected.refund);
@@ -144,7 +144,7 @@ describe("what the book shows for the Delhi fog morning", () => {
     expect(st.form.reason).toBe("dense fog at Delhi");
     expect(v.tone).toBe("none");
     expect(v.passTitle).toBe("No cash");
-    expect(v.noCashNote).toBe("Weather cancellations don't pay cash. Here's what you're still owed.");
+    expect(v.noCashNote).toBe("Weather cancellations don’t pay cash. Here’s what you’re still owed.");
   });
 
   it("06:15 technical, 4 h 30 min: meals now (conditional on the cause), hotel only past 24 h", () => {
@@ -173,8 +173,8 @@ describe("the fog sample is labelled by the stated reason", () => {
   const fog = dayById("delhi-fog-2025-12-31")!;
   const row = (id: string, lang: "en" | "hi") => replayRow(passengerState(fog, fog.passengers.find((x) => x.id === id)!).decision, lang, lang === "en" ? en : hi)!;
 
-  it("05:40: 'If the airline's stated reason is fog', not a flat claim", () => {
-    expect(row("fog-1", "en")).toEqual({ headline: "No cash", detail: "If the airline's stated reason is fog." });
+  it("05:40: 'If the airline’s stated reason is fog', not a flat claim", () => {
+    expect(row("fog-1", "en")).toEqual({ headline: "No cash", detail: "If the airline’s stated reason is fog." });
   });
 
   it("in Hindi too", () => {
@@ -227,7 +227,7 @@ describe("the IndiGo day", () => {
   });
 });
 
-describe("a sample passenger's letter is never something that can be sent", () => {
+describe("a sample passenger’s letter is never something that can be sent", () => {
   it("the letters still pass their own checker, so a replay never shows a bad letter", () => {
     for (const { day, p } of all) {
       const st = passengerState(day, p);

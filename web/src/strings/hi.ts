@@ -13,6 +13,7 @@ export const hi: Strings = {
     messagePlaceholder: "SMS या ईमेल यहाँ चिपकाएँ",
     check: "देखें मुझे क्या मिलना चाहिए",
     checkMyFlight: "मेरी उड़ान जाँचें",
+    exampleLabel: "एक उदाहरण, IndiGo वाले रीप्ले दिन से (नमूना संदेश)",
     replayLink: "{day} रीप्ले करें",
     reading: "आपका संदेश पढ़ा जा रहा है...",
     notFlight: "यह एयरलाइन का संदेश नहीं लगता। अपनी उड़ान का SMS या ईमेल चिपकाएँ।",

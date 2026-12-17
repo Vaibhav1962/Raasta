@@ -2,10 +2,16 @@ import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
-import { replayDays } from "../lib/replay";
+import { describeOutcome } from "../lib/describe";
+import { fill, fmtDate, fmtTime } from "../lib/format";
+import { codeForCity } from "../lib/iata";
+import { defaultRules } from "../../../rules";
+import { dayById, passengerState, replayDays } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
+import { Pass } from "../ui/Pass";
+import { TrustLine } from "../ui/TrustLine";
 
 export function Start() {
   const { s, lang } = useLang();
@@ -17,6 +23,28 @@ export function Start() {
   const box = useRef<HTMLTextAreaElement>(null);
   const empty = message.trim().length === 0;
   const days = replayDays();
+
+  // The example on the wide page is the real engine's answer for a sample passenger, not a picture.
+  const example = (() => {
+    const day = dayById("indigo-crew-2025-12-05");
+    const p = day?.passengers[0];
+    if (!day || !p) return null;
+    const st = passengerState(day, p);
+    if (st.decision.status !== "ok") return null;
+    const view = describeOutcome(st.decision, lang, s, defaultRules);
+    return {
+      view,
+      stub: {
+        flight: st.form.flightNumber,
+        route: fill(s.result.pass.route, { from: codeForCity(st.form.from), to: codeForCity(st.form.to) }),
+        date: fmtDate(st.form.dep, lang),
+        time: fmtTime(st.form.dep),
+      },
+      // told, why the cause is open, and the limit
+      lines: view.why.filter((_, i) => [0, 2, 3].includes(i)),
+      verified: view.allClausesVerified,
+    };
+  })();
 
   async function check() {
     setReading(true);
@@ -56,6 +84,18 @@ export function Start() {
       </section>
 
       <section className="start__product">
+        {example && (
+          <div className="start__example">
+            <p className="small">{s.start.exampleLabel}</p>
+            <Pass view={example.view} stub={example.stub} labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }} />
+            <ul className="example-lines">
+              {example.lines.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+            <TrustLine kind={example.verified ? "checked" : "review"}>{example.verified ? s.result.checked : s.result.unverified}</TrustLine>
+          </div>
+        )}
         <h1 className="start__title">{s.start.title}</h1>
         <label htmlFor="message" className="start__label">
           {s.start.title}

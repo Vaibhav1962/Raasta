@@ -26,12 +26,12 @@ describe("the pass for a conditional cash entitlement", () => {
     expect(v.passCondition).toContain("unless the airline shows extraordinary circumstances");
   });
 
-  it("explains the figure from the engine's own numbers", () => {
+  it("explains the figure from the engine’s own numbers", () => {
     const v = view(sample);
     expect(v.why).toEqual([
       "You were told 3 hours 20 minutes before departure.",
       "That is less than 24 hours.",
-      "The rules don't say whether “due to operational reasons” counts as extraordinary circumstances, so the cash is conditional.",
+      "The rules don’t say whether “due to operational reasons” counts as extraordinary circumstances, so the cash is conditional.",
       "The flight is 2 hours 50 minutes long, so the limit is ₹10,000.",
       "Add your base fare plus fuel on the previous screen to see the exact amount.",
     ]);
@@ -41,19 +41,19 @@ describe("the pass for a conditional cash entitlement", () => {
 });
 
 describe("the honest cases are grey and say so plainly", () => {
-  it("weather: no cash, the book's sentence, and the refund still listed", () => {
+  it("weather: no cash, the book’s sentence, and the refund still listed", () => {
     const v = view(cancellation({ noticeMin: 120, blockMin: 170, reason: "due to dense fog at Delhi" }));
     expect(v.tone).toBe("none");
     expect(v.passTitle).toBe("No cash");
-    expect(v.noCashNote).toBe("Weather cancellations don't pay cash. Here's what you're still owed.");
+    expect(v.noCashNote).toBe("Weather cancellations don’t pay cash. Here’s what you’re still owed.");
     expect(v.rows.find((r) => r.kind === "refund_or_alternate")?.statusLine).toBe("Yours to claim");
-    expect(v.rows.find((r) => r.kind === "airport_facilities")?.statusLine).toBe("The rules don't say this is owed here.");
+    expect(v.rows.find((r) => r.kind === "airport_facilities")?.statusLine).toBe("The rules don’t say this is owed here.");
     expect(JSON.stringify(v)).not.toContain("₹");
   });
 
   it("a cause beyond control that is not weather uses the general sentence", () => {
     const v = view(cancellation({ noticeMin: 120, blockMin: 170, reason: "air traffic control restrictions" }));
-    expect(v.noCashNote).toBe("Cancellations for causes beyond the airline's control don't pay cash. Here's what you're still owed.");
+    expect(v.noCashNote).toBe("Cancellations for causes beyond the airline’s control don’t pay cash. Here’s what you’re still owed.");
   });
 
   it("told 24 hours or more before: no cash, with the limit taken from the rules", () => {

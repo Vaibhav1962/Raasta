@@ -138,3 +138,28 @@
     gap: var(--s-4);
   }
 }
+
+.example-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--hairline);
+}
+
+.example-lines li {
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: var(--t-small);
+}
+
+@media (min-width: 960px) {
+  /* The panel is Fog, so Haze is not allowed in it. */
+  .start__product .small,
+  .start__product .row__note {
+    color: var(--night);
+  }
+
+  .start__product .pass {
+    --notch: var(--fog);
+  }
+}

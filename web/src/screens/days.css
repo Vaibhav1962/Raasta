@@ -56,3 +56,10 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* Source links: a full-height target, since they are the thing a judge taps to check a fact. */
+.fact-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+}

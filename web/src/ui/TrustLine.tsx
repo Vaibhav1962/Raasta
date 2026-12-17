@@ -8,13 +8,13 @@ export function TrustLine({ kind, children }: { kind: "checked" | "review"; chil
         {kind === "checked" ? (
           <>
             <circle cx="9" cy="9" r="9" fill="currentColor" />
-            <path d="M5 9.4 7.9 12.2 13 6.4" fill="none" stroke="#f7f9fa" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path className="trust__tick" d="M5 9.4 7.9 12.2 13 6.4" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </>
         ) : (
           <>
             <circle cx="9" cy="9" r="7.8" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M9 5.2v4.4" stroke="#182235" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="9" cy="12.2" r="1" fill="#182235" />
+            <path className="trust__bang" d="M9 5.2v4.4" strokeWidth="1.8" strokeLinecap="round" />
+            <circle className="trust__bang-dot" cx="9" cy="12.2" r="1" />
           </>
         )}
       </svg>

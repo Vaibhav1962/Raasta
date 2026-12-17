@@ -38,7 +38,7 @@
   min-height: var(--target);
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: 22px;
+  font-size: var(--t-wordmark);
   color: var(--night);
   text-decoration: none;
 }
@@ -97,10 +97,12 @@
   color: var(--night);
 }
 
+/* Disabled keeps Night text (never Haze, which is not allowed on Fog) and loses its strength. */
 .btn:disabled {
   background: transparent;
   border-color: var(--hairline);
-  color: var(--haze);
+  color: var(--night);
+  opacity: 0.5;
   cursor: not-allowed;
 }
 

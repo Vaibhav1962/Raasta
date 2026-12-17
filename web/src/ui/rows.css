@@ -244,3 +244,15 @@ select.row__input {
 .submit-note {
   margin-top: var(--s-2);
 }
+
+.trust__tick {
+  stroke: var(--paper);
+}
+
+.trust__bang {
+  stroke: var(--night);
+}
+
+.trust__bang-dot {
+  fill: var(--night);
+}

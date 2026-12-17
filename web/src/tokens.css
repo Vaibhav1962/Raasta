@@ -38,6 +38,13 @@
   --t-letter: 14px; /* Martel 400: a letter reads as a document */
   --t-card-hi: 26px; /* counter card, Hindi, Martel 800 */
   --t-card-en: 17px; /* counter card, English, Mukta 600 */
+  --t-card-label: 15px; /* counter card, "for the airline staff" */
+  --t-card-amount: 40px; /* counter card amount, Martel 900 */
+  --t-card-amount-en: 20px;
+  --t-card-tail-hi: 19px;
+  --t-card-tail-en: 15px;
+  --t-stub-flight: 16px; /* the pass stub, Martel 800 */
+  --t-wordmark: 22px; /* Martel 800 */
 
   --lh-body: 1.55;
   --lh-body-hi: 1.75; /* Devanagari needs room for its headline and matras */

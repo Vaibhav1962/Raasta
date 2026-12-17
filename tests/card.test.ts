@@ -42,7 +42,7 @@ describe("quotes come straight from the rules file", () => {
     }
   });
 
-  it("the cash tier quote is the tier's own line, word for word", () => {
+  it("the cash tier quote is the tier’s own line, word for word", () => {
     const e = run(sample).entitlements.find((x) => x.kind === "cash_compensation")!;
     expect(quoteFor(e, defaultRules)).toEqual({
       clauseId: "3.3.2",
@@ -82,7 +82,7 @@ describe("the counter card: conditions are short separate lines", () => {
 });
 
 describe("the counter card", () => {
-  it("the book's flight: Hindi and English, conditional cash with its condition, one exact quote", () => {
+  it("the book’s flight: Hindi and English, conditional cash with its condition, one exact quote", () => {
     const c = card(sample);
     expect(c.flight).toBe(FLIGHT);
     expect(c.blocks[0]!.text).toEqual({

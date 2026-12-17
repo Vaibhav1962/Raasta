@@ -75,7 +75,7 @@ html[lang="hi"] .pass__headline {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--notch, var(--paper)); /* the surface the pass sits on */
 }
 
 .pass__stub::before {
@@ -89,7 +89,7 @@ html[lang="hi"] .pass__headline {
 .pass__flight {
   font-family: var(--font-heading);
   font-weight: 800;
-  font-size: 16px;
+  font-size: var(--t-stub-flight);
   line-height: 1.25;
 }
 

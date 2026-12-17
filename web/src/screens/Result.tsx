@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { describeOutcome } from "../lib/describe";
@@ -16,14 +16,16 @@ export function Result() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
   const location = useLocation();
-  const reveal = (location.state as { reveal?: boolean } | null)?.reveal === true;
+  const arrivedByTap = (location.state as { reveal?: boolean } | null)?.reveal === true;
+  // Remembered from the first render: clearing the navigation state below must not cancel the animation.
+  const [reveal] = useState(arrivedByTap);
   const { form, parsed, sample } = useClaim();
   const { decision } = useMemo(() => evaluate(form), [form]);
 
   // The reveal belongs to the tap that opened this screen, so a reload or a Back does not replay it.
   useEffect(() => {
-    if (reveal) navigate(location.pathname, { replace: true, state: null });
-  }, [reveal, navigate, location.pathname]);
+    if (arrivedByTap) navigate(location.pathname, { replace: true, state: null });
+  }, [arrivedByTap, navigate, location.pathname]);
 
   if (!parsed) return <Navigate to="/" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;

@@ -24,13 +24,16 @@ interface Props {
  */
 export function Pass({ view, stub, labels, reveal }: Props) {
   const grey = view.tone === "none";
-  const kicker = grey ? (view.stillOwed ? labels.stillOwed : undefined) : view.passTitle || labels.owed;
-  const headline = grey ? (view.stillOwed ?? view.passTitle) : undefined;
+  // With an amount, the small line names it ("Compensation"). Without one, the title is the headline
+  // and the small line is "You're owed", so nothing is said twice.
+  const kicker = grey ? (view.stillOwed ? labels.stillOwed : undefined) : view.passAmount ? view.passTitle : labels.owed;
+  const headline = grey ? (view.stillOwed ?? view.passTitle) : view.passAmount ? undefined : view.passTitle;
   return (
     <section className={`pass pass--${view.tone}${reveal ? " pass--reveal" : ""}`} aria-labelledby="pass-title">
       <div className="pass__main">
         {kicker && <p className="pass__kicker">{kicker}</p>}
-        {view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
+        {/* An amount never appears without its condition directly above it. */}
+        {view.passAmount && view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
         {view.passAmount && (
           <p className="pass__amount" id="pass-title">
             {view.passAmount}
@@ -41,11 +44,8 @@ export function Pass({ view, stub, labels, reveal }: Props) {
             {headline}
           </p>
         )}
-        {!view.passAmount && !headline && (
-          <p className="pass__headline" id="pass-title">
-            {view.passTitle}
-          </p>
-        )}
+        {/* With no amount, the condition follows the headline it qualifies. */}
+        {!view.passAmount && view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
         {view.passNote && !grey && <p className="pass__note">{view.passNote}</p>}
       </div>
       <div className="pass__stub">
