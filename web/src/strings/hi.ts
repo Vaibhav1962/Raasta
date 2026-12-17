@@ -248,6 +248,9 @@ export const hi: Strings = {
     claim: "मेरा क्लेम भेजें",
   },
   card: {
+    larger: "बड़े अक्षर",
+    normal: "सामान्य अक्षर",
+    mainLanguage: "मुख्य भाषा",
     playHindi: "हिंदी में सुनें",
     stop: "रोकें",
     preparing: "हिंदी आवाज़ तैयार हो रही है...",

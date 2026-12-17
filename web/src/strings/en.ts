@@ -246,6 +246,9 @@ export const en = {
     claim: "Send my claim",
   },
   card: {
+    larger: "Larger text",
+    normal: "Normal text",
+    mainLanguage: "Main language",
     playHindi: "Play in Hindi",
     stop: "Stop",
     preparing: "Preparing Hindi audio...",

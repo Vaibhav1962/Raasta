@@ -46,6 +46,8 @@ function useScreenAwake() {
 export function Counter() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
+  const [main, setMain] = useState<"hi" | "en">("hi"); // the language shown big; the other sits under it
+  const [large, setLarge] = useState(false);
   const { form, parsed } = useClaim();
   const { decision } = useMemo(() => evaluate(form), [form]);
   useScreenAwake();
@@ -72,55 +74,80 @@ export function Counter() {
   // For the staff, so English: "Delhi to Bengaluru, Fri 18 Dec, 06:00".
   const where = [form.from && form.to ? `${form.from} to ${form.to}` : "", fmtDateTime(form.dep, "en")].filter(Boolean).join(", ");
 
+  const sub = main === "hi" ? "en" : "hi";
+  const forStaff = { hi: hi.card.forStaff, en: en.card.forStaff };
+
   return (
-    <main className={`card card--${tone}`}>
-      <p className="card__for">
-        <span lang="hi">{hi.card.forStaff}</span>
-        <span lang="en">{en.card.forStaff}</span>
-      </p>
+    <main className="counter">
+      <div className="counter__bar">
+        <button type="button" className="link-action counter__close" onClick={() => navigate("/result")}>
+          {s.card.close}
+        </button>
+        <div className="counter__tools">
+          <button type="button" className="counter__large" aria-pressed={large} onClick={() => setLarge((v) => !v)}>
+            {large ? s.card.normal : s.card.larger}
+          </button>
+          <div className="lang-switch" role="group" aria-label={s.card.mainLanguage}>
+            <button type="button" className="lang-switch__opt" lang="hi" aria-pressed={main === "hi"} onClick={() => setMain("hi")}>
+              हिंदी
+            </button>
+            <button type="button" className="lang-switch__opt" lang="en" aria-pressed={main === "en"} onClick={() => setMain("en")}>
+              English
+            </button>
+          </div>
+        </div>
+      </div>
 
-      {card.blocks.map((b, i) => (
-        <section className="card__block" key={i}>
-          <p className="card__hi" lang="hi">
-            {b.text.hi}
-          </p>
-          <p className="card__en" lang="en">
-            {b.text.en}
-          </p>
-          {b.big && (
-            <div className="card__amount">
-              <p className="card__big" lang="hi">
-                {b.big.hi}
-              </p>
-              <p className="card__big-en" lang="en">
-                {b.big.en}
-              </p>
-            </div>
-          )}
-          {b.tails?.map((t, j) => (
-            <div className="card__tail" key={j}>
-              <p className="card__tail-hi" lang="hi">
-                {t.hi}
-              </p>
-              <p className="card__tail-en" lang="en">
-                {t.en}
-              </p>
-            </div>
-          ))}
-        </section>
-      ))}
+      <article className={`card card--${tone}${large ? " card--large" : ""}`}>
+        <span className="card__edge" aria-hidden="true" />
+        <p className="card__for">
+          <span lang={main}>{forStaff[main]}</span>
+          <span lang={sub}>{forStaff[sub]}</span>
+        </p>
 
-      {card.quote && (
-        <blockquote className="card__quote">
-          <p lang="en">“{card.quote.text}”</p>
-          <footer>
-            <span lang="hi">{card.quote.cite.hi}</span>
-            <span lang="en">{card.quote.cite.en}</span>
-          </footer>
-        </blockquote>
-      )}
+        {card.blocks.map((b, i) => (
+          <section className="card__block" key={i}>
+            <p className="card__main" lang={main}>
+              {b.text[main]}
+            </p>
+            <p className="card__sub" lang={sub}>
+              {b.text[sub]}
+            </p>
+            {b.big && (
+              <div className="card__amount">
+                <p className="card__big" lang={main}>
+                  {b.big[main]}
+                </p>
+                <p className="card__big-sub" lang={sub}>
+                  {b.big[sub]}
+                </p>
+              </div>
+            )}
+            {b.tails?.map((t, j) => (
+              <div className="card__tail" key={j}>
+                <p className="card__tail-main" lang={main}>
+                  {t[main]}
+                </p>
+                <p className="card__tail-sub" lang={sub}>
+                  {t[sub]}
+                </p>
+              </div>
+            ))}
+          </section>
+        ))}
 
-      <p className="card__where">{[card.flight, where].filter(Boolean).join(", ")}</p>
+        {card.quote && (
+          <blockquote className="card__quote">
+            <p lang="en">“{card.quote.text}”</p>
+            <footer>
+              <span lang={main}>{card.quote.cite[main]}</span>
+              <span lang={sub}>{card.quote.cite[sub]}</span>
+            </footer>
+          </blockquote>
+        )}
+
+        <p className="card__where">{[card.flight, where].filter(Boolean).join(", ")}</p>
+      </article>
 
       <div className="card__audio">
         {voice === "checking" ? (
@@ -163,12 +190,6 @@ export function Counter() {
             )}
           </>
         )}
-      </div>
-
-      <div className="card__close">
-        <button type="button" className="link-action" onClick={() => navigate("/result")}>
-          {s.card.close}
-        </button>
       </div>
     </main>
   );
