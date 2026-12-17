@@ -191,6 +191,12 @@ export function mailtoHref(to: string | null, subject: string, body: string): st
   return `mailto:${to ?? ""}?subject=${enc(subject)}&body=${enc(body)}`;
 }
 
+/** A Gmail compose window with the letter filled in. Opening it sends nothing; the passenger sends it from Gmail. */
+export function gmailHref(to: string | null, subject: string, body: string): string {
+  const enc = (s: string) => encodeURIComponent(s.replace(/\r\n/g, "\n"));
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to ?? "")}&su=${enc(subject)}&body=${enc(body)}`;
+}
+
 export function letterSubject(i: LetterInput): string {
   return `Claim: flight ${i.facts.flightNumber}, ${fmtLongDate(i.facts.scheduledDeparture!)}`;
 }

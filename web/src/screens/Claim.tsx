@@ -6,7 +6,7 @@ import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { markSent, nowLocal } from "../lib/ladder";
-import { chooseLetter, letterSubject, mailtoHref, type LetterInput } from "../lib/letter";
+import { chooseLetter, gmailHref, letterSubject, mailtoHref, type LetterInput } from "../lib/letter";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
@@ -39,6 +39,7 @@ export function Claim() {
   const address = care?.kind === "email" ? (care.email ?? null) : null;
   const portalHref = care?.kind === "portal" ? (care.portal_url ?? care.page_url ?? null) : null;
   const href = mailtoHref(address, letterSubject(input), chosen.text);
+  const gmail = gmailHref(address, letterSubject(input), chosen.text);
   const nameMissing = name.trim().length === 0;
   const canSend = chosen.check.ok && !nameMissing;
   const c = s.claim;
@@ -91,7 +92,11 @@ export function Claim() {
               {c.send}
             </Button>
             <p className="small">{c.sendNote}</p>
-            {href.length > SAFE_LINK_LENGTH && <p className="small">{c.tooLong}</p>}
+            <Button type="button" variant="secondary" disabled={!canSend} onClick={() => window.open(gmail, "_blank", "noopener,noreferrer")}>
+              {c.gmail}
+            </Button>
+            <p className="small">{c.gmailNote}</p>
+            {(href.length > SAFE_LINK_LENGTH || gmail.length > SAFE_LINK_LENGTH) && <p className="small">{c.tooLong}</p>}
           </>
         )}
         <Button

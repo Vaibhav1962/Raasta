@@ -7,7 +7,7 @@ import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { buildLadder, GAP_DAYS, nowLocal } from "../lib/ladder";
-import { mailtoHref, type LetterInput } from "../lib/letter";
+import { gmailHref, mailtoHref, type LetterInput } from "../lib/letter";
 import {
   buildFollowUp,
   caseReply,
@@ -67,6 +67,7 @@ export function ReplyReader() {
   const nameMissing = name.trim().length === 0;
   const canSend = !sample && Boolean(followUp?.check.ok) && !nameMissing;
   const href = followUp ? mailtoHref(address, followUpSubject(input), followUp.text) : "";
+  const gmail = followUp ? gmailHref(address, followUpSubject(input), followUp.text) : "";
 
   return (
     <main className="sheet reply">
@@ -160,7 +161,11 @@ export function ReplyReader() {
                     {claim.send}
                   </Button>
                   <p className="small">{claim.sendNote}</p>
-                  {href.length > SAFE_LINK_LENGTH && <p className="small">{claim.tooLong}</p>}
+                  <Button type="button" variant="secondary" disabled={!canSend} onClick={() => window.open(gmail, "_blank", "noopener,noreferrer")}>
+                    {claim.gmail}
+                  </Button>
+                  <p className="small">{claim.gmailNote}</p>
+                  {(href.length > SAFE_LINK_LENGTH || gmail.length > SAFE_LINK_LENGTH) && <p className="small">{claim.tooLong}</p>}
                 </>
               )}
               <Button

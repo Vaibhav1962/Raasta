@@ -293,6 +293,8 @@ export const en = {
     blocked: "This letter didn’t pass the checks, so it can’t be sent.",
     send: "Send from my email",
     sendNote: "Opens your email app with the letter ready. Nothing is sent until you send it.",
+    gmail: "Open in Gmail",
+    gmailNote: "Opens a Gmail draft in a new tab. Raasta sends nothing. You send it from Gmail.",
     copy: "Copy letter",
     copied: "Copied",
     download: "Download letter",
