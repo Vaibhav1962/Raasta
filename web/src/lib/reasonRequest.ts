@@ -9,13 +9,16 @@ import type { CheckResult } from "../../../checker/check";
 
 const OPEN = new Set(["owed", "conditional"]);
 
+/** The one clause the message quotes. It is on the owner's list of clauses to verify (npm run clauses). */
+export const REASON_CLAUSE = "3.10.3";
+
 /** CAR 3.10.3 speaks of cancellations and delays only, so there is no such message for a denied boarding. */
 export function canAskReason(o: Outcome): boolean {
   return (o.event === "cancellation" || o.event === "delay") && o.entitlements.some((e) => OPEN.has(e.status));
 }
 
 export function buildReasonRequest(i: LetterInput): string {
-  const q = quoteBetween(i.rules, "3.10.3", "Airline counters at airports shall disseminate", "attend to their grievances.");
+  const q = quoteBetween(i.rules, REASON_CLAUSE, "Airline counters at airports shall disseminate", "attend to their grievances.");
   const what = i.outcome.event === "delay" ? "delay" : "cancellation";
   return [
     `Dear ${i.airline.trim()} team,`,

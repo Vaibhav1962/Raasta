@@ -6,12 +6,13 @@ import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { mailtoHref, type LetterInput } from "../lib/letter";
-import { canAskReason, chooseReasonRequest, reasonSubject } from "../lib/reasonRequest";
+import { canAskReason, chooseReasonRequest, reasonSubject, REASON_CLAUSE } from "../lib/reasonRequest";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
 import { LetterView } from "../ui/LetterView";
+import { TrustLine } from "../ui/TrustLine";
 
 /** The short message that asks the airline for the reason in writing. Same checks and same send path as the claim letter. */
 export function ReasonRequest() {
@@ -34,6 +35,7 @@ export function ReasonRequest() {
   const isPortal = care?.kind === "portal";
   const address = care?.kind === "email" ? (care.email ?? null) : null;
   const portalHref = care?.kind === "portal" ? (care.portal_url ?? care.page_url ?? null) : null;
+  const clauseVerified = defaultRules.clauses[REASON_CLAUSE]?.verified === true;
   const nameMissing = name.trim().length === 0;
   const canSend = !sample && chosen.check.ok && !nameMissing;
   const c = s.reason;
@@ -58,6 +60,7 @@ export function ReasonRequest() {
           {c.letterTitle}
         </h2>
         <LetterView text={chosen.text} check={chosen.check} note={c.letterNote} />
+        <TrustLine kind={clauseVerified ? "checked" : "review"}>{clauseVerified ? s.result.checked : s.result.unverified}</TrustLine>
       </section>
 
       <div className="actions">

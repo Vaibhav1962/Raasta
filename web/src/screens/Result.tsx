@@ -8,7 +8,7 @@ import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
 import { evaluate } from "../lib/form";
-import { doNowSteps } from "../lib/doNow";
+import { doNowSteps, stepClausesVerified } from "../lib/doNow";
 import { laterEntitlements } from "../lib/later";
 import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
@@ -56,6 +56,8 @@ export function Result() {
     time: fmtTime(form.dep),
   };
   const steps = doNowSteps(decision, view);
+  // The page names clause 3.10.3 when it offers the reason message, so that clause counts here too.
+  const allVerified = view.allClausesVerified && stepClausesVerified(steps, defaultRules);
   const fog = isFogCase(decision);
   const fromCode = codeForCity(form.from);
   const toCode = codeForCity(form.to);
@@ -227,7 +229,7 @@ export function Result() {
         </section>
       )}
 
-      <TrustLine kind={view.allClausesVerified ? "checked" : "review"}>{view.allClausesVerified ? s.result.checked : s.result.unverified}</TrustLine>
+      <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
 
       <div className="actions">
         {!sample && (

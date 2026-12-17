@@ -100,3 +100,31 @@ describe("Do this now strings", () => {
     expect(JSON.stringify(hi.result.doNow)).not.toMatch(/₹|\bRs\b|\d{3,}/);
   });
 });
+
+import { clausesInUse } from "../scripts/clauses-in-use.mjs";
+import { REASON_CLAUSE } from "../web/src/lib/reasonRequest";
+import { stepClausesVerified, STEP_CLAUSES } from "../web/src/lib/doNow";
+
+describe("clause 3.10.3 is on the owner's list to verify", () => {
+  it("the reason message quotes it, and the list of clauses in use names it with the files that use it", () => {
+    expect(REASON_CLAUSE).toBe("3.10.3");
+    const row = clausesInUse().find((r) => r.id === "3.10.3");
+    expect(row).toBeDefined();
+    expect(row!.usedIn).toContain("web/src/lib/reasonRequest.ts");
+    expect(row!.verified).toBe(false);
+  });
+
+  it("every clause in the list exists in the rules file", () => {
+    for (const r of clausesInUse()) expect(defaultRules.clauses[r.id], r.id).toBeDefined();
+  });
+
+  it("the Do-this-now steps count as verified only when 3.10.3 is verified; steps without a clause of their own never block", () => {
+    const withReason = [{ id: "reason" as const }];
+    expect(STEP_CLAUSES.reason).toEqual(["3.10.3"]);
+    expect(stepClausesVerified(withReason, defaultRules)).toBe(false);
+    const verified = { ...defaultRules, clauses: { ...defaultRules.clauses, "3.10.3": { ...defaultRules.clauses["3.10.3"]!, verified: true } } };
+    expect(stepClausesVerified(withReason, verified)).toBe(true);
+    expect(stepClausesVerified([{ id: "card" as const }], defaultRules)).toBe(true);
+    expect(stepClausesVerified([], defaultRules)).toBe(true);
+  });
+});

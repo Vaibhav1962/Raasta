@@ -55,7 +55,7 @@ describe("which report is shown", () => {
 
 describe("fetching", () => {
   const now = new Date("2026-12-17T14:12:00Z");
-  const reply = (rows: unknown, ok = true) => vi.fn(async () => ({ ok, json: async () => rows }) as unknown as Response);
+  const reply = (rows: unknown, ok = true) => vi.fn(async (_url: string) => ({ ok, json: async () => rows }) as unknown as Response);
 
   it("for a flight that has not left, asks for the latest and labels it that way", async () => {
     const f = reply([row("1400"), row("1330")]);
@@ -121,11 +121,11 @@ describe("the proxy only forwards what is allowed", () => {
     expect((await call("/api/metar?ids=VIDP", "POST")).status).toBe(405);
   });
   it("sends only the allowed URL upstream, with no cookies or browser headers", async () => {
-    const up = vi.fn(async () => ({ ok: true, text: async () => "[]" }) as unknown as Response);
+    const up = vi.fn(async (_url: string, _init?: { headers?: Record<string, string> }) => ({ ok: true, text: async () => "[]" }) as unknown as Response);
     const o = await call("/api/metar?ids=VIDP&hours=3", "GET", up as unknown as typeof fetch);
     expect(o.status).toBe(200);
     expect(up.mock.calls[0]![0]).toBe("https://aviationweather.gov/api/data/metar?ids=VIDP&format=json&hours=3");
-    expect(Object.keys((up.mock.calls[0] as unknown as [string, { headers: object }])[1].headers)).toEqual(["User-Agent"]);
+    expect(Object.keys(up.mock.calls[0]![1]!.headers!)).toEqual(["User-Agent"]);
   });
   it("says so when the service fails", async () => {
     const up = vi.fn(async () => {

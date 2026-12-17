@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "fieldtest": "vitest run --config vitest.fieldtest.config.ts",
     "docker:up": "docker compose up --build",
-    "docker:test": "docker compose --profile test run --rm --build test"
+    "docker:test": "docker compose --profile test run --rm --build test",
+    "clauses": "node scripts/clauses-in-use.mjs"
   },
   "engines": {
     "node": ">=24"

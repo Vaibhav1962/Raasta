@@ -100,7 +100,8 @@ export async function readScreenshot(file: File, onProgress: (fraction: number) 
   } catch (e) {
     throw e instanceof OcrError ? e : new OcrError("not_image");
   }
-  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  // Vite fills import.meta.env; the root typecheck (which also covers the tests) does not know its type.
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? "/").replace(/\/$/, "");
   try {
     const { createWorker, OEM } = await import("tesseract.js");
     const worker = await createWorker(["eng", "hin"], OEM.LSTM_ONLY, {
