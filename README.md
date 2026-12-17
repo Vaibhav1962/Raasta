@@ -19,6 +19,16 @@ node scripts/build-car-json.mjs car-layout.txt car-raw.txt car.pdf data/car-m-iv
 
 `pdftotext` comes from poppler. The script cross-checks the two extractions and marks any clause where they disagree `needs_manual_check`. A clause keeps `verified: true` on a rerun only if its text is unchanged. The structured `rules` and `cause_phrases` sections come from `scripts/car-extras.mjs`; edit them there, not in the JSON. Check the new file against the PDF again if the DGCA publishes a newer revision.
 
+## Run the app
+
+```sh
+cd web
+npm install
+npm run dev
+```
+
+The app reads the pasted message with a pattern parser (`MODEL_PROVIDER=none`) and runs the rules engine in the browser until the `/decide` endpoint exists. The airline directory in `data/airlines.json` has no customer care addresses yet: they are filled in from each airline's own page, never guessed.
+
 ## Tests
 
 ```sh

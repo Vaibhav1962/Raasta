@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ClaimProvider } from "./state/claim";
 import { LangProvider } from "./state/lang";
 import { Confirm } from "./screens/Confirm";
+import { Claim } from "./screens/Claim";
 import { Counter } from "./screens/Counter";
 import { Result } from "./screens/Result";
 import { Start } from "./screens/Start";
@@ -18,6 +19,7 @@ export function App() {
               <Route path="/check" element={<Confirm />} />
               <Route path="/result" element={<Result />} />
               <Route path="/card" element={<Counter />} />
+              <Route path="/claim" element={<Claim />} />
               <Route path="*" element={<Start />} />
             </Route>
           </Routes>

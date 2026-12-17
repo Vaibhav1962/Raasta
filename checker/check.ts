@@ -21,8 +21,10 @@ export interface CheckResult {
   ok: boolean;
   /** Rupee amounts, durations, dates, times and percentages found, and any that do not match. */
   numbers: { checked: number; failures: string[] };
-  /** Quoted passages and cited paragraph numbers found, and any not in the rules file. */
+  /** Quoted passages found (not counting the airline's own words), and any not in the rules file. */
   quotes: { checked: number; failures: string[] };
+  /** Cited paragraph numbers found, and any not in the rules file. */
+  citations: { checked: number; failures: string[] };
   /** Flight, route and date against the confirmed facts. */
   details: { failures: string[] };
   /** Promising words the rules file does not use itself. */
@@ -72,9 +74,11 @@ function allowedMinutes(i: CheckInput): Set<number> {
 export function checkLetter(i: CheckInput): CheckResult {
   const numberFailures: string[] = [];
   const quoteFailures: string[] = [];
+  const citationFailures: string[] = [];
   const detailFailures: string[] = [];
   let numbersChecked = 0;
   let quotesChecked = 0;
+  let citationsChecked = 0;
 
   const clauseTexts = Object.values(i.rules.clauses).map((c) => c.text);
   const reason = typeof i.facts.reason === "string" ? norm(i.facts.reason) : null;
@@ -93,8 +97,8 @@ export function checkLetter(i: CheckInput): CheckResult {
   // ---- cited paragraph numbers ------------------------------------------------
   for (const m of rest.matchAll(/\bparas?\.?\s+(\d+(?:\.\d+)*(?:\s*(?:,|and|&)\s*\d+(?:\.\d+)*)*)/gi)) {
     for (const id of m[1]!.match(/\d+(?:\.\d+)*/g) ?? []) {
-      quotesChecked += 1;
-      if (!i.rules.clauses[id]) quoteFailures.push(`paragraph ${id} is not in the rules file`);
+      citationsChecked += 1;
+      if (!i.rules.clauses[id]) citationFailures.push(`paragraph ${id} is not in the rules file`);
     }
   }
 
@@ -163,11 +167,12 @@ export function checkLetter(i: CheckInput): CheckResult {
   const rulesWords = clauseTexts.join(" ").toLowerCase();
   const found = BANNED.filter((w) => new RegExp(`\\b${escapeRe(w)}\\b`, "i").test(i.text) && !new RegExp(`\\b${escapeRe(w)}\\b`).test(rulesWords));
 
-  const ok = numberFailures.length === 0 && quoteFailures.length === 0 && detailFailures.length === 0 && found.length === 0;
+  const ok = numberFailures.length === 0 && quoteFailures.length === 0 && citationFailures.length === 0 && detailFailures.length === 0 && found.length === 0;
   return {
     ok,
     numbers: { checked: numbersChecked, failures: numberFailures },
     quotes: { checked: quotesChecked, failures: quoteFailures },
+    citations: { checked: citationsChecked, failures: citationFailures },
     details: { failures: detailFailures },
     banned: { found },
   };

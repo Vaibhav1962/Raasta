@@ -31,7 +31,7 @@ describe("the standard letter for the book's flight", () => {
       [
         "Dear IndiGo team,",
         "Flight 6E 2134 from Delhi to Bengaluru on 18 December 2026 was cancelled. I was told at 02:40 on 18 December 2026, 3 hours 20 minutes before departure, and the reason given was “operational reasons”.",
-        "Under DGCA CAR Section 3, Series M, Part IV, I request:\n- Either another flight that is acceptable to me, or a full refund and compensation of up to Rs. 10,000 (para 3.3.2), unless you can show extraordinary circumstances beyond your control (paras 1.4 and 1.5).\n- Meals and refreshments at the airport while I wait for the alternate flight (paras 3.3.2 and 3.8.1), unless you can show extraordinary circumstances beyond your control (paras 1.4 and 1.5) and if I had already reported for my original flight.",
+        "Under DGCA CAR Section 3, Series M, Part IV, I request:\n- Either another flight that is acceptable to me, or a full refund and compensation of up to Rs. 10,000 (para 3.3.2), unless you can show extraordinary circumstances beyond your control (paras 1.4 and 1.5).",
         "The CAR says: “INR 10,000 or booked one-way basic fare plus airline fuel charge, whichever is less for flights having a block time of more than 02 hours.” (para 3.3.2).",
         "Please reply within 15 days.",
         "Regards,\nPriya S",
@@ -48,7 +48,9 @@ describe("the standard letter for the book's flight", () => {
     expect(c.details.failures).toEqual([]);
     expect(c.banned.found).toEqual([]);
     expect(c.numbers.checked).toBeGreaterThanOrEqual(6); // amount, duration, dates, time, reply window
-    expect(c.quotes.checked).toBeGreaterThanOrEqual(4);
+    expect(c.quotes.checked).toBe(1); // the clause; the airline's own words are not counted
+    expect(c.citations.checked).toBeGreaterThanOrEqual(3);
+    expect(c.citations.failures).toEqual([]);
   });
 
   it("states the amount only with its condition", () => {
@@ -92,7 +94,7 @@ describe("the checker rejects what it should", () => {
   it("a paragraph that does not exist", () => {
     const c = tamper("(para 3.3.2).", "(para 3.3.9).");
     expect(c.ok).toBe(false);
-    expect(c.quotes.failures).toContain("paragraph 3.3.9 is not in the rules file");
+    expect(c.citations.failures).toContain("paragraph 3.3.9 is not in the rules file");
   });
 
   it("words that promise what the rules do not", () => {
@@ -177,6 +179,7 @@ describe("every letter the standard template writes passes its own checker", () 
       const c = check(i, text);
       expect(c.numbers.failures, text).toEqual([]);
       expect(c.quotes.failures, text).toEqual([]);
+      expect(c.citations.failures, text).toEqual([]);
       expect(c.details.failures, text).toEqual([]);
       expect(c.banned.found, text).toEqual([]);
       expect(c.ok).toBe(true);
@@ -187,7 +190,7 @@ describe("every letter the standard template writes passes its own checker", () 
   it("a weather cancellation letter asks for the refund and never mentions compensation or an amount", () => {
     const text = buildLetter(input(cancellation({ noticeMin: 120, blockMin: 170, reason: "due to dense fog at Delhi" })));
     expect(text).not.toMatch(/compensation|Rs\.|₹|INR/i);
-    expect(text).toContain("Another flight, or a full refund, as acceptable to me");
+    expect(text).toContain("Another flight, or a full refund, as acceptable to me (para 3.3.1).");
   });
 
   it("a conditional amount is never written without 'up to' or its condition", () => {
@@ -202,11 +205,14 @@ describe("every letter the standard template writes passes its own checker", () 
     }
   });
 
-  it("every letter is under 900 characters for the book's cases", () => {
-    for (const [name, facts] of scenarios.slice(0, 7)) {
-      expect(buildLetter(input(facts)).length, name).toBeLessThan(1300);
+  it("every cancellation letter is under 900 characters, so the email link does not break", () => {
+    for (const [name, facts] of scenarios.filter(([, f]) => f.event === "cancellation")) {
+      expect(buildLetter(input(facts)).length, name).toBeLessThan(900);
     }
-    expect(buildLetter(input(cancellation({ noticeMin: 120, blockMin: 170, reason: "fog" }))).length).toBeLessThan(900);
+  });
+
+  it("no letter asks for meals at the airport; that is for the counter card", () => {
+    for (const [, facts] of scenarios) expect(buildLetter(input(facts))).not.toMatch(/at the airport/);
   });
 });
 

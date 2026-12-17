@@ -113,6 +113,8 @@ const cases: Case[] = [
     expectReal: (o) => {
       expect(o.derived.cause.class).toBe("outside_control");
       expect(find(o, "refund_or_alternate").status).toBe("owed");
+      // The refund rests on 3.3.1 alone: 3.3.2 is the compensation clause and 3.3.4 removes it here.
+      expect(clauseIds(find(o, "refund_or_alternate"))).toEqual(["3.3.1"]);
       const cash = find(o, "cash_compensation");
       expect(cash.status).toBe("not_owed");
       expect(cash.reasons).toEqual(["cause_outside_airline_control"]);

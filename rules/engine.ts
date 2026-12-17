@@ -133,7 +133,8 @@ export function decide(facts: Facts, rules: RulesFile): Decision {
       kind: "refund_or_alternate",
       status: "owed",
       ruleId: "cancel.refund_or_alternate",
-      clauses: refs(rules, ["3.3.1", ...(informed ? [] : ["3.3.2"]), ...(noContact ? ["3.3.3"] : [])]),
+      // 3.3.2 is the compensation clause; 3.3.4 removes its compensation when the cause is outside the airline's control.
+      clauses: refs(rules, ["3.3.1", ...(informed || cause.class === "outside_control" ? [] : ["3.3.2"]), ...(noContact ? ["3.3.3"] : [])]),
       facts: common,
       conditions: [],
       reasons: [],

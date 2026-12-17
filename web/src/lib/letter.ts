@@ -89,6 +89,8 @@ function askLines(i: LetterInput): string[] {
 
   for (const e of o.entitlements) {
     if (!OPEN.has(e.status)) continue;
+    // Meals while waiting at the airport are asked for at the counter, on the card, not in a claim letter.
+    if (e.kind === "airport_facilities") continue;
     // 3.3.2 offers another flight, or a refund with compensation: say it as one request.
     if (e.kind === "refund_or_alternate" && o.event === "cancellation" && cashOpen) continue;
 
@@ -119,9 +121,6 @@ function askLines(i: LetterInput): string[] {
         break;
       case "hotel":
         text = "A hotel and transfers, when necessary";
-        break;
-      case "airport_facilities":
-        text = "Meals and refreshments at the airport while I wait for the alternate flight";
         break;
     }
     lines.push(`- ${text}${cite ? ` (${cite})` : ""}${conds.length ? `, ${conds.join(" and ")}` : ""}.`);
