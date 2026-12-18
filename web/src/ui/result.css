@@ -515,3 +515,10 @@
 .result__sentence {
   max-width: 52ch;
 }
+
+/* Which engine answered: small, quiet, under the trust line. */
+.source-label {
+  margin: -4px 0 0;
+  font-size: var(--t-small, 0.875rem);
+  color: var(--haze);
+}

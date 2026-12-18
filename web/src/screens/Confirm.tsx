@@ -6,6 +6,7 @@ import { boardLines } from "../lib/boardLines";
 import { describeOutcome } from "../lib/describe";
 import { evaluate, problems, type Form, type FormKey } from "../lib/form";
 import { useClaim } from "../state/claim";
+import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Board } from "../ui/Board";
 import { Button } from "../ui/Button";
@@ -22,7 +23,7 @@ export function Confirm() {
   const c = s.confirm;
   const navigate = useNavigate();
   const { form, sources, parsed, message, setField } = useClaim();
-  const { decision } = useMemo(() => evaluate(form), [form]);
+  const { decision } = useEvaluation();
   const probs = useMemo(() => problems(decision, form), [decision, form]);
 
   if (!parsed) return <Navigate to="/" replace />;

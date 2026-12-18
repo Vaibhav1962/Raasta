@@ -8,6 +8,7 @@ import { evaluate } from "../lib/form";
 import { speech, speechLines, type SpeechAvailability } from "../lib/speech";
 import { Button } from "../ui/Button";
 import { useClaim } from "../state/claim";
+import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { en } from "../strings/en";
 import { hi } from "../strings/hi";
@@ -49,7 +50,7 @@ export function Counter() {
   const [main, setMain] = useState<"hi" | "en">("hi"); // the language shown big; the other sits under it
   const [large, setLarge] = useState(false);
   const { form, parsed } = useClaim();
-  const { decision } = useMemo(() => evaluate(form), [form]);
+  const { decision } = useEvaluation();
   useScreenAwake();
 
   // The voice is the browser's, behind a provider that Polly can replace. It never plays by itself.

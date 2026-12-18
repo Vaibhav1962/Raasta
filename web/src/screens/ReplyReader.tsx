@@ -21,6 +21,7 @@ import {
   type ReplyContext,
 } from "../lib/replyReader";
 import { useClaim } from "../state/claim";
+import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
@@ -38,7 +39,7 @@ const SHOWN = 2;
 export function ReplyReader() {
   const { s, lang } = useLang();
   const { form, parsed, name, setName, ladder, sample } = useClaim();
-  const { facts, decision } = useMemo(() => evaluate(form), [form]);
+  const { facts, decision } = useEvaluation();
   const [text, setText] = useState("");
   const [read, setRead] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);

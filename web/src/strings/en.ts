@@ -241,6 +241,11 @@ export const en = {
       deniedFormula: "Compensation is {percent}% of your base fare plus fuel, up to {amount}.",
     },
     checked: "Checked against DGCA rules, CAR Section 3, Series M, Part IV",
+    source: {
+      server: "Worked out by Raasta’s server, with the same rules",
+      browser: "Worked out in your browser",
+      fallback: "Worked out in your browser. The server did not answer.",
+    },
     unverified: "Draft rules: clauses not yet verified",
     counter: "Show at the counter",
     claim: "Send my claim",

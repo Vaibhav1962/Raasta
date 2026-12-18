@@ -8,6 +8,7 @@ import { evaluate } from "../lib/form";
 import { mailtoHref, type LetterInput } from "../lib/letter";
 import { canAskReason, chooseReasonRequest, reasonSubject, REASON_CLAUSE } from "../lib/reasonRequest";
 import { useClaim } from "../state/claim";
+import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
@@ -18,7 +19,7 @@ import { TrustLine } from "../ui/TrustLine";
 export function ReasonRequest() {
   const { s } = useLang();
   const { form, parsed, name, setName, sample } = useClaim();
-  const { facts, decision } = useMemo(() => evaluate(form), [form]);
+  const { facts, decision } = useEvaluation();
   const [copied, setCopied] = useState(false);
 
   const input = useMemo<LetterInput | null>(

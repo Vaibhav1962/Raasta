@@ -11,6 +11,7 @@ import { buildLadder, GAP_DAYS, markSent, nowLocal, recordReply, STEP_ORDER, typ
 import { mailtoHref } from "../lib/letter";
 import { quoteBetween } from "../lib/quotes";
 import { useClaim } from "../state/claim";
+import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
@@ -23,7 +24,7 @@ export function Followup() {
   const f = s.follow;
   const navigate = useNavigate();
   const { form, parsed, name, ladder, setLadder, sample } = useClaim();
-  const { facts, decision } = useMemo(() => evaluate(form), [form]);
+  const { facts, decision } = useEvaluation();
   const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
 

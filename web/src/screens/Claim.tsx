@@ -8,6 +8,7 @@ import { evaluate } from "../lib/form";
 import { markSent, nowLocal } from "../lib/ladder";
 import { chooseLetter, gmailHref, letterSubject, mailtoHref, type LetterInput } from "../lib/letter";
 import { useClaim } from "../state/claim";
+import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
@@ -20,7 +21,7 @@ export function Claim() {
   const { s } = useLang();
   const navigate = useNavigate();
   const { form, parsed, name, setName, setLadder, sample } = useClaim();
-  const { facts, decision } = useMemo(() => evaluate(form), [form]);
+  const { facts, decision } = useEvaluation();
   const [copied, setCopied] = useState(false);
 
   const input = useMemo<LetterInput | null>(

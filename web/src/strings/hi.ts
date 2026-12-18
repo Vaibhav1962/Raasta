@@ -243,6 +243,11 @@ export const hi: Strings = {
       deniedFormula: "मुआवज़ा आपके बेस फ़ेयर + ईंधन का {percent}% है, अधिकतम {amount}।",
     },
     checked: "DGCA नियमों से जाँचा गया, CAR Section 3, Series M, Part IV",
+    source: {
+      server: "Raasta के सर्वर ने उन्हीं नियमों से निकाला",
+      browser: "आपके ब्राउज़र में निकाला गया",
+      fallback: "आपके ब्राउज़र में निकाला गया। सर्वर ने जवाब नहीं दिया।",
+    },
     unverified: "नियम अभी मसौदा हैं: धाराएँ सत्यापित नहीं",
     counter: "काउंटर पर दिखाएँ",
     claim: "मेरा क्लेम भेजें",

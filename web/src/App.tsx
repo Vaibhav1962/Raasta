@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ClaimProvider } from "./state/claim";
+import { EvaluationProvider } from "./state/evaluation";
 import { LangProvider } from "./state/lang";
 import { Confirm } from "./screens/Confirm";
 import { ReplyReader } from "./screens/ReplyReader";
@@ -16,6 +17,7 @@ export function App() {
   return (
     <LangProvider>
       <ClaimProvider>
+        <EvaluationProvider>
         <BrowserRouter>
           <Routes>
             <Route element={<Shell />}>
@@ -33,6 +35,7 @@ export function App() {
             </Route>
           </Routes>
         </BrowserRouter>
+        </EvaluationProvider>
       </ClaimProvider>
     </LangProvider>
   );

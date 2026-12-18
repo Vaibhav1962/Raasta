@@ -12,6 +12,7 @@ import { doNowSteps, stepClausesVerified } from "../lib/doNow";
 import { laterEntitlements } from "../lib/later";
 import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
+import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { ProofPanel } from "../ui/ProofPanel";
@@ -28,7 +29,7 @@ export function Result() {
   const [done, setDone] = useState<Record<string, boolean>>({});
   // One rule open at a time.
   const [open, setOpen] = useState<string | null>(null);
-  const { decision } = useMemo(() => evaluate(form), [form]);
+  const { decision, source } = useEvaluation();
 
   // The one motion: on the tap, the stub lifts and the browser morphs it into the counter card. Without
   // view transitions, or when the passenger prefers reduced motion, the card just opens.
@@ -279,6 +280,9 @@ export function Result() {
       )}
 
       <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
+      <p className="source-label" data-source={source}>
+        {s.result.source[source]}
+      </p>
 
       <div className="nextcards">
         {!sample && (
