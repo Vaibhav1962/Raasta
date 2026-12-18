@@ -1,0 +1,25 @@
+# Amplify Hosting build for Raasta. The repo is a monorepo and the site is in web/, hence appRoot.
+# The API addresses are not here: VITE_AUDIO_URL and VITE_DECIDE_URL are set as environment variables in
+# the Amplify console, which exposes them to this build. Nothing private or account-specific belongs in this file.
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - nvm install 24
+            - nvm use 24
+            # web/ type-checks ../rules and ../audio, which resolve packages from the repo root, so install both.
+            - npm ci --prefix ..
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
