@@ -16,6 +16,7 @@
   "include": [
     "rules",
     "checker",
+    "backend",
     "audio",
     "services",
     "tests",

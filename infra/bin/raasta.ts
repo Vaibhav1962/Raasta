@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { App } from "aws-cdk-lib";
+import { BackendStack } from "../lib/backend-stack";
 import { SmokeStack } from "../lib/smoke-stack";
 
 const app = new App();
@@ -9,3 +10,4 @@ const app = new App();
 const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: "us-east-1" };
 
 new SmokeStack(app, "RaastaSmoke", { env });
+new BackendStack(app, "RaastaBackend", { env });
