@@ -1,6 +1,7 @@
 import { Board } from "./Board";
 import { boardLines } from "../lib/boardLines";
 import type { ResultView } from "../lib/describe";
+import { notchPath } from "../lib/notch";
 
 export interface Stub {
   flight: string;
@@ -19,7 +20,7 @@ interface Props {
   stacked?: boolean;
   /** Id of the title element; give each pass its own when several share a page. */
   titleId?: string;
-  /** The stub is tearing off: set only for the instant after the passenger taps Show at the counter. */
+  /** The stub is torn off the pass: set from the tap on Show at the counter until the card opens, and while it comes back. */
   tearing?: boolean;
   /** When given, the stub carries the "show at the counter" button. */
   show?: { ask: string; label: string; onShow: () => void };
@@ -35,7 +36,17 @@ export function Pass({ view, stub, labels, tearing, stacked, show, titleId = "pa
   const kicker = grey ? (view.stillOwed ? labels.stillOwed : undefined) : view.passAmount ? view.passTitle : labels.owed;
   const spoken = [view.passCondition, view.passAmount ?? view.stillOwed ?? view.passTitle].filter(Boolean).join(". ");
   return (
-    <section className={`pass pass--${view.tone}${tearing ? " pass--tearing" : ""}${stacked ? " pass--stacked" : ""}`} aria-labelledby={titleId}>
+    <section className={`pass pass--${view.tone}${tearing ? " pass--torn" : ""}${stacked ? " pass--stacked" : ""}`} aria-labelledby={titleId}>
+      <svg className="pass__defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="stub-notch-top" clipPathUnits="objectBoundingBox">
+            <path d={notchPath("top", 22, 0.05)} />
+          </clipPath>
+          <clipPath id="stub-notch-left" clipPathUnits="objectBoundingBox">
+            <path d={notchPath("left", 12, 0.04)} />
+          </clipPath>
+        </defs>
+      </svg>
       <div className="pass__main">
         {kicker && <p className="pass__kicker">{kicker}</p>}
         <p className="visually-hidden" id={titleId}>

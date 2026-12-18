@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { Navigate, useNavigate } from "react-router-dom";
+import { prefersReducedMotion } from "../lib/flap";
 import { defaultRules } from "../../../rules";
 import { buildCard } from "../lib/card";
 import { describeOutcome } from "../lib/describe";
@@ -66,6 +68,17 @@ export function Counter() {
     };
   }, []);
 
+  // Back undoes the tear: the card shrinks back into the stub, which settles onto the pass (Result.tsx). Without
+  // view transitions, or with reduced motion, it just returns to the result.
+  function back() {
+    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
+    if (prefersReducedMotion() || !doc.startViewTransition) {
+      navigate("/result");
+      return;
+    }
+    doc.startViewTransition(() => flushSync(() => navigate("/result", { state: { from: "card" } })));
+  }
+
   if (!parsed) return <Navigate to="/" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
@@ -81,8 +94,8 @@ export function Counter() {
   return (
     <main className="counter">
       <div className="counter__bar">
-        <button type="button" className="link-action counter__close" onClick={() => navigate("/result")}>
-          {s.card.close}
+        <button type="button" className="link-action counter__close" onClick={back}>
+          ← {s.back}
         </button>
         <div className="counter__tools">
           <button type="button" className="counter__large" aria-pressed={large} onClick={() => setLarge((v) => !v)}>

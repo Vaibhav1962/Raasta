@@ -17,15 +17,19 @@ function parentOf(path: string, sampleDay: string | undefined, tracking: boolean
 export function Shell() {
   const { s, lang, setLang } = useLang();
   const { sample, ladder } = useClaim();
-  const { pathname, key } = useLocation();
+  const { pathname, key, state } = useLocation();
   const navigate = useNavigate();
   const tracking = !sample && Boolean(ladder.sent.customer_care);
   const parent = parentOf(pathname, sample?.dayId, tracking);
 
   // A new screen starts at the top. Without this the next screen opens at the previous one's scroll position.
   // A layout effect, so it happens before the page is painted (or before a view transition takes its snapshot).
+  // Coming back from the counter card, the stub is where the eye is going, so bring it into view instead.
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    const stub = (state as { from?: string } | null)?.from === "card" ? document.querySelector(".pass__stub") : null;
+    if (stub) stub.scrollIntoView({ block: "center", behavior: "instant" });
+    else window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   const dark = pathname === "/"; // the start screen's hero is Night, so its header is too
   const bare = pathname === "/card"; // the counter card fills the screen and has no header
