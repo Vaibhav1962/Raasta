@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Navigate, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { cellsFromForm, statusOf, summarize, type StatusKey } from "../lib/departures";
+import { passTiles } from "../lib/boardLines";
 import { flipDuration, graphemes, prefersReducedMotion } from "../lib/flap";
 import { fill, fmtDate, fmtTime } from "../lib/format";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
-import { checkSnapshot } from "../lib/cancelled";
+import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
 import { stepClausesVerified } from "../lib/doNow";
 import { defaultRules } from "../../../rules";
@@ -18,6 +19,7 @@ import { ProofPanel } from "../ui/ProofPanel";
 import { AmountChart } from "../ui/AmountChart";
 import { Pass } from "../ui/Pass";
 import { FlightRow } from "../ui/Departures";
+import { Fold } from "../ui/Fold";
 import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
 
@@ -102,6 +104,7 @@ export function Result() {
     from: airportForCode(fromCode) ? fromCode : "",
     to: airportForCode(toCode) ? toCode : "",
   });
+  const showList = listCheckApplies(listed);
   const sentence = view.tone === "none" && (view.noCashNote || view.passNote) ? (view.noCashNote ?? s.result.noCashTitle) : null;
 
   const routeText = form.from && form.to ? fill(s.result.pass.route, { from: form.from.trim(), to: form.to.trim() }) + ", " : "";
@@ -190,6 +193,7 @@ export function Result() {
                 view={view}
                 stub={stub}
                 labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }}
+                tiles={passTiles(view, s)}
                 tearing={tearing || torn}
                 show={{ ask: s.result.stubAsk, label: s.result.showAtCounter, onShow: openCounter }}
               />
@@ -246,92 +250,6 @@ export function Result() {
         </section>
       )}
 
-      {view.passTierId && decision.entitlements.some((e) => e.ruleId === "cancel.cash" && e.tierId === view.passTierId) && <AmountChart tierId={view.passTierId} />}
-
-      <section aria-labelledby="applies">
-        <h2 id="applies" className="section-title">
-          {s.result.rowsTitle}
-        </h2>
-        <p className="small">{s.result.proof.hint}</p>
-        <div className="owed-list">
-          {view.rows.map((r, i) => {
-            const key = `row-${i}`;
-            const isOpen = open === key;
-            return (
-              <div key={key} className={`owed-row${r.status === "owed" || r.status === "conditional" ? " owed-row--open" : ""}${isOpen ? " owed-row--expanded" : ""}`}>
-                <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
-                  <span className="tap__text">
-                    <span className="owed-row__title">{r.title}</span>
-                    <span className="owed-row__status">{r.statusLine}</span>
-                  </span>
-                  <span className="para para--dark">{r.cite}</span>
-                  <span className="tap__go">
-                    <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
-                    <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-                      <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </button>
-                {isOpen && <ProofPanel id={`proof-${key}`} spec={r.proof} />}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      <section aria-labelledby="why">
-        <h2 id="why" className="section-title">
-          {s.result.whyTitle}
-        </h2>
-        <ul className="why-list">
-          {view.why.map((w, i) => {
-            const key = `why-${i}`;
-            const isOpen = open === key;
-            return (
-              <li key={key}>
-                <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
-                  <span className="tap__text">{w}</span>
-                  <span className="tap__go">
-                    <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
-                    <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-                      <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </button>
-                {isOpen && view.whyProofs[i] && <ProofPanel id={`proof-${key}`} spec={view.whyProofs[i]!} />}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* Evidence: labelled facts from other sources. They take no part in the decision above. */}
-      {(fog || listed.kind !== "not_applicable") && (
-        <section aria-labelledby="evidence" className="evidence">
-          <h2 id="evidence" className="section-title">
-            {s.evidence.title}
-          </h2>
-          <p className="small">{s.evidence.note}</p>
-          {listed.kind !== "not_applicable" && (
-            <>
-              <h3 className="evidence__title">{s.evidence.cancelled.title}</h3>
-              <CancelledEvidence check={listed} route={form.from && form.to ? fill(s.result.pass.route, { from: fromCode, to: toCode }) : ""} />
-            </>
-          )}
-          {fog && (
-            <>
-              <h3 className="evidence__title">{s.evidence.weather.title}</h3>
-              <WeatherEvidence icao={icaoForCode(fromCode)} dep={form.dep} />
-            </>
-          )}
-        </section>
-      )}
-
-      <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
-      <p className="source-label" data-source={source}>
-        {s.result.source[source]}
-      </p>
-
       <div className="nextcards">
         {!sample && (
           <button type="button" className="nextcard" onClick={() => navigate("/claim")}>
@@ -350,6 +268,87 @@ export function Result() {
           <span className="nextcard__body">{s.reply.openBody}</span>
         </button>
       </div>
+
+      {/* The three reference sections, closed, one under another. */}
+      <div className="folds">
+        <Fold id="applies" title={s.result.rowsTitle}>
+          <p className="small">{s.result.proof.hint}</p>
+          <div className="owed-list">
+            {view.rows.map((r, i) => {
+              const key = `row-${i}`;
+              const isOpen = open === key;
+              return (
+                <div key={key} className={`owed-row${r.status === "owed" || r.status === "conditional" ? " owed-row--open" : ""}${isOpen ? " owed-row--expanded" : ""}`}>
+                  <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
+                    <span className="tap__text">
+                      <span className="owed-row__title">{r.title}</span>
+                      <span className="owed-row__status">{r.statusLine}</span>
+                    </span>
+                    <span className="para para--dark">{r.cite}</span>
+                    <span className="tap__go">
+                      <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                      <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                        <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </button>
+                  {isOpen && <ProofPanel id={`proof-${key}`} spec={r.proof} />}
+                </div>
+              );
+            })}
+          </div>
+        </Fold>
+
+        <Fold id="why" title={s.result.whyTitle}>
+          {view.passTierId && decision.entitlements.some((e) => e.ruleId === "cancel.cash" && e.tierId === view.passTierId) && <AmountChart tierId={view.passTierId} />}
+          <ul className="why-list">
+            {view.why.map((w, i) => {
+              const key = `why-${i}`;
+              const isOpen = open === key;
+              return (
+                <li key={key}>
+                  <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
+                    <span className="tap__text">{w}</span>
+                    <span className="tap__go">
+                      <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
+                      <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+                        <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </button>
+                  {isOpen && view.whyProofs[i] && <ProofPanel id={`proof-${key}`} spec={view.whyProofs[i]!} />}
+                </li>
+              );
+            })}
+          </ul>
+        </Fold>
+
+        {/* Evidence: labelled facts from other sources. They take no part in the decision above. The IndiGo list check
+            is shown only when the flight is on the list's own date; on any other date the list says nothing. */}
+        {(fog || showList) && (
+          <Fold id="evidence" title={s.evidence.title}>
+            <p className="small">{s.evidence.note}</p>
+            {listCheckApplies(listed) && (
+              <>
+                <h3 className="evidence__title">{s.evidence.cancelled.title}</h3>
+                <CancelledEvidence check={listed} route={form.from && form.to ? fill(s.result.pass.route, { from: fromCode, to: toCode }) : ""} />
+              </>
+            )}
+            {fog && (
+              <>
+                <h3 className="evidence__title">{s.evidence.weather.title}</h3>
+                <WeatherEvidence icao={icaoForCode(fromCode)} dep={form.dep} />
+              </>
+            )}
+          </Fold>
+        )}
+      </div>
+
+      <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
+      <p className="source-label" data-source={source}>
+        {s.result.source[source]}
+      </p>
+
       <p className="small">{s.disclaimer}</p>
     </main>
   );

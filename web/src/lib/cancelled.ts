@@ -66,3 +66,11 @@ export function checkSnapshot({ flightNumber, dep, event, from = "", to = "", sn
   const routeAgrees = from.length === 3 && to.length === 3 ? row.from === from.toUpperCase() && row.to === to.toUpperCase() : null;
   return { kind: "listed", row, routeAgrees };
 }
+
+/**
+ * Whether the list check is worth showing at all: only for an IndiGo cancellation on the list's own date. For any
+ * other date the list cannot say anything, so the screen hides the check instead of showing "not checked".
+ */
+export function listCheckApplies(check: SnapshotCheck): check is Extract<SnapshotCheck, { kind: "listed" | "not_in_snapshot" }> {
+  return check.kind === "listed" || check.kind === "not_in_snapshot";
+}

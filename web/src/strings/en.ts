@@ -116,6 +116,8 @@ export const en = {
       owed: "You’re owed",
       stillOwed: "You’re still owed",
       route: "{from} to {to}",
+      /** The status word on the pass's tiles, from the engine's status for what the pass is about. */
+      status: { owed: "Owed", conditional: "Conditional", no_cash: "No cash", nothing_yet: "Not yet" },
     },
     noCashTitle: "This flight doesn’t pay cash.",
     weather: "Weather cancellations don’t pay cash. Here’s what you’re still owed.",
@@ -325,14 +327,12 @@ export const en = {
       listed: "Yes. Listed as {flight}, {sector}, {date}.",
       sectorDiffers: "The list shows the sector {sector}, which is not the route you entered ({route}).",
       notListed: "No. It is not among the {n} flights in the snapshot, which only covers {listDate}. That does not show the flight ran.",
-      otherDate: "Not checked. The snapshot only covers {listDate}, and your flight is on {flightDate}. Not being checked does not show the flight ran.",
       listDate: "List date",
       rows: "Flights in the snapshot",
       copied: "Copied from IndiGo’s page",
       copiedNoLater: "On or before {time}. The exact time is unknown.",
       source: "Source",
       live: "Open IndiGo’s live list",
-      unconfirmed: "Raasta has not confirmed this address yet.",
     },
     weather: {
       title: "Weather at the departure airport",

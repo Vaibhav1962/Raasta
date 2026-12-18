@@ -30,14 +30,17 @@
   color: var(--haze);
 }
 
-.pass__condition {
-  font-size: var(--t-small);
-  font-weight: 600;
-  line-height: 1.45;
+/* The condition, the refund note and what is still owed: full sentences in Martel, not on tiles. */
+.pass__words {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: var(--t-lead);
+  line-height: var(--lh-letter);
+  max-width: 56ch;
 }
 
-.pass__note {
-  font-weight: 600;
+html[lang="hi"] .pass__words {
+  line-height: var(--lh-head-hi);
 }
 
 .pass__cites {

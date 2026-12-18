@@ -1,5 +1,4 @@
 import { Board } from "./Board";
-import { boardLines } from "../lib/boardLines";
 import type { ResultView } from "../lib/describe";
 import { notchPath } from "../lib/notch";
 
@@ -16,6 +15,8 @@ interface Props {
   stub: Stub;
   /** Kicker texts, already in the passenger's language. */
   labels: { owed: string; stillOwed: string };
+  /** What goes on the split-flap tiles: the status word and the amount, and nothing else (lib/boardLines.ts passTiles). */
+  tiles: string[];
   /** Stub below the main part instead of beside it, for a narrow column. */
   stacked?: boolean;
   /** Id of the title element; give each pass its own when several share a page. */
@@ -28,13 +29,15 @@ interface Props {
 
 /**
  * The entitlement pass: a white card with a light departures board, and a dark stub that tears off
- * into the counter card. A conditional amount always has its condition directly above it, on the
- * board and again in full beneath it. The same shape in grey says "no cash".
+ * into the counter card. The tiles carry the status word and the amount only; the condition, the refund
+ * note and what is still owed are set in full in plain type directly beneath, so a conditional amount is
+ * never without its condition. The same shape in grey says "no cash".
  */
-export function Pass({ view, stub, labels, tearing, stacked, show, titleId = "pass-title" }: Props) {
+export function Pass({ view, stub, labels, tiles, tearing, stacked, show, titleId = "pass-title" }: Props) {
   const grey = view.tone === "none";
   const kicker = grey ? (view.stillOwed ? labels.stillOwed : undefined) : view.passAmount ? view.passTitle : labels.owed;
-  const spoken = [view.passCondition, view.passAmount ?? view.stillOwed ?? view.passTitle].filter(Boolean).join(". ");
+  const tileWords = tiles.join(", ");
+  const spoken = [tileWords, view.passCondition, view.passNote].filter(Boolean).join(". ");
   return (
     <section className={`pass pass--${view.tone}${tearing ? " pass--torn" : ""}${stacked ? " pass--stacked" : ""}`} aria-labelledby={titleId}>
       <svg className="pass__defs" width="0" height="0" aria-hidden="true" focusable="false">
@@ -52,9 +55,11 @@ export function Pass({ view, stub, labels, tearing, stacked, show, titleId = "pa
         <p className="visually-hidden" id={titleId}>
           {spoken}
         </p>
-        <Board variant="light" size="card" lines={boardLines(view)} label={spoken} />
-        {view.passCondition && <p className="pass__condition">{view.passCondition}</p>}
-        {view.passNote && !grey && <p className="pass__note">{view.passNote}</p>}
+        <Board variant="light" size="card" lines={tiles} label={tileWords} />
+        {/* The words, in full and in plain type. A conditional amount sits directly above its condition. */}
+        {view.passCondition && <p className="pass__words">{view.passCondition}</p>}
+        {view.passNote && !grey && <p className="pass__words">{view.passNote}</p>}
+        {grey && view.stillOwed && <p className="pass__words">{view.stillOwed}</p>}
         {(view.passTierId || view.passCite) && (
           <p className="pass__cites">
             {view.passTierId && <span className="para">{view.passTierId}</span>}

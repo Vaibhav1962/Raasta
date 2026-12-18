@@ -1,3 +1,4 @@
+import type { Strings } from "../strings/en";
 import type { ResultView } from "./describe";
 
 export type BoardLine = string | { text: string; dim?: boolean };
@@ -10,4 +11,12 @@ export function boardLines(view: ResultView): BoardLine[] {
   const condition: BoardLine[] = (view.passConditionShort ?? []).map((text) => ({ text, dim: true }));
   if (view.passAmount) return [...condition, view.passAmount];
   return [view.stillOwed ?? view.passTitle, ...condition];
+}
+
+/**
+ * What the pass puts on split-flap tiles: the status word and the amount, nothing else. Everything in words (the
+ * condition, the refund note, what is still owed) is set as plain text beneath, in full, by the pass itself.
+ */
+export function passTiles(view: ResultView, s: Strings): string[] {
+  return [s.result.pass.status[view.passStatus], ...(view.passAmount ? [view.passAmount] : [])];
 }

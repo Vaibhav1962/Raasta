@@ -522,3 +522,56 @@
   font-size: var(--t-small, 0.875rem);
   color: var(--haze);
 }
+
+/* ---- Sections that start closed behind a one-line header: What applies, Why, Evidence ---- */
+.fold {
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.fold:last-of-type {
+  border-bottom: 1px solid var(--hairline-strong);
+}
+
+.fold__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--target);
+  padding: var(--s-3) 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold__head::-webkit-details-marker {
+  display: none;
+}
+
+.fold__title {
+  margin: 0;
+  font-size: var(--t-section);
+  line-height: var(--lh-head);
+}
+
+html[lang="hi"] .fold__title {
+  line-height: var(--lh-head-hi);
+}
+
+.fold__chev {
+  flex: none;
+}
+
+.fold[open] .fold__chev {
+  transform: rotate(180deg);
+}
+
+.fold__body {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-2) 0 var(--s-5);
+}
+
+.folds {
+  display: grid;
+  gap: 0;
+}

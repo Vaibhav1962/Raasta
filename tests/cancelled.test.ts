@@ -1,6 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import raw from "../data/indigo-cancelled.json";
-import { checkSnapshot, normFlight, sectorText, snapshot } from "../web/src/lib/cancelled";
+import { checkSnapshot, listCheckApplies, normFlight, sectorText, snapshot } from "../web/src/lib/cancelled";
 import { en } from "../web/src/strings/en";
 import { hi } from "../web/src/strings/hi";
 
@@ -55,9 +56,12 @@ describe("the IndiGo snapshot data", () => {
     expect(raw.columns_on_page).toEqual(["Flight Number", "Sector", "Date"]);
   });
 
-  it("the link is not marked confirmed until the owner says so", () => {
-    expect(snapshot.source.url_verified).toBe(false);
+  it("the link is confirmed by the owner, and nothing on the page still says it is not", () => {
+    expect(snapshot.source.url_verified).toBe(true);
     expect(snapshot.source.url).toBe("https://www.goindigo.in/information/flight-cancellations.html");
+    expect(JSON.stringify(raw)).not.toMatch(/not yet confirmed|has not confirmed/);
+    for (const t of [en, hi]) expect(Object.keys(t.evidence.cancelled)).not.toContain("unconfirmed");
+    expect(readFileSync("web/src/ui/Evidence.tsx", "utf8")).not.toMatch(/unconfirmed|url_verified/);
   });
 });
 
@@ -81,6 +85,20 @@ describe("checking a flight against the snapshot", () => {
     expect(asked({ dep: "2026-12-18T06:00" })).toEqual({ kind: "other_date", flightDate: "2026-12-18" });
     expect(asked({ dep: "2026-12-13T23:59" }).kind).toBe("other_date");
   });
+  it("shows the check only on the list's own date: listed or not in it, never 'other date' or 'not applicable'", () => {
+    expect(listCheckApplies(asked({}))).toBe(true); // 14 Dec, on the list
+    expect(listCheckApplies(asked({ flightNumber: "6E 999" }))).toBe(true); // 14 Dec, not on the list
+    expect(listCheckApplies(asked({ dep: "2026-12-18T06:00" }))).toBe(false); // another day: hidden
+    expect(listCheckApplies(asked({ dep: "2026-12-13T23:59" }))).toBe(false);
+    expect(listCheckApplies(asked({ flightNumber: "AI 101" }))).toBe(false);
+    expect(listCheckApplies(asked({ event: "delay" }))).toBe(false);
+  });
+  it("the result screen asks listCheckApplies before it shows the check, and an empty Evidence section is not shown", () => {
+    const result = readFileSync("web/src/screens/Result.tsx", "utf8");
+    expect(result).toMatch(/const showList = listCheckApplies\(listed\)/);
+    expect(result).toMatch(/\(fog \|\| showList\) && \(\s*<Fold id="evidence"/);
+    expect(result).toMatch(/listCheckApplies\(listed\) && \(\s*<>\s*<h3 className="evidence__title">\{s\.evidence\.cancelled\.title\}/);
+  });
   it("compares the route only when both airports are known, and says when the sector differs", () => {
     expect(asked({ from: "DEL", to: "BLR" })).toMatchObject({ kind: "listed", routeAgrees: true });
     expect(asked({ from: "DEL", to: "BOM" })).toMatchObject({ kind: "listed", routeAgrees: false });
@@ -100,17 +118,12 @@ describe("snapshot strings", () => {
   it("exist in both languages with the same keys", () => {
     expect(Object.keys(hi.evidence.cancelled).sort()).toEqual(Object.keys(en.evidence.cancelled).sort());
   });
-  it("every message that says a flight is not on the list says the snapshot covers one date only and does not show the flight ran", () => {
-    for (const t of [en, hi]) {
-      for (const key of ["notListed", "otherDate"] as const) {
-        const m = t.evidence.cancelled[key];
-        expect(m, `${key} names the covered date`).toContain("{listDate}");
-      }
-    }
-    for (const key of ["notListed", "otherDate"] as const) {
-      expect(en.evidence.cancelled[key], key).toMatch(/only covers/);
-      expect(en.evidence.cancelled[key], key).toMatch(/does not show the flight ran/);
-      expect(hi.evidence.cancelled[key], key).toMatch(/साबित नहीं होता कि उड़ान चली थी/);
-    }
+  it("a flight that is not on the list is said to be not on it for that date only, and not to show the flight ran", () => {
+    for (const t of [en, hi]) expect(t.evidence.cancelled.notListed, "names the covered date").toContain("{listDate}");
+    expect(en.evidence.cancelled.notListed).toMatch(/only covers/);
+    expect(en.evidence.cancelled.notListed).toMatch(/does not show the flight ran/);
+    expect(hi.evidence.cancelled.notListed).toMatch(/साबित नहीं होता कि उड़ान चली थी/);
+    // The "other date" message is gone: that case is hidden, not explained.
+    for (const t of [en, hi]) expect(Object.keys(t.evidence.cancelled)).not.toContain("otherDate");
   });
 });

@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import { type Decision } from "../rules";
+import { passTiles } from "../web/src/lib/boardLines";
 import { cellsFromForm, departureRows, rowForSample, rowText, statusOf, summarize } from "../web/src/lib/departures";
 import { FRAMES, FRAME_MS, STAGGER_MS, flapAt, flipDuration, graphemes } from "../web/src/lib/flap";
 import { fill, fmtRupees, fmtTime } from "../web/src/lib/format";
@@ -97,6 +98,30 @@ describe("for each sample, the row and the pass equal the engine's output", () =
       });
     }
   }
+
+  it("the pass tiles carry the status word and the amount only; the condition is in full, in words, beneath", () => {
+    for (const smp of sampleList()) {
+      for (const { lang, s } of langs) {
+        const run = runSample(smp, today);
+        if (run.decision.status !== "ok") continue;
+        const { view } = summarize(run.form, run.decision, lang, s);
+        const tiles = passTiles(view, s);
+        const cash = run.decision.entitlements.find((e) => e.kind === "cash_compensation");
+        // The status word follows the engine's status for what the pass is about.
+        if (cash?.amount && cash.status === "conditional") expect(view.passStatus).toBe("conditional");
+        if (cash?.amount && cash.status === "owed") expect(view.passStatus).toBe("owed");
+        expect(tiles[0]).toBe(s.result.pass.status[view.passStatus]);
+        expect(tiles.slice(1)).toEqual(view.passAmount ? [view.passAmount] : []);
+        expect(tiles.length).toBeLessThanOrEqual(2);
+        // Nothing of the sentence is on a tile, and a conditional amount has its full condition as text.
+        for (const t of tiles) expect(view.passCondition ?? "\u0000").not.toContain(t.length > 6 ? t : "\u0000");
+        if (view.passStatus === "conditional") {
+          expect(view.passCondition, `${smp.id} conditional pass has its condition`).toBeTruthy();
+          expect(view.passCondition!.length).toBeGreaterThan(40);
+        }
+      }
+    }
+  });
 
   it("nothing owed means no amount, no step to take, and the grey state", () => {
     let nothing = 0;

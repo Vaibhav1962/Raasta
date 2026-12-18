@@ -75,11 +75,12 @@ export function parseCreate(value: unknown, now: Date): Parsed {
   if (typeof o.stage !== "string" || !(STAGES as readonly string[]).includes(o.stage)) return { error: "stage must be one of the ladder steps" };
 
   let nextStepAt: string | undefined;
-  if (o.nextStepAt !== undefined && o.nextStepAt !== null) {
-    const t = typeof o.nextStepAt === "string" && WHEN.test(o.nextStepAt) ? Date.parse(o.nextStepAt) : NaN;
+  const when = o.nextStepAt;
+  if (when !== undefined && when !== null) {
+    const t = typeof when === "string" && WHEN.test(when) ? Date.parse(when) : NaN;
     if (Number.isNaN(t)) return { error: "nextStepAt must be a date and time with a time zone" };
     if (t < now.getTime() - DAY_MS || t > now.getTime() + 400 * DAY_MS) return { error: "nextStepAt must be within the next 400 days" };
-    nextStepAt = o.nextStepAt;
+    nextStepAt = when as string; // a string: the check above rejects anything else
   }
 
   const cases = Object.fromEntries(CASE_IDS.map((id) => [id, false])) as CaseFlags;

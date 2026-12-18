@@ -47,6 +47,11 @@ export interface ChangeItem {
 
 export interface ResultView {
   tone: "owed" | "none";
+  /**
+   * The status word for the pass's tiles, from the engine's own status for what the pass is about: owed, or owed
+   * on a condition; or, on the grey pass, that cash is not owed, or that nothing is owed yet.
+   */
+  passStatus: "owed" | "conditional" | "no_cash" | "nothing_yet";
   passTitle: string;
   /** Conditional wording, shown directly above the amount. */
   passCondition?: string;
@@ -235,6 +240,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
   if (cash?.amount) {
     view = {
       tone: "owed",
+      passStatus: cash.status === "conditional" ? "conditional" : "owed",
       passTitle: r.pass.compensation,
       ...(cash.status === "conditional"
         ? { passCondition: fill(r.owedIf, { conditions: conditionText(cash.conditions, s) }), passConditionShort: conditionShort(cash.conditions, s) }
@@ -247,7 +253,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
   } else if (cashE) {
     // Cash was the question and the answer is no: the grey pass, said plainly. The refund
     // or another flight, if owed, is listed below it.
-    view = { tone: "none", passTitle: r.pass.noCash };
+    view = { tone: "none", passStatus: "no_cash", passTitle: r.pass.noCash };
     const refund = o.entitlements.find((e) => e.kind === "refund_or_alternate" && e.status === "owed");
     if (refund) view.stillOwed = titleFor(refund, s, lang, lim);
     if (cashE.reasons.includes("cause_outside_airline_control")) {
@@ -261,6 +267,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
   } else if (firstOpen) {
     view = {
       tone: "owed",
+      passStatus: firstOpen.status === "conditional" ? "conditional" : "owed",
       passTitle: titleFor(firstOpen, s, lang, lim),
       passCite: cite(firstOpen, s),
       ...(firstOpen.status === "conditional"
@@ -268,7 +275,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
         : {}),
     };
   } else {
-    view = { tone: "none", passTitle: r.pass.nothingYet };
+    view = { tone: "none", passStatus: "nothing_yet", passTitle: r.pass.nothingYet };
   }
 
   return { ...view, rows, changes, why: whyItems.map((w) => w.text), whyProofs: whyItems.map((w) => w.proof), allClausesVerified };

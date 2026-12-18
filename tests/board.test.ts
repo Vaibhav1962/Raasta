@@ -6,6 +6,7 @@ import { hi } from "../web/src/strings/hi";
 
 const view = (over: Partial<ResultView>): ResultView => ({
   tone: "owed",
+  passStatus: "owed",
   passTitle: "Compensation",
   rows: [],
   changes: [],

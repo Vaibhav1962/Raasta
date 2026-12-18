@@ -5,8 +5,7 @@
   "source": {
     "name": "IndiGo: list of cancelled flights",
     "url": "https://www.goindigo.in/information/flight-cancellations.html",
-    "url_verified": false,
-    "url_note": "The person who copied the list has not yet confirmed this is the page the rows came from. The builder's network could not open goindigo.in."
+    "url_verified": true
   },
   "list_date": "2026-12-14",
   "list_date_text": "14th December 2026",
