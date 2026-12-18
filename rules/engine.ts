@@ -63,6 +63,16 @@ export function decide(facts: Facts, rules: RulesFile): Decision {
   if (!present(facts.airline)) missing.push("airline");
   if (!present(facts.flightNumber)) missing.push("flightNumber");
 
+  // Text must be text and yes/no facts must be true or false. Anything else is refused by name, never guessed at:
+  // a number in the reason used to stop the engine with an exception instead of an answer.
+  const wrongType = (name: keyof Facts, kind: "string" | "boolean") => {
+    const v = facts[name];
+    if (v === undefined || v === null) return;
+    if (typeof v !== kind) invalid.push({ field: name, reason: kind === "string" ? "must be text" : "must be true or false" });
+  };
+  for (const name of ["airline", "flightNumber", "reason"] as const) wrongType(name, "string");
+  for (const name of ["checkedInOnTime", "domestic", "deniedDueToOverbooking"] as const) wrongType(name, "boolean");
+
   const dateField = (name: keyof Facts, required: boolean): Parsed | null => {
     const v = facts[name];
     if (!present(v)) {
