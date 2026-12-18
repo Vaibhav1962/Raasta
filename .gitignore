@@ -6,3 +6,4 @@ cdk.out/
 *.log
 .DS_Store
 docs/
+!.env.example

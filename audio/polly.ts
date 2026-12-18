@@ -12,8 +12,15 @@ import { createHash } from "node:crypto";
 export const POLLY_REGION = "us-east-1";
 export const POLLY_VOICE = { VoiceId: "Aditi", Engine: "standard", LanguageCode: "hi-IN", OutputFormat: "mp3" } as const;
 
-/** Polly's own cap is 3,000 billed characters a request; these keep one call to a card's worth of lines. */
-export const LIMITS = { lines: 24, lineChars: 400, totalChars: 3000, bodyBytes: 16_384 } as const;
+/**
+ * The most a request may hold. The card speaks about nine short Hindi lines (the longest is under 100
+ * characters), so these leave room and no more: a caller cannot use this as a general text-to-speech service.
+ */
+export const LIMITS = { lines: 16, lineChars: 200, totalChars: 1200, bodyBytes: 8192 } as const;
+
+/** Hindi (Devanagari) letters, digits, spaces and the punctuation a card line uses. No markup, no other script. */
+const ALLOWED = /^[\p{Script=Devanagari}\p{N}A-Za-z\s.,:;!?()'’"“”%/\-–।₹]+$/u;
+const HINDI = /\p{Script=Devanagari}/u;
 /** A Polly call that takes longer than this is abandoned, so the browser's voice can take over. */
 export const POLLY_TIMEOUT_MS = 10_000;
 
@@ -37,6 +44,7 @@ export function parseRequest(body: unknown): Parsed {
   for (const l of lines) {
     if (typeof l !== "string" || l.trim() === "") return { error: "every line must be some text" };
     if (l.length > LIMITS.lineChars) return { error: `a line can be at most ${LIMITS.lineChars} characters` };
+    if (!HINDI.test(l) || !ALLOWED.test(l)) return { error: "every line must be Hindi text, with no markup" };
     total += l.length;
   }
   if (total > LIMITS.totalChars) return { error: `at most ${LIMITS.totalChars} characters in all` };
@@ -110,7 +118,7 @@ export interface AudioResponse {
 /** The whole request in one function: a JSON body in, a status and a JSON body out. A Lambda handler can wrap this as it is. */
 export async function audioResponse(rawBody: string, synth: Synth, cache?: Cache): Promise<AudioResponse> {
   const json = (statusCode: number, o: unknown): AudioResponse => ({ statusCode, body: JSON.stringify(o) });
-  if (rawBody.length > LIMITS.bodyBytes) return json(413, { error: "request too large" });
+  if (Buffer.byteLength(rawBody, "utf8") > LIMITS.bodyBytes) return json(413, { error: "request too large" });
   let parsed: Parsed;
   try {
     parsed = parseRequest(JSON.parse(rawBody));
