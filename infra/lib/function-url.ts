@@ -6,22 +6,7 @@ import { Role, ServicePrincipal } from "aws-cdk-lib/aws-iam";
 import { CfnPermission, CfnUrl, type IFunction } from "aws-cdk-lib/aws-lambda";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import type { Construct } from "constructs";
-
-/** The local dev origins. Nothing else is allowed by default. */
-export const DEV_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5180", "http://127.0.0.1:5180"];
-
-/**
- * Dev origins, plus the app's own once it has one: RAASTA_APP_ORIGINS="https://main.example.amplifyapp.com"
- * (comma-separated) when deploying. It is read when the CDK runs, so no origin is written into the repo.
- */
-export function allowedOrigins(): string[] {
-  const extra = (process.env.RAASTA_APP_ORIGINS ?? "")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
-  for (const o of extra) if (!/^https:\/\/[A-Za-z0-9.-]+$/.test(o)) throw new Error(`RAASTA_APP_ORIGINS: "${o}" is not an https origin without a path`);
-  return [...DEV_ORIGINS, ...extra];
-}
+import { allowedOrigins } from "./origins";
 
 /** A log group for one function, and a role that may write to that group and nothing else. */
 export function functionRole(scope: Construct, id: string): { role: Role; logGroup: LogGroup } {
