@@ -21,6 +21,7 @@
     "node": ">=24"
   },
   "devDependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1193.0",
     "@aws-sdk/client-polly": "^3.1192.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
