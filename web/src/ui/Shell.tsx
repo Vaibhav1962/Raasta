@@ -6,7 +6,7 @@ import { useLang } from "../state/lang";
 /** Where Back goes from each screen. Fixed parents, so a deep link still has somewhere to go. */
 function parentOf(path: string, sampleDay: string | undefined, tracking: boolean): string | null {
   if (path === "/" || path === "/follow-up") return null;
-  if (path === "/check" || path === "/days") return "/";
+  if (path === "/check" || path === "/days" || path === "/how") return "/";
   if (path === "/result") return sampleDay === "samples" ? "/" : sampleDay ? `/days/${sampleDay}` : "/check";
   if (path === "/reply") return tracking ? "/follow-up" : "/result";
   if (path === "/card" || path === "/claim" || path === "/reason") return "/result";
@@ -82,6 +82,11 @@ export function Shell() {
           <footer className="foot">
             <div className="foot__in">
               <p>{s.foot.law}</p>
+              <p>
+                <Link to="/how" className="foot__link">
+                  {s.how.title}
+                </Link>
+              </p>
               <p className="foot__tag" lang="hi">
                 {s.foot.tagline}
               </p>

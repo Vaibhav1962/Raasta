@@ -1,0 +1,136 @@
+/* How it decides: six steps, one under another, joined by a rule on the left. Square, flat, existing tokens. */
+.hid__intro {
+  max-width: 62ch;
+}
+
+.hid__steps {
+  list-style: none;
+  margin: var(--s-5) 0 var(--s-4);
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+
+.hid__step {
+  position: relative;
+  display: grid;
+  gap: var(--s-2);
+  padding: 0 0 var(--s-5) var(--s-5);
+  border-left: 3px solid var(--night);
+}
+
+.hid__step:last-child {
+  border-left-color: var(--sodium);
+  padding-bottom: 0;
+}
+
+.hid__n {
+  margin: 0;
+  color: var(--haze);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hid__title {
+  margin: 0;
+  font-size: var(--t-lead);
+}
+
+.hid__what {
+  margin: 0;
+  max-width: 62ch;
+}
+
+.hid__real {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+  padding: var(--s-3);
+  background: var(--paper-raised, var(--white));
+  border: 1px solid var(--hairline);
+}
+
+.hid__real p {
+  margin: 0;
+}
+
+.hid__tag {
+  color: var(--haze);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.hid__message {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-left: 3px solid var(--sodium);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.hid__facts {
+  margin: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.hid__facts > div {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hid__facts dt {
+  color: var(--haze);
+  font-size: var(--t-small);
+}
+
+.hid__facts dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hid__src {
+  margin-left: var(--s-2);
+  color: var(--haze);
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+
+.hid__paras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.hid__lines {
+  margin: 0;
+  max-width: 62ch;
+  padding-left: var(--s-4);
+  display: grid;
+  gap: var(--s-1);
+}
+
+.hid__checks {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.hid__words {
+  font-family: var(--font-heading);
+  font-size: var(--t-lead);
+  line-height: var(--lh-letter);
+  max-width: 56ch;
+}
+
+html[lang="hi"] .hid__words {
+  line-height: var(--lh-head-hi);
+}
+
+.hid__where {
+  max-width: 62ch;
+  font-weight: 600;
+}

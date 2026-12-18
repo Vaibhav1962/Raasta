@@ -9,6 +9,7 @@ import { Claim } from "./screens/Claim";
 import { Counter } from "./screens/Counter";
 import { DayReplay, DaysList } from "./screens/Days";
 import { Followup } from "./screens/Followup";
+import { HowItDecides } from "./screens/HowItDecides";
 import { Result } from "./screens/Result";
 import { Start } from "./screens/Start";
 import { Shell } from "./ui/Shell";
@@ -29,6 +30,7 @@ export function App() {
               <Route path="/reason" element={<ReasonRequest />} />
               <Route path="/reply" element={<ReplyReader />} />
               <Route path="/follow-up" element={<Followup />} />
+              <Route path="/how" element={<HowItDecides />} />
               <Route path="/days" element={<DaysList />} />
               <Route path="/days/:id" element={<DayReplay />} />
               <Route path="*" element={<Start />} />

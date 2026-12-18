@@ -326,3 +326,18 @@ textarea.field-text {
   flex-wrap: wrap;
   gap: var(--s-1) var(--s-5);
 }
+
+/* ---- "How it decides" links: the footer's and the result screen's ---- */
+.foot__link,
+.how-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.foot__link {
+  color: var(--paper);
+}

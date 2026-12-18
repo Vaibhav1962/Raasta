@@ -3,6 +3,46 @@ export const en = {
   appName: "Raasta",
   back: "Back",
   nav: { replay: "Replay a real day", track: "Track a claim" },
+  how: {
+    title: "How Raasta decides",
+    intro: "Rules decide, not AI. This page takes one sample message through every step, using the same code that runs in this app. The clause numbers and the check counts below are the real ones.",
+    sample: "Sample message. It is not a real passenger.",
+    stepOf: "Step {n} of 6",
+    inThisSample: "In this sample",
+    message: {
+      title: "The message",
+      what: "What the airline sent you. Raasta reads it on this device with fixed patterns. No AI model is used in this version.",
+    },
+    facts: {
+      title: "The facts",
+      what: "The reader fills in what it finds. You check every field, and add what a message can’t say, before anything is decided.",
+    },
+    rules: {
+      title: "The rules file",
+      what: "One file holds the DGCA rules. Each clause is word for word, with its paragraph number and source.",
+      version: "Rules version: {version}",
+      draft: "{count} clauses, {verified} marked as checked against the source so far. That is why the result says “Draft rules”.",
+      checked: "{count} clauses, all marked as checked against the source.",
+      used: "Clauses this sample uses",
+    },
+    engine: {
+      title: "The engine",
+      what: "Plain code, with no model. It compares the facts with the rules and says what is owed, with the clause behind each line. When something it can’t know decides the answer, such as the airline’s real reason, the answer stays conditional.",
+    },
+    checker: {
+      title: "The checker",
+      what: "It reads the finished claim letter and confirms every rupee amount, time, date and quote against the engine’s answer and the rules file. A letter that fails is replaced by the standard one; in this version the letter is always the standard one.",
+      citations: "{n} paragraph numbers are in the rules file",
+      citationsOne: "1 paragraph number is in the rules file",
+    },
+    answer: {
+      title: "The answer",
+      what: "What you are owed, with its condition in full. Every amount comes from the engine, never from a model.",
+      open: "Open this sample’s result",
+    },
+    where: "The engine runs in your browser. When Raasta’s server answers, its answer is used and the result says so. A test requires the two to give the same answer.",
+    link: "How was this worked out?",
+  },
   foot: {
     law: "Raasta is not a law firm. It reads DGCA CAR Section 3, Series M, Part IV (Revision 4, effective 15 February 2023) and shows the paragraph behind every line.",
     tagline: "रास्ता: हक़ की राह",

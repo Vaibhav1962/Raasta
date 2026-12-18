@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { Navigate, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { cellsFromForm, statusOf, summarize, type StatusKey } from "../lib/departures";
 import { passTiles } from "../lib/boardLines";
 import { flipDuration, prefersReducedMotion, units } from "../lib/flap";
@@ -353,6 +353,11 @@ export function Result() {
         {s.result.source[source]}
       </p>
 
+      <p className="small">
+        <Link to="/how" className="how-link">
+          {s.how.link}
+        </Link>
+      </p>
       <p className="small">{s.disclaimer}</p>
     </main>
   );
