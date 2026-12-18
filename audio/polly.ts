@@ -13,10 +13,13 @@ export const POLLY_REGION = "us-east-1";
 export const POLLY_VOICE = { VoiceId: "Aditi", Engine: "standard", LanguageCode: "hi-IN", OutputFormat: "mp3" } as const;
 
 /**
- * The most a request may hold. The card speaks about nine short Hindi lines (the longest is under 100
- * characters), so these leave room and no more: a caller cannot use this as a general text-to-speech service.
+ * The most a request may hold, set from the real cards: across about 9,500 fact combinations (all three
+ * events, both airlines, every cause the rules file names) the longest spoken line is 74 characters, the
+ * most lines is 9 and the most characters on one card is 471. These are those figures plus a small margin,
+ * so a caller cannot use this as a general text-to-speech service. tests/audio-lambda.test.ts re-measures
+ * the cards and fails if the cap and the real text drift apart.
  */
-export const LIMITS = { lines: 16, lineChars: 200, totalChars: 1200, bodyBytes: 8192 } as const;
+export const LIMITS = { lines: 12, lineChars: 100, totalChars: 600, bodyBytes: 4096 } as const;
 
 /** Hindi (Devanagari) letters, digits, spaces and the punctuation a card line uses. No markup, no other script. */
 const ALLOWED = /^[\p{Script=Devanagari}\p{N}A-Za-z\s.,:;!?()'’"“”%/\-–।₹]+$/u;

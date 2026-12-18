@@ -26,11 +26,13 @@ function nodeFunction(scope: Construct, id: string, file: string, extra: { memor
 /**
  * How many copies of the audio function may run at once. Reserved concurrency takes from the account's
  * shared pool, and AWS keeps at least 10 of it unreserved, so a new account with the default quota of 10
- * cannot reserve any. RAASTA_AUDIO_RESERVED=off leaves it out; otherwise it is this number (default 5).
+ * cannot reserve any (AWS answered: "decreases account's UnreservedConcurrentExecution below its minimum
+ * value of [10]"). So it is left out unless RAASTA_AUDIO_RESERVED is set to a whole number, which works
+ * once the account's concurrency quota has been raised.
  */
 function audioReserved(): number | undefined {
-  const v = process.env.RAASTA_AUDIO_RESERVED ?? "5";
-  if (v === "off") return undefined;
+  const v = process.env.RAASTA_AUDIO_RESERVED;
+  if (v === undefined || v === "" || v === "off") return undefined;
   const n = Number(v);
   if (!Number.isInteger(n) || n < 1) throw new Error('RAASTA_AUDIO_RESERVED must be a whole number or "off"');
   return n;

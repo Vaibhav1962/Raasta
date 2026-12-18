@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { audioHandler } from "../backend/audio";
 import type { FunctionUrlEvent } from "../backend/http";
 import { createCache, LIMITS, parseRequest, POLLY_VOICE, type Synth } from "../audio/polly";
-import { defaultRules } from "../rules";
+import { decide, defaultRules, type Facts } from "../rules";
 import { buildCard } from "../web/src/lib/card";
 import { passengerState, replayDays } from "../web/src/lib/replay";
 import { runSample, sampleList } from "../web/src/lib/samples";
@@ -22,6 +22,41 @@ const fake = () => {
   };
   return { calls, synth, handler: audioHandler(synth, createCache()) };
 };
+/** Every spoken line of the card for thousands of combinations of facts, to find the longest real text. */
+function measureCards() {
+  const at = (h: number, m = 0) => `2026-12-20T${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:00+05:30`;
+  const reasons = [null, "weather", "fog", "dense fog at Delhi", "operational reasons", "crew unavailability", "technical issue", "air traffic control", "security risk", "natural disaster", "aircraft arrived late"];
+  const facts: Facts[] = [];
+  for (const [airline, fn] of [["IndiGo", "6E 2134"], ["Air India", "AI 101"], ["Other", "XX 9999"]] as const) {
+    for (const reason of reasons)
+      for (const told of ["2026-12-19T20:00:00+05:30", "2026-12-20T05:00:00+05:30", "2026-12-20T07:30:00+05:30", "2026-12-10T09:00:00+05:30"])
+        for (const arr of [7, 8, 9, 12])
+          for (const contact of [true, false])
+            for (const fare of [null, 9000, 25000])
+              facts.push({ event: "cancellation", airline, flightNumber: fn, scheduledDeparture: at(6), scheduledArrival: at(arr, 30), toldAt: told, reason, contactGiven: contact, baseFarePlusFuelInr: fare });
+    for (const reason of reasons)
+      for (const d of [7, 8, 9, 10, 12, 14, 20])
+        for (const arr of [9, 12, 15])
+          for (const ci of [true, false, undefined])
+            for (const dom of [true, false, undefined]) facts.push({ event: "delay", airline, flightNumber: fn, scheduledDeparture: at(6), scheduledArrival: at(arr, 30), delayedDeparture: at(d), reason, checkedInOnTime: ci, domestic: dom });
+    for (const alt of [null, at(6, 30), at(8), at(12), at(20)])
+      for (const ob of [true, false, undefined])
+        for (const fare of [null, 9000, 30000])
+          facts.push({ event: "denied_boarding", airline, flightNumber: fn, scheduledDeparture: at(6), scheduledArrival: at(8, 30), alternateDeparture: alt, deniedDueToOverbooking: ob, baseFarePlusFuelInr: fare });
+  }
+  let valid = 0, maxLine = 0, maxLines = 0, maxTotal = 0;
+  for (const f of facts) {
+    const d = decide(f, defaultRules);
+    if (d.status !== "ok") continue;
+    valid += 1;
+    const lines = speechLines(buildCard(d, f.flightNumber, defaultRules));
+    maxLine = Math.max(maxLine, ...lines.map((l) => l.length));
+    maxLines = Math.max(maxLines, lines.length);
+    maxTotal = Math.max(maxTotal, lines.reduce((a, l) => a + l.length, 0));
+  }
+  return { valid, maxLine, maxLines, maxTotal };
+}
+
 const LINES = ["मेरी उड़ान 6E 2134 24 घंटे से कम सूचना पर रद्द की गई।", "10000 रुपये तक"];
 
 describe("the card's own lines are accepted", () => {
@@ -49,12 +84,15 @@ describe("the card's own lines are accepted", () => {
     });
   }
 
-  it("the limits are small", () => {
-    expect(LIMITS.lines).toBeLessThanOrEqual(16);
-    expect(LIMITS.lineChars).toBeLessThanOrEqual(200);
-    expect(LIMITS.totalChars).toBeLessThanOrEqual(1200);
-    const longest = Math.max(...cards.flatMap((c) => c.lines.map((l) => l.length)));
-    expect(longest).toBeLessThan(LIMITS.lineChars / 2); // real lines use under half of what is allowed
+  it("the limits are the real cards plus a small margin (measured over every event, airline and cause)", () => {
+    const m = measureCards();
+    expect(m.valid).toBeGreaterThan(5000);
+    expect(m.maxLine, "a real line is longer than the cap").toBeLessThanOrEqual(LIMITS.lineChars);
+    expect(LIMITS.lineChars, "the cap is far above the longest real line").toBeLessThanOrEqual(m.maxLine + 30);
+    expect(m.maxLines).toBeLessThanOrEqual(LIMITS.lines);
+    expect(LIMITS.lines).toBeLessThanOrEqual(m.maxLines + 4);
+    expect(m.maxTotal).toBeLessThanOrEqual(LIMITS.totalChars);
+    expect(LIMITS.totalChars).toBeLessThanOrEqual(m.maxTotal + 150);
   });
 });
 
