@@ -1,0 +1,21 @@
+{
+  "name": "raasta-infra",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Raasta's AWS backend, defined with the CDK. Deploy from a machine signed in with `aws login`; nothing secret lives in this folder.",
+  "scripts": {
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy --require-approval never",
+    "bootstrap": "cdk bootstrap"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "aws-cdk": "^2",
+    "aws-cdk-lib": "^2",
+    "constructs": "^10",
+    "tsx": "^4",
+    "typescript": "^7.0.2"
+  }
+}

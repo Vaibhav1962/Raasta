@@ -7,3 +7,5 @@ docs
 *.log
 .env
 .env.*
+infra/node_modules
+infra/cdk.out

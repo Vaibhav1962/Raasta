@@ -1,0 +1,27 @@
+// Step 1, a smoke test: one Lambda and one HTTP API route. If this deploys, the CDK can create IAM roles,
+// Lambda functions and API Gateway APIs on this account. It holds no data and no secrets.
+
+import { CfnOutput, Stack, type StackProps } from "aws-cdk-lib";
+import { HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
+import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
+import { Code, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambda";
+import type { Construct } from "constructs";
+
+export class SmokeStack extends Stack {
+  constructor(scope: Construct, id: string, props?: StackProps) {
+    super(scope, id, props);
+
+    const ping = new LambdaFunction(this, "Ping", {
+      runtime: Runtime.NODEJS_24_X,
+      handler: "index.handler",
+      code: Code.fromInline(
+        'exports.handler = async () => ({ statusCode: 200, headers: { "content-type": "application/json" }, body: JSON.stringify({ ok: true, service: "raasta-smoke", node: process.version }) });',
+      ),
+    });
+
+    const api = new HttpApi(this, "Api", { apiName: "raasta-smoke" });
+    api.addRoutes({ path: "/ping", methods: [HttpMethod.GET], integration: new HttpLambdaIntegration("PingIntegration", ping) });
+
+    new CfnOutput(this, "ApiUrl", { value: `${api.apiEndpoint}/ping` });
+  }
+}
