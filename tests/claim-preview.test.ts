@@ -83,6 +83,26 @@ describe("the preview component has nothing that can send", () => {
   });
 });
 
+describe("the button row", () => {
+  const css = read("web/src/ui/result.css");
+
+  it("Send, Open in Gmail and Copy are in one row container, and the notes come after it", () => {
+    const row = component.indexOf('className="claimpreview__buttons"');
+    const notes = component.indexOf('className="claimpreview__notes"');
+    expect(row).toBeGreaterThan(-1);
+    expect(notes).toBeGreaterThan(row);
+    const inRow = component.slice(row, notes);
+    for (const label of ["c.send", "c.gmail", "c.copy"]) expect(inRow, label).toContain(label);
+    expect(inRow).not.toMatch(/className="small"/);
+    expect(component.slice(notes)).toContain("c.preview.sendOff");
+  });
+
+  it("from 720 px the three buttons sit side by side; on a phone they stack", () => {
+    expect(css).toMatch(/\.claimpreview__buttons \{\s*display: grid;/);
+    expect(css).toMatch(/@media \(min-width: 720px\) \{\s*\.claimpreview__buttons \{\s*grid-template-columns: repeat\(3, max-content\);/);
+  });
+});
+
 describe("where the preview sits on the result screen", () => {
   it("only on a sample, directly after Do this now and before the cards", () => {
     expect(result).toMatch(/\{sample && !nothingOwed && <ClaimPreview \/>\}/);

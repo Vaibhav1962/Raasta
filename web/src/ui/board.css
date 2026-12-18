@@ -82,6 +82,14 @@
   white-space: nowrap;
 }
 
+/* On a phone the Hindi word tiles are a little larger, so the conjuncts stay readable. */
+@media (max-width: 480px) {
+  .board__tile--word {
+    height: calc(var(--tile) * 2);
+    font-size: calc(var(--tile) * 1.35);
+  }
+}
+
 .board--dark .board__tile {
   background-color: var(--night-raised);
 }

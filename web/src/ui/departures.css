@@ -139,6 +139,13 @@
   white-space: nowrap;
 }
 
+@media (max-width: 480px) {
+  .flap__tile--word {
+    height: calc(var(--tile) * 2.1);
+    font-size: calc(var(--tile) * 1.5);
+  }
+}
+
 .flap__tile--tick {
   animation: tick 80ms ease-out;
 }

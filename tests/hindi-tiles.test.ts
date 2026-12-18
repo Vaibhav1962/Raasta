@@ -74,6 +74,15 @@ describe("the pass tiles, in Hindi, for every sample", () => {
   });
 });
 
+describe("Hindi word tiles are a little larger on a phone", () => {
+  it("the board's and the flight row's word tiles grow at 480 px and below, and only the word tiles", () => {
+    const board = readFileSync("web/src/ui/board.css", "utf8");
+    const flap = readFileSync("web/src/ui/departures.css", "utf8");
+    expect(board).toMatch(/@media \(max-width: 480px\) \{\s*\.board__tile--word \{\s*height: calc\(var\(--tile\) \* 2\);\s*font-size: calc\(var\(--tile\) \* 1\.35\);/);
+    expect(flap).toMatch(/@media \(max-width: 480px\) \{\s*\.flap__tile--word \{\s*height: calc\(var\(--tile\) \* 2\.1\);\s*font-size: calc\(var\(--tile\) \* 1\.5\);/);
+  });
+});
+
 describe("keepTogether: non-breaking spaces, display only", () => {
   it("keeps (CAR 1.4, 1.5) on one line", () => {
     const out = keepTogether("मिलना चाहिए, जब तक कारण असाधारण परिस्थितियों (CAR 1.4, 1.5) में से एक न हो");

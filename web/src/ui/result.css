@@ -602,3 +602,25 @@ html[lang="hi"] .fold__title {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* The three buttons: one under another on a phone, side by side from 720 px. The notes sit underneath, always. */
+.claimpreview__buttons {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.claimpreview__notes {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.claimpreview__notes p {
+  margin: 0;
+}
+
+@media (min-width: 720px) {
+  .claimpreview__buttons {
+    grid-template-columns: repeat(3, max-content);
+    justify-content: start;
+  }
+}

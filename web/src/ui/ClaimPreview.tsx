@@ -38,14 +38,13 @@ export function ClaimPreview() {
       <p className="small">{c.preview.note}</p>
       <p className="small">{fill(c.preview.name, { name: PREVIEW_NAME })}</p>
       <LetterView text={chosen.text} check={chosen.check} usedStandard={chosen.usedStandard} />
-      <div className="actions">
+      <div className="claimpreview__buttons">
         <Button type="button" disabled>
           {c.send}
         </Button>
         <Button type="button" variant="secondary" disabled>
           {c.gmail}
         </Button>
-        <p className="small">{c.preview.sendOff}</p>
         <Button
           type="button"
           variant="secondary"
@@ -61,6 +60,9 @@ export function ClaimPreview() {
         >
           {copied ? c.copied : c.copy}
         </Button>
+      </div>
+      <div className="claimpreview__notes">
+        <p className="small">{c.preview.sendOff}</p>
         <p className="small">{c.preview.copyNote}</p>
       </div>
     </section>
