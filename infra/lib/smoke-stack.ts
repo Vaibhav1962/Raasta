@@ -1,10 +1,10 @@
 // Step 1, a smoke test: one Lambda and one HTTP API route. If this deploys, the CDK can create IAM roles,
 // Lambda functions and API Gateway APIs on this account. It holds no data and no secrets.
 
-import { CfnOutput, Stack, type StackProps } from "aws-cdk-lib";
+import { CfnOutput, Duration, Stack, type StackProps } from "aws-cdk-lib";
 import { HttpApi, HttpMethod } from "aws-cdk-lib/aws-apigatewayv2";
 import { HttpLambdaIntegration } from "aws-cdk-lib/aws-apigatewayv2-integrations";
-import { Code, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambda";
+import { Code, FunctionUrlAuthType, HttpMethod as UrlHttpMethod, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambda";
 import type { Construct } from "constructs";
 
 export class SmokeStack extends Stack {
@@ -19,9 +19,17 @@ export class SmokeStack extends Stack {
       ),
     });
 
+    // A function URL on the same Lambda, to compare with the API route. Public (no auth), and CORS is limited
+    // to the local dev origins; the app's own origin is added once it has one.
+    const url = ping.addFunctionUrl({
+      authType: FunctionUrlAuthType.NONE,
+      cors: { allowedOrigins: ["http://localhost:5173", "http://127.0.0.1:5173"], allowedMethods: [UrlHttpMethod.GET], maxAge: Duration.hours(1) },
+    });
+
     const api = new HttpApi(this, "Api", { apiName: "raasta-smoke" });
     api.addRoutes({ path: "/ping", methods: [HttpMethod.GET], integration: new HttpLambdaIntegration("PingIntegration", ping) });
 
     new CfnOutput(this, "ApiUrl", { value: `${api.apiEndpoint}/ping` });
+    new CfnOutput(this, "FunctionUrl", { value: url.url });
   }
 }
