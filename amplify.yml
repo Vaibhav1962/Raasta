@@ -10,8 +10,9 @@ applications:
           commands:
             - nvm install 24
             - nvm use 24
-            # web/ type-checks ../rules and ../audio, which resolve packages from the repo root, so install both.
-            - npm ci --prefix ..
+            - node --version
+            # Commands run inside web/ (appRoot). web/ installs everything its own build needs: its production
+            # type check covers the browser code and the shared ../rules and ../checker, which import no packages.
             - npm ci
         build:
           commands:

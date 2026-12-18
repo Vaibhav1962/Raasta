@@ -15,9 +15,21 @@ describe("amplify.yml", () => {
     expect(JSON.parse(readFileSync("web/package.json", "utf8")).scripts.build).toBe("tsc --noEmit && vite build");
   });
 
-  it("installs the repo root too, because web/ type-checks code that resolves packages from there", () => {
-    expect(code).toMatch(/npm ci --prefix \.\./);
+  it("installs inside web/ only: the production build does not lean on the repo root's node_modules", () => {
     expect(code).toMatch(/^\s*- npm ci\s*$/m);
+    expect(code).not.toMatch(/--prefix|cd \.\./);
+    const tsconfig = readFileSync("web/tsconfig.json", "utf8");
+    const include = JSON.parse(tsconfig).include as string[];
+    // Only the browser code and the shared pure modules. The dev-server files and the Node/AWS-backed audio
+    // module are checked by tsconfig.node.json instead, so a web-only install can build.
+    expect(include.sort()).toEqual(["../checker", "../rules", "src"]);
+    expect(JSON.parse(tsconfig).compilerOptions.types).toEqual(["vite/client"]);
+    const node = readFileSync("web/tsconfig.node.json", "utf8");
+    for (const f of ["vite.config.ts", "metar-proxy.ts", "polly-dev.ts", "../audio"]) expect(node).toContain(f);
+    const pkg = JSON.parse(readFileSync("web/package.json", "utf8"));
+    expect(pkg.devDependencies["@types/node"]).toBeTruthy();
+    expect(pkg.scripts.typecheck).toBe("tsc --noEmit");
+    expect(pkg.scripts["typecheck:dev"]).toBe("tsc --noEmit -p tsconfig.node.json");
   });
 
   it("uses Node 24, as the repo asks", () => {

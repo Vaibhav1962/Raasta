@@ -1,0 +1,11 @@
+{
+  // The dev-only files: the Vite config, the METAR proxy and the Hindi voice route used by the dev server.
+  // They run in Node, never in the browser, and are not part of the production build or its type check
+  // (tsconfig.json). ../audio is checked here because polly-dev.ts imports it; it needs @aws-sdk/client-polly,
+  // which the repo root installs, so run this check from a full checkout after `npm run setup`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts", "metar-proxy.ts", "polly-dev.ts", "../audio"]
+}
