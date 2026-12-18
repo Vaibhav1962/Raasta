@@ -1,15 +1,14 @@
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { Navigate, useNavigate } from "react-router-dom";
-import { defaultRules } from "../../../rules";
-import { describeOutcome } from "../lib/describe";
+import { Navigate, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { cellsFromForm, statusOf, summarize, type StatusKey } from "../lib/departures";
+import { flipDuration, graphemes, prefersReducedMotion } from "../lib/flap";
 import { fill, fmtDate, fmtTime } from "../lib/format";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
-import { evaluate } from "../lib/form";
-import { doNowSteps, stepClausesVerified } from "../lib/doNow";
-import { laterEntitlements } from "../lib/later";
+import { stepClausesVerified } from "../lib/doNow";
+import { defaultRules } from "../../../rules";
 import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
@@ -18,6 +17,7 @@ import { Button } from "../ui/Button";
 import { ProofPanel } from "../ui/ProofPanel";
 import { AmountChart } from "../ui/AmountChart";
 import { Pass } from "../ui/Pass";
+import { FlightRow } from "../ui/Departures";
 import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
 
@@ -31,6 +31,37 @@ export function Result() {
   const [open, setOpen] = useState<string | null>(null);
   const { decision, source } = useEvaluation();
 
+  // How the person got here decides what moves. From the start screen's board the row has already flipped
+  // and is carried here; after confirming a message (or opening a replay) the row flips here, from ON TIME to
+  // the engine's status; either way the pass then opens under the row. Reloading, going back, or reduced motion
+  // shows the final state at once. Coming back from the counter card, the stub starts torn and settles back.
+  const location = useLocation();
+  const navType = useNavigationType();
+  const reduced = prefersReducedMotion();
+  const entry = navType === "POP" ? null : ((location.state as { from?: string } | null)?.from ?? null);
+  const entrance = !reduced && (entry === "board" || entry === "flip") ? entry : null;
+  const finalStatus: StatusKey | null = statusOf(decision);
+  type Stage = "flip" | "closed" | "open" | "settled";
+  const [stage, setStage] = useState<Stage>(entrance === "flip" ? "flip" : entrance === "board" ? "closed" : "settled");
+  const [shown, setShown] = useState<StatusKey | null>(entrance === "flip" ? "on_time" : finalStatus);
+  const [torn, setTorn] = useState(!reduced && entry === "card" && typeof (document as { startViewTransition?: unknown }).startViewTransition === "function");
+  useEffect(() => {
+    const timers: number[] = [];
+    const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+    if (entrance === "flip") {
+      at(250, () => setShown(finalStatus));
+      const open = 250 + flipDuration(graphemes("ON TIME"), graphemes("CANCELLED")) + 200;
+      at(open, () => setStage("open"));
+      at(open + 520, () => setStage("settled"));
+    } else if (entrance === "board") {
+      at(520, () => setStage("open"));
+      at(1040, () => setStage("settled"));
+    }
+    if (torn) at(560, () => setTorn(false));
+    return () => timers.forEach((t) => window.clearTimeout(t));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // The one motion: on the tap, the stub lifts and the browser morphs it into the counter card. Without
   // view transitions, or when the passenger prefers reduced motion, the card just opens.
   function openCounter() {
@@ -43,22 +74,22 @@ export function Result() {
     // The stub has to be on screen for the passenger to see it tear: bring the pass into view first (a jump, not a scroll).
     document.querySelector(".pass")?.scrollIntoView({ block: "center", behavior: "instant" });
     setTearing(true);
+    // The stub tears along the perforation (400 ms), then it grows into the counter card.
     window.setTimeout(() => {
       doc.startViewTransition!(() => flushSync(() => navigate("/card")));
-    }, 180);
+    }, 400);
   }
 
   if (!parsed) return <Navigate to="/" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
-  const view = describeOutcome(decision, lang, s, defaultRules, laterEntitlements(form, decision));
+  const { view, steps, nothingOwed } = summarize(form, decision, lang, s);
   const stub = {
     flight: form.flightNumber.trim() || form.airline.trim(),
     route: form.from && form.to ? fill(s.result.pass.route, { from: codeForCity(form.from), to: codeForCity(form.to) }) : form.airline.trim(),
     date: fmtDate(form.dep, lang),
     time: fmtTime(form.dep),
   };
-  const steps = doNowSteps(decision, view);
   // The page names clause 3.10.3 when it offers the reason message, so that clause counts here too.
   const allVerified = view.allClausesVerified && stepClausesVerified(steps, defaultRules);
   const fog = isFogCase(decision);
@@ -81,6 +112,42 @@ export function Result() {
     event: s.confirm.events[decision.event as keyof typeof s.confirm.events] ?? "",
   });
   const tracking = !sample && Boolean(ladder.sent.customer_care);
+
+  // Nothing owed: the pass is replaced by why, and by what the engine says would change it. Both come from the
+  // rules file and the engine.
+  const nothingSection = (
+    <section className="nothing" aria-labelledby="nothing">
+        <h2 id="nothing" className="section-title">
+          {s.result.nothing.title}
+        </h2>
+        <ul className="nothing__list">
+          {view.rows
+            .filter((x) => x.status !== "owed" && x.status !== "conditional")
+            .map((x, i) => (
+              <li key={i}>
+                <span className="owed-row__title">{x.title}</span>
+                <span className="owed-row__status">{x.statusLine}</span>
+              </li>
+            ))}
+        </ul>
+        {view.changes.length > 0 && (
+          <div className="changebox">
+            <h3 className="changebox__title">{s.result.changes.title}</h3>
+            <p className="small">{s.result.changes.note}</p>
+            <ul className="nothing__list">
+              {view.changes.map((c, i) => (
+                <li key={i}>
+                  <span className="changebox__when">{c.when}</span>
+                  <span className="owed-row__title">{c.title}</span>
+                  <span className="owed-row__status">{c.statusLine}</span>
+                  <span className="owed-row__cite">{c.cite}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </section>
+  );
 
   return (
     <main className="sheet result">
@@ -107,13 +174,29 @@ export function Result() {
         {sentence && <p className="result__sentence">{sentence}</p>}
       </header>
 
-      <Pass
-        view={view}
-        stub={stub}
-        labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }}
-        tearing={tearing}
-        show={{ ask: s.result.stubAsk, label: s.result.showAtCounter, onShow: openCounter }}
-      />
+      {/* The flight's row, as on the board, and under it the pass (or why nothing is owed) opening out of it. */}
+      <div className="ticket">
+        <div className="ticket__row">
+          {shown && (
+            <FlightRow row={cellsFromForm(form)} status={shown} note={nothingOwed ? s.board.nothingOwed : undefined} carry={entrance === "board" && stage !== "settled"} />
+          )}
+        </div>
+        <div className={`reveal${stage === "open" || stage === "settled" ? " reveal--open" : ""}${stage === "settled" ? " reveal--settled" : ""}`} inert={stage === "flip" || stage === "closed"}>
+          <div className="reveal__in">
+            {nothingOwed ? (
+              nothingSection
+            ) : (
+              <Pass
+                view={view}
+                stub={stub}
+                labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }}
+                tearing={tearing || torn}
+                show={{ ask: s.result.stubAsk, label: s.result.showAtCounter, onShow: openCounter }}
+              />
+            )}
+          </div>
+        </div>
+      </div>
       {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
       {view.passNote && view.tone === "none" && <p className="result-lead">{view.passNote}</p>}
 
@@ -160,41 +243,6 @@ export function Result() {
               </li>
             ))}
           </ol>
-        </section>
-      )}
-
-      {/* Nothing owed: say why, and what the engine says would change it. Both come from the rules file and the engine. */}
-      {steps.length === 0 && (
-        <section className="nothing" aria-labelledby="nothing">
-          <h2 id="nothing" className="section-title">
-            {s.result.nothing.title}
-          </h2>
-          <ul className="nothing__list">
-            {view.rows
-              .filter((x) => x.status !== "owed" && x.status !== "conditional")
-              .map((x, i) => (
-                <li key={i}>
-                  <span className="owed-row__title">{x.title}</span>
-                  <span className="owed-row__status">{x.statusLine}</span>
-                </li>
-              ))}
-          </ul>
-          {view.changes.length > 0 && (
-            <div className="changebox">
-              <h3 className="changebox__title">{s.result.changes.title}</h3>
-              <p className="small">{s.result.changes.note}</p>
-              <ul className="nothing__list">
-                {view.changes.map((c, i) => (
-                  <li key={i}>
-                    <span className="changebox__when">{c.when}</span>
-                    <span className="owed-row__title">{c.title}</span>
-                    <span className="owed-row__status">{c.statusLine}</span>
-                    <span className="owed-row__cite">{c.cite}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
         </section>
       )}
 

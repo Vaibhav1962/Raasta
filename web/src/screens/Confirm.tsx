@@ -182,7 +182,7 @@ export function Confirm() {
         ) : (
           <p className="confirm__waiting">{c.liveWaiting}</p>
         )}
-        <Button type="button" disabled={decision.status !== "ok"} onClick={() => navigate("/result")}>
+        <Button type="button" disabled={decision.status !== "ok"} onClick={() => navigate("/result", { state: { from: "flip" } })}>
           {c.submit}
         </Button>
         {decision.status !== "ok" && <p className="small submit-note">{c.missingCount}</p>}

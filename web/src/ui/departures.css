@@ -143,3 +143,55 @@
     transform: rotateX(0deg);
   }
 }
+
+/* ---- On the result screen: the row, and the pass opening out of it ---- */
+.ticket {
+  display: grid;
+  gap: 0;
+}
+
+.ticket__row {
+  padding: var(--s-4);
+  background: var(--night-deep);
+  color: var(--sodium);
+  border: 1px solid var(--hairline-on-night);
+  border-bottom: 0;
+}
+
+.ticket__row:empty {
+  display: none;
+}
+
+/* Opens by growing from zero height to the pass's own height. Closed it is also inert, so nothing in it can be
+   focused or read before it is shown. Once settled, overflow is visible again so the stub can tear away. */
+.reveal {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.reveal--open {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.reveal__in {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.reveal--settled .reveal__in {
+  overflow: visible;
+}
+
+.reveal--settled {
+  transition: none;
+}
+
+::view-transition-group(flight-row) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.ticket .nothing {
+  padding-top: var(--s-5);
+}

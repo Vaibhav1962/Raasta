@@ -26,6 +26,14 @@ describe("status words come from the engine's event", () => {
     expect(statusOf({ status: "rejected" } as unknown as Decision)).toBeNull();
   });
 
+  it("has the words for the row's note and the sample label, in both languages", () => {
+    for (const { s } of langs) {
+      expect(s.board.nothingOwed.length).toBeGreaterThan(0);
+      expect(s.board.sampleNote.length).toBeGreaterThan(0);
+      expect(s.result.nothing.title.length).toBeGreaterThan(0);
+    }
+  });
+
   it("every status has a word in both languages", () => {
     for (const { s } of langs) expect(Object.keys(s.board.status).sort()).toEqual(["cancelled", "delayed", "denied_boarding", "on_time"]);
   });
