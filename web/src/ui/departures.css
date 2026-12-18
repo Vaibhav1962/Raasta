@@ -1,0 +1,145 @@
+/*
+  The departures board: Night, Sodium text, one row per flight, one tile per character. Square tiles,
+  no shadows. The seam across each tile is the flap. A tile moves only while its status is changing
+  (lib/flap.ts), and not at all with reduced motion (base.css).
+*/
+.dboard {
+  padding: var(--s-4);
+  background: var(--night-deep);
+  color: var(--sodium);
+  border: 1px solid var(--hairline-on-night);
+}
+
+.dboard__head {
+  display: flex;
+  max-width: none;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--haze-on-night);
+}
+
+.dboard__rows {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dboard__rows > li {
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--hairline-on-night);
+}
+
+/* ---- One row ---- */
+.frow {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-1);
+  padding-left: var(--s-3);
+  border-left: 3px solid transparent;
+}
+
+.frow--picked {
+  border-left-color: var(--sodium);
+}
+
+/* Narrow: flight and time on the first line, route and status on the second, so the tiles can be large. */
+.frow__cells {
+  --tile: clamp(10px, 5.2cqw, 24px);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "flight time"
+    "route status";
+  align-items: center;
+  gap: calc(var(--tile) * 0.6) calc(var(--tile) * 1.2);
+}
+
+.frow__flight {
+  grid-area: flight;
+}
+
+.frow__route {
+  grid-area: route;
+}
+
+.frow__time {
+  grid-area: time;
+  justify-self: end;
+}
+
+.frow__status {
+  grid-area: status;
+  justify-self: end;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: calc(var(--tile) * 0.2);
+}
+
+.frow__note {
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sodium);
+}
+
+@container (min-width: 600px) {
+  .frow__cells {
+    --tile: clamp(12px, 2.7cqw, 24px);
+    grid-template-columns: 1.1fr 1.1fr 0.8fr 1.6fr;
+    grid-template-areas: "flight route time status";
+  }
+}
+
+/* ---- Tiles ---- */
+.flap {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--tile) * 0.1);
+  perspective: 400px;
+}
+
+.flap__gap {
+  display: inline-block;
+  width: calc(var(--tile) * 0.5);
+}
+
+.flap__tile {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--tile);
+  height: calc(var(--tile) * 1.5);
+  background-color: var(--night-raised);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(50% - 0.5px),
+    var(--night-deep) calc(50% - 0.5px),
+    var(--night-deep) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+  color: var(--sodium);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: calc(var(--tile) * 1.05);
+  line-height: 1;
+}
+
+.flap__tile--tick {
+  animation: tick 80ms ease-out;
+}
+
+@keyframes tick {
+  from {
+    transform: rotateX(-80deg);
+  }
+  to {
+    transform: rotateX(0deg);
+  }
+}

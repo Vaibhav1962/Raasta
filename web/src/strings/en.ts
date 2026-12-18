@@ -15,7 +15,7 @@ export const en = {
     heroBody: "Paste the airline’s message. In seconds you see what the rules give you, and what to say at the counter.",
     heroCta: "Check my message",
     boardHeading: "Departures",
-    pasteTitle: "Paste the airline’s message",
+    pasteTitle: "Got a cancellation or delay message? Paste it here.",
     messageLabel: "Airline message",
     messagePlaceholder: "Paste the SMS or email here",
     check: "Check what I am owed",
@@ -39,6 +39,12 @@ export const en = {
       outsideThen: "No cash. A full refund or a new flight is still due.",
       unclear: "If the reason is not clear, the answer stays conditional.",
     },
+  },
+  board: {
+    /** Under the hero board: the rows that are not from a sample are made up. */
+    sampleNote: "Invented sample flights. Not real departures.",
+    status: { on_time: "On time", delayed: "Delayed", cancelled: "Cancelled", denied_boarding: "Boarding denied" },
+    nothingOwed: "Nothing owed",
   },
   confirm: {
     title: "Check what Raasta read",

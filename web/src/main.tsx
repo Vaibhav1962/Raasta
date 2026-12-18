@@ -10,6 +10,7 @@ import "./tokens.css";
 import "./base.css";
 import "./ui/ui.css";
 import "./ui/board.css";
+import "./ui/departures.css";
 import "./ui/rows.css";
 import "./ui/pass.css";
 import "./ui/result.css";

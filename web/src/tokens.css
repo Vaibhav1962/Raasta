@@ -2,9 +2,9 @@
   Raasta design tokens: the only place a colour, size or space is defined.
 
   This is the "Raasta - Desktop" design (made in Claude Design): a dark airport-night hero with a
-  split-flap departure board, white rounded cards on a Paper page, Sodium as the one accent and
-  pill-shaped controls. It replaces the build book's look; the colour names are the book's, and
-  the "wash" values are translucent mixes of them.
+  split-flap departure board, white cards on a Paper page and Sodium as the one accent. Corners are
+  square and nothing casts a shadow. The colour names are the build book's, and the "wash" values are
+  translucent mixes of them.
 
   Haze and Verified are for Paper and white only. Deadline is for dates and deadlines only. Sodium text
   is used on Night only (it is too light for text on Paper); on Paper it is a fill, an underline or a ring.
@@ -75,12 +75,14 @@
   --s-7: 48px;
   --s-8: 72px;
 
-  --radius: 12px; /* inputs, small panels */
-  --radius-lg: 20px; /* cards */
-  --radius-xl: 28px; /* the hero board, the counter card */
-  --radius-pill: 999px; /* buttons, chips, the language switch */
-  --shadow-card: 0 18px 40px -22px color-mix(in srgb, var(--night) 45%, transparent);
-  --shadow-soft: 0 6px 18px -12px color-mix(in srgb, var(--night) 35%, transparent);
+  /* Square corners and no shadows, everywhere. Depth comes from Night against Paper and from hairlines.
+     The names stay so a rounded look could be restored in one place. */
+  --radius: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-pill: 0;
+  --shadow-card: none;
+  --shadow-soft: none;
   --column: 440px;
   --wide: 1100px;
   --measure: 68ch;

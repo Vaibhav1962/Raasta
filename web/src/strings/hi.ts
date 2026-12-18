@@ -17,7 +17,7 @@ export const hi: Strings = {
     heroBody: "एयरलाइन का संदेश यहाँ चिपकाएँ। कुछ ही सेकंड में दिखता है कि नियम आपको क्या देते हैं, और काउंटर पर क्या कहना है।",
     heroCta: "मेरा संदेश जाँचें",
     boardHeading: "प्रस्थान",
-    pasteTitle: "एयरलाइन का संदेश चिपकाएँ",
+    pasteTitle: "रद्द या लेट होने का संदेश मिला? उसे यहाँ चिपकाएँ।",
     messageLabel: "एयरलाइन का संदेश",
     messagePlaceholder: "SMS या ईमेल यहाँ चिपकाएँ",
     check: "देखें मुझे क्या मिलना चाहिए",
@@ -41,6 +41,11 @@ export const hi: Strings = {
       outsideThen: "नक़द नहीं। पूरा रिफ़ंड या नई उड़ान फिर भी मिलेगी।",
       unclear: "अगर कारण साफ़ नहीं है, तो जवाब शर्त के साथ ही रहता है।",
     },
+  },
+  board: {
+    sampleNote: "काल्पनिक नमूना उड़ानें। असली प्रस्थान नहीं।",
+    status: { on_time: "समय पर", delayed: "लेट", cancelled: "रद्द", denied_boarding: "बोर्डिंग से मना" },
+    nothingOwed: "कुछ देय नहीं",
   },
   confirm: {
     title: "देखें Raasta ने क्या पढ़ा",

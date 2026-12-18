@@ -41,13 +41,21 @@ html[lang="hi"] .hero h1 {
 }
 
 .hero__board {
+  display: grid;
+  gap: var(--s-2);
   width: 100%;
   text-align: left;
 }
 
-.hero__actions {
-  display: flex;
-  justify-content: center;
+.hero__try {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+}
+
+.hero__try-title {
+  font-weight: 700;
+  color: var(--paper);
 }
 
 .hero__samples {
@@ -82,7 +90,6 @@ html[lang="hi"] .hero h1 {
   height: 17px;
   border-radius: 50%;
   background: var(--sodium);
-  box-shadow: 0 0 36px 12px color-mix(in srgb, var(--sodium) 45%, transparent);
 }
 
 .hero__pole--l {

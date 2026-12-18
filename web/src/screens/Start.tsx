@@ -1,11 +1,11 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { deviceToday, extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
-import { describeOutcome } from "../lib/describe";
-import { fill, fmtDate, fmtRupees } from "../lib/format";
-import { boardLines } from "../lib/boardLines";
-import { codeForCity } from "../lib/iata";
+import { departureRows, rowForSample, statusOf, summarize, type StatusKey } from "../lib/departures";
+import { flipDuration, graphemes, prefersReducedMotion } from "../lib/flap";
+import { fill, fmtRupees } from "../lib/format";
 import { defaultRules } from "../../../rules";
 import { SAMPLES_ID, runSample, sampleList, type Sample } from "../lib/samples";
 import { useClaim } from "../state/claim";
@@ -13,8 +13,7 @@ import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { LOW_CONFIDENCE, OcrError, lowConfidenceWords, readScreenshot } from "../lib/ocr";
 import { OcrReview } from "../ui/OcrReview";
-import { Board } from "../ui/Board";
-import { TrustLine } from "../ui/TrustLine";
+import { DepartureBoard } from "../ui/Departures";
 
 export function Start() {
   const { s, lang } = useLang();
@@ -29,32 +28,69 @@ export function Start() {
   const [ocr, setOcr] = useState<Ocr>({ kind: "idle" });
   const empty = message.trim().length === 0;
 
-  // The hero board shows a real sample run through the real engine, not a picture. Pointing at
-  // (or focusing) a chip previews that sample; tapping it opens its result.
-  const [preview, setPreview] = useState(0);
+  // The hero board: five rows. Two are the samples' own flights, three are invented and labelled as samples.
+  // One invented row flips from ON TIME to CANCELLED once when the page loads, and that is the only motion
+  // the page makes by itself. Picking a sample flips its row to the status the engine gives it (below).
+  const today = useMemo(deviceToday, []);
+  const rows = useMemo(() => departureRows(today), [today]);
   const samples = sampleList();
-  const previews = useMemo(
-    () =>
-      samples.map((smp) => {
-        const run = runSample(smp, deviceToday());
-        if (run.decision.status !== "ok") return null;
-        const view = describeOutcome(run.decision, lang, s, defaultRules);
-        const flight = [run.form.flightNumber, codeForCity(run.form.from), codeForCity(run.form.to)].filter(Boolean).join(" ");
-        return { view, flight, date: fmtDate(run.form.dep, lang), verified: view.allClausesVerified };
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lang, s],
+  const reduced = prefersReducedMotion();
+  const [statuses, setStatuses] = useState<Record<string, StatusKey>>(() =>
+    Object.fromEntries(rows.map((r) => [r.id, r.autoplay && reduced ? "cancelled" : r.status])),
   );
-  const shown = previews[preview] ?? previews.find(Boolean) ?? null;
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<string | null>(null);
+  const [carry, setCarry] = useState<string | null>(null);
+  const alive = useRef(true);
+  const busy = useRef(false);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    const auto = rows.find((r) => r.autoplay);
+    if (!auto || reduced) return;
+    const t = window.setTimeout(() => setStatuses((p) => ({ ...p, [auto.id]: "cancelled" })), 900);
+    return () => window.clearTimeout(t);
+  }, [rows, reduced]);
   const topCash = Math.max(...defaultRules.rules["cancel.cash"].tiers.map((x) => x.amount_inr));
 
-  // A sample fills the box, goes through the real parser and engine, and opens the result.
-  function useSample(sample: Sample) {
-    const run = runSample(sample, deviceToday());
+  // A sample fills the box and goes through the real parser and engine. Its row on the board flips to the
+  // status the engine gives it, then the row is carried to the result, where it opens into the pass.
+  async function useSample(sample: Sample) {
+    if (busy.current) return;
+    const run = runSample(sample, today);
     setMessage(run.message);
     setNotFlight(false);
     claim.begin(run.message, run.parsed, run.form, run.sources, { dayId: SAMPLES_ID, passengerId: sample.id });
-    navigate("/result");
+    const row = rowForSample(rows, sample);
+    const status = statusOf(run.decision);
+    if (!row || !status || run.decision.status !== "ok") {
+      navigate("/result", { state: { from: "board" } });
+      return;
+    }
+    busy.current = true;
+    const { nothingOwed } = summarize(run.form, run.decision, lang, s);
+    const flips = (statuses[row.id] ?? row.status) !== status;
+    setPicked(row.id);
+    setStatuses((p) => ({ ...p, [row.id]: status }));
+    setNotes((p) => ({ ...p, [row.id]: nothingOwed ? s.board.nothingOwed : "" }));
+    const go = () => navigate("/result", { state: { from: "board" } });
+    if (reduced) {
+      go();
+      return;
+    }
+    await new Promise((r) => window.setTimeout(r, flips ? flipDuration(graphemes("ON TIME"), graphemes("CANCELLED")) + 300 : 300));
+    if (!alive.current) return;
+    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
+    if (!doc.startViewTransition) {
+      go();
+      return;
+    }
+    flushSync(() => setCarry(row.id));
+    doc.startViewTransition(() => flushSync(go));
   }
 
   async function check(text: string = message) {
@@ -94,38 +130,23 @@ export function Start() {
         <div className="hero__in">
           <h1 id="hero-title">{s.start.heroTitle}</h1>
           <p className="hero__sub">{s.start.heroBody}</p>
-          {shown && (
-            <div className="hero__board">
-              <Board
-                variant="dark"
-                size="hero"
-                heading={s.start.boardHeading}
-                corner={`${s.start.sampleTag} · ${shown.date}`}
-                lines={[shown.flight, ...boardLines(shown.view)]}
-                flipKey={preview}
-              />
+          <div className="hero__board">
+            <DepartureBoard rows={rows} statuses={statuses} notes={notes} pickedId={picked} carryId={carry} />
+            <p className="hero__note">{s.board.sampleNote}</p>
+          </div>
+          <div className="hero__try">
+            <p className="hero__try-title" id="samples-title">
+              {s.start.samplesTitle}
+            </p>
+            <div className="hero__samples" role="group" aria-labelledby="samples-title">
+              {samples.map((smp) => (
+                <button key={smp.id} type="button" className="chip chip--night" onClick={() => void useSample(smp)}>
+                  {smp.label[lang]}
+                </button>
+              ))}
             </div>
-          )}
-          <div className="hero__actions">
-            <Button type="button" className="btn--auto" onClick={() => box.current?.focus()}>
-              {s.start.heroCta}
-            </Button>
+            <p className="hero__note">{s.start.samplesNote}</p>
           </div>
-          <div className="hero__samples" role="group" aria-label={s.start.samplesTitle}>
-            {samples.map((smp, i) => (
-              <button
-                key={smp.id}
-                type="button"
-                className="chip chip--night"
-                onClick={() => useSample(smp)}
-                onPointerEnter={() => setPreview(i)}
-                onFocus={() => setPreview(i)}
-              >
-                {smp.label[lang]}
-              </button>
-            ))}
-          </div>
-          <p className="hero__note">{s.start.samplesNote}</p>
         </div>
       </section>
 
@@ -200,7 +221,6 @@ export function Start() {
               e.target.value = "";
             }}
           />
-          {shown && <TrustLine kind={shown.verified ? "checked" : "review"}>{shown.verified ? s.result.checked : s.result.unverified}</TrustLine>}
         </div>
       </section>
 
