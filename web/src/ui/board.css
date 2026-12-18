@@ -73,6 +73,15 @@
   background-image: linear-gradient(to bottom, transparent calc(50% - 0.5px), color-mix(in srgb, var(--night-deep) 70%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--night-deep) 70%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 
+/* A Devanagari word is one tile, its letters joined as in the script. */
+.board__tile--word {
+  padding: 0 calc(var(--tile) * 0.35);
+  height: calc(var(--tile) * 1.8);
+  font-family: var(--font-body);
+  font-size: calc(var(--tile) * 1.15);
+  white-space: nowrap;
+}
+
 .board--dark .board__tile {
   background-color: var(--night-raised);
 }

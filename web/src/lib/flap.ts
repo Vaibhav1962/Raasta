@@ -7,11 +7,28 @@ export const FRAMES = 10; // letters shown on the way, the old one first and the
 export const FRAME_MS = 80; // how long each is shown
 
 const LATIN = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-const DEVANAGARI = " कखगघचछजझटठडढणतथदधनपफबभमयरलवशषसह";
-const isDevanagari = (c: string) => /[ऀ-ॿ]/u.test(c);
 
 const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
 export const graphemes = (text: string): string[] => (segmenter ? Array.from(segmenter.segment(text), (x) => x.segment) : Array.from(text));
+
+/**
+ * What gets one tile. Latin letters, digits and signs get one tile each. A Devanagari word gets ONE tile for the
+ * whole word, because its letters join (the र्त in शर्त, the द्द in रद्द) and a tile of its own would pull the
+ * conjunct apart. Spaces stay as single units.
+ */
+const DEV_WORD = /[\u0900-\u097F\u200C\u200D]+/gu;
+export const isWordUnit = (u: string): boolean => /[\u0900-\u097F]/u.test(u);
+export function units(text: string): string[] {
+  const out: string[] = [];
+  let at = 0;
+  for (const m of text.matchAll(DEV_WORD)) {
+    if (m.index! > at) out.push(...graphemes(text.slice(at, m.index)));
+    out.push(m[0]);
+    at = m.index! + m[0].length;
+  }
+  if (at < text.length) out.push(...graphemes(text.slice(at)));
+  return out;
+}
 
 /** How long a flip from `from` to `to` takes, from the first position starting to the last one settling. */
 export function flipDuration(from: string[], to: string[]): number {
@@ -29,8 +46,11 @@ export function flapAt(from: string[], to: string[], t: number): string[] {
     const k = Math.floor((t - i * STAGGER_MS) / FRAME_MS);
     if (a === b || t < i * STAGGER_MS) out.push(a);
     else if (k >= FRAMES - 1) out.push(b);
-    else {
-      const alphabet = isDevanagari(a) || isDevanagari(b) ? DEVANAGARI : LATIN;
+    else if (isWordUnit(a) || isWordUnit(b)) {
+      // A whole word on one tile: it does not spell its way through letters, it swaps once, half way through.
+      out.push(k < (FRAMES - 1) / 2 ? a : b);
+    } else {
+      const alphabet = LATIN;
       const ia = Math.max(0, alphabet.indexOf(a));
       const ib = Math.max(0, alphabet.indexOf(b));
       const dist = (ib - ia + alphabet.length) % alphabet.length;

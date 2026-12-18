@@ -98,3 +98,19 @@ export function fill(template: string, params: Record<string, string | number>):
     return String(params[key]);
   });
 }
+
+const NBSP = " ";
+
+/**
+ * Display-only line-break control: no space inside a short parenthesis, so "(CAR 1.4, 1.5)" never splits across
+ * lines, and the last two or three words joined, so a short last line ("हो") cannot happen. Only spaces change, and only
+ * to non-breaking ones; no word, number or clause is touched, and the text it is given is not altered anywhere else.
+ */
+export function keepTogether(text: string): string {
+  const bound = text.replace(/\([^()]{1,28}\)/g, (m) => m.replace(/ /g, NBSP));
+  const words = bound.split(" ");
+  if (words.length < 3) return bound;
+  // The last two words stay together; when those two are short (like "न हो"), the word before joins them too.
+  const tail = words.length >= 4 && words[words.length - 2]!.length + words[words.length - 1]!.length < 7 ? 3 : 2;
+  return words.slice(0, -tail).concat(words.slice(-tail).join(NBSP)).join(" ");
+}

@@ -1,6 +1,7 @@
 import { Board } from "./Board";
 import type { ResultView } from "../lib/describe";
 import { notchPath } from "../lib/notch";
+import { keepTogether } from "../lib/format";
 
 export interface Stub {
   flight: string;
@@ -57,9 +58,9 @@ export function Pass({ view, stub, labels, tiles, tearing, stacked, show, titleI
         </p>
         <Board variant="light" size="card" lines={tiles} label={tileWords} />
         {/* The words, in full and in plain type. A conditional amount sits directly above its condition. */}
-        {view.passCondition && <p className="pass__words">{view.passCondition}</p>}
-        {view.passNote && !grey && <p className="pass__words">{view.passNote}</p>}
-        {grey && view.stillOwed && <p className="pass__words">{view.stillOwed}</p>}
+        {view.passCondition && <p className="pass__words">{keepTogether(view.passCondition)}</p>}
+        {view.passNote && !grey && <p className="pass__words">{keepTogether(view.passNote)}</p>}
+        {grey && view.stillOwed && <p className="pass__words">{keepTogether(view.stillOwed)}</p>}
         {(view.passTierId || view.passCite) && (
           <p className="pass__cites">
             {view.passTierId && <span className="para">{view.passTierId}</span>}

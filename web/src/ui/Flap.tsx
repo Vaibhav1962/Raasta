@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { flapAt, flipDuration, graphemes, prefersReducedMotion } from "../lib/flap";
+import { flapAt, flipDuration, isWordUnit, prefersReducedMotion, units } from "../lib/flap";
 
 /**
  * Text on split-flap tiles. When `text` changes, each tile steps through the letters between the old one and
@@ -8,14 +8,14 @@ import { flapAt, flipDuration, graphemes, prefersReducedMotion } from "../lib/fl
  * The tiles are decoration (aria-hidden); the words a screen reader needs sit beside them.
  */
 export function Flap({ text, className }: { text: string; className?: string }) {
-  const target = graphemes(text);
+  const target = units(text);
   const [shown, setShown] = useState<string[]>(target);
   const [moving, setMoving] = useState<boolean[]>([]);
   const current = useRef(shown);
   current.current = shown;
 
   useEffect(() => {
-    const to = graphemes(text);
+    const to = units(text);
     const from = current.current;
     if (from.join("") === to.join("") || prefersReducedMotion()) {
       setShown(to);
@@ -45,7 +45,7 @@ export function Flap({ text, className }: { text: string; className?: string }) 
         c === " " ? (
           <span key={i} className="flap__gap" />
         ) : (
-          <span key={moving[i] ? `${i}-${c}` : i} className={`flap__tile${moving[i] ? " flap__tile--tick" : ""}`}>
+          <span key={moving[i] ? `${i}-${c}` : i} className={`flap__tile${isWordUnit(c) ? " flap__tile--word" : ""}${moving[i] ? " flap__tile--tick" : ""}`}>
             {c}
           </span>
         ),

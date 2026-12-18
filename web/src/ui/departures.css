@@ -131,6 +131,14 @@
   line-height: 1;
 }
 
+/* A Devanagari word is one tile, its letters joined as in the script. */
+.flap__tile--word {
+  padding: 0 calc(var(--tile) * 0.35);
+  height: calc(var(--tile) * 1.9);
+  font-size: calc(var(--tile) * 1.3);
+  white-space: nowrap;
+}
+
 .flap__tile--tick {
   animation: tick 80ms ease-out;
 }

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { type Decision } from "../rules";
 import { passTiles } from "../web/src/lib/boardLines";
 import { cellsFromForm, departureRows, rowForSample, rowText, statusOf, summarize } from "../web/src/lib/departures";
-import { FRAMES, FRAME_MS, STAGGER_MS, flapAt, flipDuration, graphemes } from "../web/src/lib/flap";
+import { FRAMES, FRAME_MS, STAGGER_MS, flapAt, flipDuration, graphemes, units } from "../web/src/lib/flap";
 import { fill, fmtRupees, fmtTime } from "../web/src/lib/format";
 import { runSample, sampleList } from "../web/src/lib/samples";
 import { en } from "../web/src/strings/en";
@@ -174,11 +174,11 @@ describe("split-flap timing", () => {
     for (let t = 0; t <= 800; t += 40) expect(flapAt(same, same, t).join("")).toBe("SAME");
   });
 
-  it("works for Devanagari, passing only through Devanagari letters", () => {
-    const a = graphemes("समय पर");
-    const b = graphemes("रद्द");
-    const mid = flapAt(a, b, 300).join("");
-    expect(mid).not.toMatch(/[A-Z]/);
+  it("works for Devanagari: each word is one tile and swaps whole, never spelling through letters", () => {
+    const a = units("समय पर");
+    const b = units("रद्द");
+    const allowed = new Set([...a, ...b, " "]);
+    for (let t = 0; t <= flipDuration(a, b); t += 20) for (const u of flapAt(a, b, t)) expect(allowed.has(u), u).toBe(true);
     expect(flapAt(a, b, flipDuration(a, b)).join("").trim()).toBe(b.join(""));
   });
 });

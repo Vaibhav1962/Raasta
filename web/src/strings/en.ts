@@ -316,6 +316,13 @@ export const en = {
     portalNote: "Note the Case ID the portal gives you. You need it for the next step.",
     portalFallback: "This opens {airline}'s grievance page, which carries the portal link.",
     unverifiedAirline: "We haven’t verified {airline}'s addresses. Look for them on the airline’s website.",
+    preview: {
+      badge: "Preview",
+      note: "This is a preview with a sample name. The letter is whole, and you can copy it, but nothing can be sent from here.",
+      name: "Name in the letter: {name} (a placeholder)",
+      sendOff: "Sending is off in preview",
+      copyNote: "Copy works. Paste it into your own email.",
+    },
   },
   evidence: {
     title: "Evidence",

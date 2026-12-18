@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { deviceToday, extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
 import { departureRows, rowForSample, statusOf, summarize, type StatusKey } from "../lib/departures";
-import { flipDuration, graphemes, prefersReducedMotion } from "../lib/flap";
+import { flipDuration, prefersReducedMotion, units } from "../lib/flap";
 import { fill, fmtRupees } from "../lib/format";
 import { defaultRules } from "../../../rules";
 import { SAMPLES_ID, runSample, sampleList, type Sample } from "../lib/samples";
@@ -82,7 +82,7 @@ export function Start() {
       go();
       return;
     }
-    await new Promise((r) => window.setTimeout(r, flips ? flipDuration(graphemes("ON TIME"), graphemes("CANCELLED")) + 300 : 300));
+    await new Promise((r) => window.setTimeout(r, flips ? flipDuration(units(s.board.status[statuses[row.id] ?? row.status].toLocaleUpperCase("en")), units(s.board.status[status].toLocaleUpperCase("en"))) + 300 : 300));
     if (!alive.current) return;
     const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
     if (!doc.startViewTransition) {

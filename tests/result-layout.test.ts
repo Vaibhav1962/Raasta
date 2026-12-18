@@ -15,7 +15,7 @@ const at = (needle: string | RegExp) => {
 
 describe("result screen order", () => {
   it("is pass, Do this now, the claim and reply cards, What applies, Why, Evidence", () => {
-    const order = [at('className="ticket"'), at('<section className="donow"'), at('className="nextcards"'), at('<Fold id="applies"'), at('<Fold id="why"'), at('<Fold id="evidence"')];
+    const order = [at('className="ticket"'), at('<section className="donow"'), at("<ClaimPreview />"), at('className="nextcards"'), at('<Fold id="applies"'), at('<Fold id="why"'), at('<Fold id="evidence"')];
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 

@@ -575,3 +575,30 @@ html[lang="hi"] .fold__title {
   display: grid;
   gap: 0;
 }
+
+/* ---- The claim letter, in preview, on a sample result ---- */
+.claimpreview {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.claimpreview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+
+.claimpreview__head .section-title {
+  margin: 0;
+}
+
+.claimpreview__badge {
+  padding: var(--s-1) var(--s-3);
+  background: var(--night);
+  color: var(--sodium);
+  font-size: var(--t-small);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

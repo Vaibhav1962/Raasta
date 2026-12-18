@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import type { BoardLine } from "../lib/boardLines";
+import { isWordUnit, units } from "../lib/flap";
 
 interface Props {
   lines: BoardLine[];
@@ -17,11 +18,8 @@ interface Props {
   className?: string;
 }
 
-const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
-const graphemes = (text: string): string[] => (segmenter ? Array.from(segmenter.segment(text), (x) => x.segment) : Array.from(text));
-
 /**
- * A departures board: one tile per character, in words so a long line wraps between words.
+ * A departures board: one tile per character, in words so a long line wraps between words. A Devanagari word is one tile, so its conjuncts stay joined (lib/flap.ts, units).
  * The tiles are decoration: a screen reader gets the same words as plain text. A flip happens only
  * when a tap changes `flipKey`, never when the page loads, and not at all when the person has asked for less motion.
  */
@@ -57,10 +55,10 @@ export function Board({ lines, variant = "dark", size = "card", heading, corner,
               .filter(Boolean)
               .map((word, wi) => (
                 <span key={wi} className="board__word">
-                  {graphemes(word).map((g, gi) => {
+                  {units(word).map((g, gi) => {
                     const i = index++;
                     return (
-                      <span key={`${flips}-${gi}`} className="board__tile" style={{ ["--i" as string]: i }}>
+                      <span key={`${flips}-${gi}`} className={`board__tile${isWordUnit(g) ? " board__tile--word" : ""}`} style={{ ["--i" as string]: i }}>
                         {g}
                       </span>
                     );

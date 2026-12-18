@@ -3,8 +3,8 @@ import { flushSync } from "react-dom";
 import { Navigate, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { cellsFromForm, statusOf, summarize, type StatusKey } from "../lib/departures";
 import { passTiles } from "../lib/boardLines";
-import { flipDuration, graphemes, prefersReducedMotion } from "../lib/flap";
-import { fill, fmtDate, fmtTime } from "../lib/format";
+import { flipDuration, prefersReducedMotion, units } from "../lib/flap";
+import { fill, fmtDate, fmtTime, keepTogether } from "../lib/format";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
@@ -20,6 +20,7 @@ import { AmountChart } from "../ui/AmountChart";
 import { Pass } from "../ui/Pass";
 import { FlightRow } from "../ui/Departures";
 import { Fold } from "../ui/Fold";
+import { ClaimPreview } from "../ui/ClaimPreview";
 import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
 
@@ -52,7 +53,7 @@ export function Result() {
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
     if (entrance === "flip") {
       at(250, () => setShown(finalStatus));
-      const open = 250 + flipDuration(graphemes("ON TIME"), graphemes("CANCELLED")) + 200;
+      const open = 250 + flipDuration(units(s.board.status.on_time.toLocaleUpperCase("en")), units(s.board.status[finalStatus ?? "cancelled"].toLocaleUpperCase("en"))) + 200;
       at(open, () => setStage("open"));
       at(open + 520, () => setStage("settled"));
     } else if (entrance === "board") {
@@ -129,7 +130,7 @@ export function Result() {
             .map((x, i) => (
               <li key={i}>
                 <span className="owed-row__title">{x.title}</span>
-                <span className="owed-row__status">{x.statusLine}</span>
+                <span className="owed-row__status">{keepTogether(x.statusLine)}</span>
               </li>
             ))}
         </ul>
@@ -142,7 +143,7 @@ export function Result() {
                 <li key={i}>
                   <span className="changebox__when">{c.when}</span>
                   <span className="owed-row__title">{c.title}</span>
-                  <span className="owed-row__status">{c.statusLine}</span>
+                  <span className="owed-row__status">{keepTogether(c.statusLine)}</span>
                   <span className="owed-row__cite">{c.cite}</span>
                 </li>
               ))}
@@ -174,7 +175,7 @@ export function Result() {
         )}
         <h1>{fill(s.result.titleFlight, { flight: stub.flight })}</h1>
         <p className="result__sub">{subtitle}</p>
-        {sentence && <p className="result__sentence">{sentence}</p>}
+        {sentence && <p className="result__sentence">{keepTogether(sentence)}</p>}
       </header>
 
       {/* The flight's row, as on the board, and under it the pass (or why nothing is owed) opening out of it. */}
@@ -202,7 +203,7 @@ export function Result() {
         </div>
       </div>
       {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
-      {view.passNote && view.tone === "none" && <p className="result-lead">{view.passNote}</p>}
+      {view.passNote && view.tone === "none" && <p className="result-lead">{keepTogether(view.passNote)}</p>}
 
       {/* What to do first. Which steps show comes from the engine's outcome (lib/doNow.ts). */}
       {steps.length > 0 && (
@@ -228,9 +229,9 @@ export function Result() {
                     {s.result.doNow[st.id].title}
                   </p>
                 </div>
-                {st.id === "refund" && <p>{fill(s.result.doNow.refund.body, { options: st.title })}</p>}
-                {st.id === "card" && <p>{s.result.doNow.card.body}</p>}
-                {st.id === "reason" && <p>{s.result.doNow.reason.body}</p>}
+                {st.id === "refund" && <p>{keepTogether(fill(s.result.doNow.refund.body, { options: st.title }))}</p>}
+                {st.id === "card" && <p>{keepTogether(s.result.doNow.card.body)}</p>}
+                {st.id === "reason" && <p>{keepTogether(s.result.doNow.reason.body)}</p>}
                 <div className="donow__foot">
                   {st.id === "card" && (
                     <Button type="button" variant="secondary" className="btn--auto" onClick={openCounter}>
@@ -249,6 +250,9 @@ export function Result() {
           </ol>
         </section>
       )}
+
+      {/* A sample has no letter to send, so it shows the letter as a preview, directly after Do this now. */}
+      {sample && !nothingOwed && <ClaimPreview />}
 
       <div className="nextcards">
         {!sample && (
@@ -282,7 +286,7 @@ export function Result() {
                   <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
                     <span className="tap__text">
                       <span className="owed-row__title">{r.title}</span>
-                      <span className="owed-row__status">{r.statusLine}</span>
+                      <span className="owed-row__status">{keepTogether(r.statusLine)}</span>
                     </span>
                     <span className="para para--dark">{r.cite}</span>
                     <span className="tap__go">
@@ -308,7 +312,7 @@ export function Result() {
               return (
                 <li key={key}>
                   <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
-                    <span className="tap__text">{w}</span>
+                    <span className="tap__text">{keepTogether(w)}</span>
                     <span className="tap__go">
                       <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
                       <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
