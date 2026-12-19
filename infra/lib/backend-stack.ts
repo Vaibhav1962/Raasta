@@ -11,6 +11,7 @@ import { Code, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambd
 import { CfnSchedule } from "aws-cdk-lib/aws-scheduler";
 import type { Construct } from "constructs";
 import { bundleHandler } from "./bundle";
+import { addDashboard } from "./dashboard";
 import { addPublicUrl, functionRole } from "./function-url";
 
 /** The settings every function shares. */
@@ -111,5 +112,8 @@ export class BackendStack extends Stack {
     const status = nodeFunction(this, "RuleStatus", "rule-status.ts", { environment: { TABLE_NAME: watchTable.tableName } });
     status.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem"], resources: [watchTable.tableArn] }));
     new CfnOutput(this, "RuleStatusEndpoint", { value: addPublicUrl(this, "RuleStatus", status, ["GET"]) });
+
+    // One dashboard, "Raasta": built-in Lambda metrics plus the two counters /decide writes. No new function or permission.
+    addDashboard(this, { decide, audio, create, read, watch, status });
   }
 }

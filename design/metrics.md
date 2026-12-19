@@ -1,6 +1,18 @@
-# CloudWatch metrics: design (not built)
+# CloudWatch metrics
 
-Status: design only, written 18 Dec 2026. Nothing below is deployed.
+Status: built 19 Dec 2026 as decided: the `Decisions` and `BadRequests` counters from one log line in `/decide`, and one dashboard. The deploy status is in the build report, not here. Not built, by decision: the browser `Beacon` endpoint, a `Sample` flag, the watcher's `RuleChanged` / `RuleCheckFailed` metrics and any alarm.
+
+## What was built, and where it differs from the design below
+- `backend/metrics.ts`: the two closed lists, `caseOf(decision)`, `emfLine()` (refuses any value not on a list) and `recordMetric()` (one `console.log` of that line). `backend/decide.ts` counts every 200 by case and every 400 or 413 by kind; a 405 (wrong method) is not a bad request and is not counted. What `/decide` returns is unchanged, and the existing tests that compare it with the browser engine still pass.
+- **`Case` has twelve values, not eleven.** The design had no value for a late cancellation where cash is plainly owed, so `cancel_cash_owed` was added. With the shipped rules file it **cannot occur**: `cause_phrases.airline_caused` is empty, so a late cancellation is either outside the airline's control or unclear. It is on the list so `caseOf` stays total if a phrase is ever added; the tests reach it with a copy of the rules that has one phrase.
+- Delay: `delay_excused` if any line is the excused rule; otherwise `delay_open` if something is owed or conditional; otherwise `delay_not_yet` (which also covers "not checked in on time", where nothing is owed).
+- `BadRequests.Kind` has the six values in the design. Every refusal in `decide.ts` names its kind in the code, and a test fails if one names something not on the list or if a list value is never produced. A number that JSON turns into infinity (`1e999`) is `wrong_type`.
+- `infra/lib/dashboard.ts`: one dashboard named `Raasta`: traffic per function; `/decide` 4xx, 5xx and p95 latency; decisions per day by case (stacked); bad requests by kind; errors and throttles for all six functions. It has no panel for the watcher's metrics (there are none). A test keeps its lists equal to the code's.
+- **No new IAM.** The Decide role still has no policy statement beyond its log group; a test checks it.
+- Tests: `tests/metrics.test.ts` (each case reached by a real set of facts; every sample, replay and 1,500 random fact sets give a value on the list; 60 random runs through the handler find none of the typed text in the line; a non-JSON body gives one line with only `Kind`; nothing is logged for a 405 or when no counter is passed).
+
+---
+
 
 ## The rule
 A counter may only be a count of something from a **closed list written in the code**. Never a value a person typed, never an identifier, never a time or an amount.
