@@ -8,6 +8,12 @@ import type { Outcome } from "../../../rules";
 /** A fog case is one where the engine matched the word "fog" in the reason the airline gave. */
 export const isFogCase = (o: Outcome): boolean => o.derived.cause.matched.some((m) => /\bfog\b/i.test(m.phrase));
 
+/**
+ * A weather case: the reason the airline gave matched "weather", "fog" or "meteorological conditions". It decides only
+ * whether the weather report is shown as evidence; it is read from the outcome and changes nothing in it.
+ */
+export const isWeatherCase = (o: Outcome): boolean => o.derived.cause.matched.some((m) => /\b(fog|weather|meteorological conditions)\b/i.test(m.phrase));
+
 /** "17 Dec 2026, 19:30 IST" and "14:00 UTC" for one instant. */
 export function fmtIstUtc(iso: string, lang: "en" | "hi"): { ist: string; utc: string } {
   const d = new Date(iso);
@@ -16,7 +22,7 @@ export function fmtIstUtc(iso: string, lang: "en" | "hi"): { ist: string; utc: s
   return { ist: `${ist} IST`, utc: `${utc} UTC` };
 }
 
-export const WEATHER_SOURCE = { name: "NOAA Aviation Weather Center", url: (icao: string) => `https://aviationweather.gov/data/metar/?ids=${icao}` };
+export const WEATHER_SOURCE = { name: "aviationweather.gov (NOAA/NWS)", url: (icao: string) => `https://aviationweather.gov/data/metar/?ids=${icao}` };
 
 /**
  * Whether this build has a weather lookup. In development it is the dev server's own /api/metar (web/metar-proxy.ts); on
@@ -66,6 +72,29 @@ export function readVisibility(raw: string): Visibility {
   return { kind: "none" };
 }
 
+const PHENOMENA: Record<string, string> = {
+  DZ: "drizzle", RA: "rain", SN: "snow", SG: "snow grains", IC: "ice crystals", PL: "ice pellets", GR: "hail", GS: "small hail", UP: "unknown precipitation",
+  BR: "mist", FG: "fog", FU: "smoke", VA: "volcanic ash", DU: "dust", SA: "sand", HZ: "haze", PY: "spray", PO: "dust whirls", SQ: "squalls", FC: "funnel cloud", SS: "sandstorm", DS: "duststorm",
+};
+const DESCRIPTORS: Record<string, string> = { MI: "shallow", PR: "partial", BC: "patches of", DR: "low drifting", BL: "blowing", SH: "showers of", TS: "thunderstorm with", FZ: "freezing" };
+
+/**
+ * The present-weather groups of a raw METAR, as plain words ("-RA" is "light rain", "BCFG" is "patches of fog"), in the
+ * order printed. Only the groups between the visibility and the cloud are read; remarks are ignored. A group it does not
+ * know is left out, so the raw report above it stays the thing to check. An empty list means the report prints none.
+ */
+export function presentWeather(raw: string): string[] {
+  const out: string[] = [];
+  for (const tok of raw.split(/\bRMK\b/)[0]!.trim().split(/\s+/)) {
+    const m = /^([-+]?)(VC)?(MI|PR|BC|DR|BL|SH|TS|FZ)?((?:DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PY|PO|SQ|FC|SS|DS)+)$/.exec(tok);
+    if (!m) continue;
+    const what = m[4]!.match(/../g)!.map((c) => PHENOMENA[c]!).join(" and ");
+    const words = [m[1] === "-" ? "light" : m[1] === "+" ? "heavy" : "", m[2] ? "nearby" : "", m[3] ? DESCRIPTORS[m[3]]! : "", what].filter(Boolean);
+    out.push(words.join(" "));
+  }
+  return out;
+}
+
 export interface MetarRow {
   icaoId: string;
   name: string;
@@ -80,7 +109,9 @@ export interface WeatherEvidence {
   raw: string;
   observedAt: string;
   visibility: Visibility;
-  /** "at_departure": the newest report at or before the scheduled departure. "latest": the newest report there is. */
+  /** The present-weather groups of the report in words (see presentWeather); empty when it prints none. */
+  weather: string[];
+  /** "at_departure": the report nearest the scheduled departure. "latest": the newest report there is. */
   basis: "at_departure" | "latest";
   fetchedAt: string;
 }
@@ -95,12 +126,16 @@ export function departureMs(localIso: string): number {
   return m ? Date.parse(`${m[1]}T${m[2]}:00+05:30`) : NaN;
 }
 
-/** The newest report at or before `atMs`; with no target, the newest report. */
+/** The report nearest `atMs` (the earlier one when two are equally near); with no target, the newest report. */
 export function pickReport(rows: MetarRow[], atMs: number | null): MetarRow | null {
-  const ok = rows.filter((r) => typeof r.rawOb === "string" && typeof r.obsTime === "number" && (atMs === null || r.obsTime * 1000 <= atMs));
-  ok.sort((a, b) => b.obsTime - a.obsTime);
-  return ok[0] ?? null;
+  const ok = rows.filter((r) => typeof r.rawOb === "string" && typeof r.obsTime === "number");
+  if (atMs === null) return ok.sort((a, b) => b.obsTime - a.obsTime)[0] ?? null;
+  const gap = (r: MetarRow) => Math.abs(r.obsTime * 1000 - atMs);
+  return ok.sort((a, b) => gap(a) - gap(b) || a.obsTime - b.obsTime)[0] ?? null;
 }
+
+/** Reports are hourly or half-hourly: one more hour after the scheduled time is enough to find a report just after it. */
+export const AFTER_MS = 3_600_000;
 
 interface FetchArgs {
   icao: string | undefined;
@@ -119,7 +154,12 @@ export async function fetchWeather({ icao, dep, now = new Date(), fetchImpl = fe
   if (!future && now.getTime() - depMs > ARCHIVE_DAYS * 86_400_000) return { ok: false, why: "too_old" };
 
   const q = new URLSearchParams({ ids: icao, hours: "3" });
-  if (!future) q.set("date", new Date(depMs).toISOString().replace(/\.\d{3}Z$/, "Z"));
+  const iso = (ms: number) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
+  if (!future) {
+    // The window ends an hour after the scheduled time (not after now), so the nearest report can be one just after it.
+    q.set("date", iso(Math.min(depMs + AFTER_MS, now.getTime())));
+    q.set("at", iso(depMs));
+  }
   let rows: MetarRow[];
   try {
     const res = await fetchImpl(`${metarEndpoint()}${metarEndpoint().includes("?") ? "&" : "?"}${q}`);
@@ -139,6 +179,7 @@ export async function fetchWeather({ icao, dep, now = new Date(), fetchImpl = fe
       raw: hit.rawOb,
       observedAt: new Date(hit.obsTime * 1000).toISOString(),
       visibility: readVisibility(hit.rawOb),
+      weather: presentWeather(hit.rawOb),
       basis: future ? "latest" : "at_departure",
       fetchedAt: now.toISOString(),
     },

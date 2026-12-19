@@ -123,11 +123,11 @@ The hosted app is built by Amplify from `amplify.yml`. `design/hosted-checklist.
 
 ## Weather evidence
 
-For a fog case (the engine matched "fog" in the reason the airline gave) the result shows the departure airport's raw METAR, its source and issue time, and the visibility in metres read from that raw string, each as a labelled fact. It is evidence only: the module that fetches it (`web/src/lib/weather.ts`) is not imported by the rules engine, the result view, the counter card or any letter, and a test keeps it that way.
+When the reason the airline gave is weather or fog (the engine matched "weather", "fog" or "meteorological conditions", in English, Hindi or Hinglish), the result shows the departure airport's raw METAR nearest the scheduled departure, its issue time, the visibility in metres read from that raw string and the present-weather groups in words, each as a labelled fact, **credited to aviationweather.gov (NOAA/NWS)**. It is evidence only: the module that fetches it (`web/src/lib/weather.ts`) is not imported by the rules engine, the result view, the counter card or any letter, and tests keep it that way.
 
 - Source: NOAA Aviation Weather Center (aviationweather.gov). It sends no CORS header, so the page asks this app's own `/api/metar`, which `web/metar-proxy.ts` forwards: only a four-letter airport code, an hour count and an optional date reach the service, and nothing about the passenger. It runs wherever the Vite dev server runs (dev and the Docker container). **The hosted build has no such route** (a static host cannot serve it), so there the weather block says "The weather lookup is not available in the hosted version" and makes no request, and the privacy screen leaves the lookup out as well, unless the small weather function in the backend stack (`backend/metar.ts`) is deployed and its address set as `VITE_METAR_URL`.
 - Airport codes: the `icao` fields in `data/iata.json`. Each was checked against the station name the service returns for it. Pune and Jodhpur have no report there, so they have no code and show no weather.
-- A flight that has not left shows the latest report and says so. A flight that has left shows the newest report at or before its scheduled departure. The service keeps 30 days; older flights say so.
+- A flight that has not left shows the latest report and says so. A flight that has left shows the report nearest its scheduled departure, before or after (the earlier when two are equally near). The service keeps 30 days; older flights say so.
 
 ## Docker
 

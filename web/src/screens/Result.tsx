@@ -7,7 +7,7 @@ import { flipDuration, prefersReducedMotion, units } from "../lib/flap";
 import { fill, fmtDate, fmtTime, keepTogether } from "../lib/format";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
-import { isFogCase } from "../lib/weather";
+import { isWeatherCase } from "../lib/weather";
 import { STEP_KIND, stepClausesVerified } from "../lib/doNow";
 import { decidingFacts, whatWouldChange } from "../lib/decides";
 import { CLAIM_KINDS } from "../lib/claimKind";
@@ -118,7 +118,7 @@ export function Result() {
   const clauseList = Object.values(defaultRules.clauses);
   const clauseTotal = clauseList.length;
   const verifiedCount = clauseList.filter((c) => c.verified).length;
-  const fog = isFogCase(decision);
+  const fog = isWeatherCase(decision); // the reason the airline gave is weather or fog: the report is shown as evidence
   const fromCode = codeForCity(form.from);
   const toCode = codeForCity(form.to);
   const listed = checkSnapshot({

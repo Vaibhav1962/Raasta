@@ -66,6 +66,10 @@ export function WeatherEvidence({ icao, dep, available = weatherLookupAvailable(
         <dd>{visText}</dd>
       </div>
       <div>
+        <dt>{w.present}</dt>
+        <dd lang="en">{e.weather.length ? e.weather.join(", ") : w.presentNone}</dd>
+      </div>
+      <div>
         <dt>{e.basis === "latest" ? w.basisLatest : w.basisDeparture}</dt>
       </div>
       <div>
@@ -79,6 +83,9 @@ export function WeatherEvidence({ icao, dep, available = weatherLookupAvailable(
       <div>
         <dt>{w.fetched}</dt>
         <dd>{`${fetched.ist}`}</dd>
+      </div>
+      <div>
+        <dt>{w.credit}</dt>
       </div>
     </dl>
   );

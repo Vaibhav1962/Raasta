@@ -8,7 +8,10 @@ import { upstreamFor as devUpstream } from "../web/metar-proxy";
 import { AIRPORTS, metarHandler, slim, UPSTREAM_TIMEOUT_MS, upstreamFor } from "../backend/metar";
 import { allowedOrigins } from "../infra/lib/origins";
 import { synthBackend } from "../infra/lib/synth";
-import { metarEndpoint, weatherLookupAvailable } from "../web/src/lib/weather";
+import { isWeatherCase, metarEndpoint, weatherLookupAvailable, WEATHER_SOURCE } from "../web/src/lib/weather";
+import { runMessage } from "../web/src/lib/pipeline";
+import { hi } from "../web/src/strings/hi";
+import { en } from "../web/src/strings/en";
 
 const NOW = new Date("2026-12-19T12:00:00Z");
 const get = (q: Record<string, string>, method = "GET") => ({ requestContext: { http: { method } }, queryStringParameters: q });
@@ -61,14 +64,27 @@ describe("what it answers", () => {
   it("GET only", async () => {
     for (const m of ["POST", "PUT", "DELETE", ""]) expect((await metarHandler(vi.fn() as unknown as typeof fetch)(get({ ids: "VIDP" }, m))).statusCode, m).toBe(405);
   });
-  it("four fields a report, for the airport asked about, and nothing the service added", async () => {
+  it("one report, for the airport asked about: the four fields, the visibility and the weather read from it, and nothing the service added", async () => {
     const body = JSON.stringify([row(), row({ icaoId: "VABB" }), row({ rawOb: 5 }), { not: "a report" }, null]);
     const out = await metarHandler((async () => new Response(body)) as unknown as typeof fetch, () => NOW)(get({ ids: "VIDP" }));
     expect(out.statusCode).toBe(200);
-    expect(JSON.parse(out.body)).toEqual([{ icaoId: "VIDP", name: "Delhi/Indira Gandhi Intl, DL, IN", rawOb: "VIDP 190600Z 00000KT 0200 FG", obsTime: 1_766_124_000 }]);
+    expect(JSON.parse(out.body)).toEqual([{ icaoId: "VIDP", name: "Delhi/Indira Gandhi Intl, DL, IN", rawOb: "VIDP 190600Z 00000KT 0200 FG", obsTime: 1_766_124_000, visibility: { kind: "metres", metres: 200 }, weather: ["fog"] }]);
     expect(out.headers["cache-control"]).toBe("public, max-age=60");
     expect(slim("not json", "VIDP")).toEqual([]);
     expect(slim('{"a":1}', "VIDP")).toEqual([]);
+  });
+  it("with the scheduled time (at), the report nearest it, before or after; without it, the newest", async () => {
+    const t0 = NOW.getTime() / 1000 - 7200; // two hours before the (fixed) clock
+    const rows = [row({ obsTime: t0 }), row({ obsTime: t0 + 1800, rawOb: "VIDP 190630Z 00000KT 0400 FG" }), row({ obsTime: t0 + 3600, rawOb: "VIDP 190700Z 00000KT 0800 BR" })];
+    const call = async (q: Record<string, string>) => JSON.parse((await metarHandler((async () => new Response(JSON.stringify(rows))) as unknown as typeof fetch, () => NOW)(get({ ids: "VIDP", ...q }))).body)[0];
+    const iso = (s: number) => new Date(s * 1000).toISOString().replace(/\.\d{3}Z$/, "Z");
+    expect((await call({ at: iso(t0 + 1700) })).obsTime).toBe(t0 + 1800); // a report just after the scheduled time is nearer than one well before it
+    expect((await call({ at: iso(t0 + 100) })).obsTime).toBe(t0);
+    expect((await call({ at: iso(t0 + 3000) })).weather).toEqual(["mist"]);
+    expect((await call({})).obsTime).toBe(t0 + 3600);
+  });
+  it("an at that is not a UTC time, is older than 30 days or is a day ahead is refused", async () => {
+    for (const at of ["2026-12-18", "soon", "2026-11-01T00:00:00Z", "2026-12-21T12:00:00Z"]) expect((await metarHandler(vi.fn() as unknown as typeof fetch, () => NOW)(get({ ids: "VIDP", at }))).statusCode, at).toBe(400);
   });
   it("a service that fails, answers badly or hangs is a plain 502 with no detail, and nothing is logged", async () => {
     const log = vi.spyOn(console, "log");
@@ -144,5 +160,42 @@ describe("evidence only: nothing that decides an amount can read it", () => {
   it("what the weather function returns is not an input of the engine: the engine's facts have no weather field", () => {
     const facts = readFileSync("rules/types.ts", "utf8");
     expect(facts).not.toMatch(/weather|metar|visibility|rawOb/i);
+  });
+});
+
+describe("the weather block: shown when the reason is weather or fog, credited, and never part of a decision", () => {
+  const ctx = { arrival: "2026-12-21T09:00", told: "2026-12-20T10:00", contact: "yes" as const, checkedIn: "yes" as const };
+  const today = { y: 2026, m: 12, d: 19 };
+  const decide = (reason: string) => {
+    const r = runMessage(`IndiGo: Flight 6E 1101 DEL-BOM on 21 Dec, scheduled 02:10, is cancelled due to ${reason}.`, today, ctx);
+    if (r.decision.status !== "ok") throw new Error("not ok");
+    return r.decision;
+  };
+  it("weather, fog, meteorological conditions, and the same in Hindi and Hinglish, are weather cases; other reasons are not", () => {
+    for (const r of ["bad weather", "dense fog", "meteorological conditions", "kharab mausam", "घने कोहरे", "मौसम खराब"]) expect(isWeatherCase(decide(r)), r).toBe(true);
+    for (const r of ["operational reasons", "technical reasons", "crew shortage", "air traffic control"]) expect(isWeatherCase(decide(r)), r).toBe(false);
+  });
+  it("is credited to aviationweather.gov (NOAA/NWS), in both languages, on the block itself", () => {
+    expect(WEATHER_SOURCE.name).toBe("aviationweather.gov (NOAA/NWS)");
+    expect(en.evidence.weather.credit).toMatch(/aviationweather\.gov/);
+    expect(en.evidence.weather.credit).toMatch(/NOAA/);
+    expect(en.evidence.weather.credit).toMatch(/NWS|National Weather Service/);
+    expect(hi.evidence.weather.credit).toMatch(/aviationweather\.gov/);
+    expect(readFileSync("web/src/ui/Evidence.tsx", "utf8")).toContain("{w.credit}");
+    expect(readFileSync("web/src/ui/Evidence.tsx", "utf8")).toContain("WEATHER_SOURCE.name");
+  });
+  it("the decision is the same object with or without weather: it is read from, never written to, and nothing downstream takes a report", () => {
+    const d = decide("dense fog");
+    const before = JSON.stringify(d);
+    isWeatherCase(d);
+    expect(JSON.stringify(d)).toBe(before);
+    // the evidence component and the fetch take an airport and a time, never an outcome or an amount
+    const ev = readFileSync("web/src/ui/Evidence.tsx", "utf8");
+    expect(ev).toMatch(/interface Props \{\s*\/\*\*[^*]*\*\/\s*icao: string \| undefined;\s*\/\*\*[^*]*\*\/\s*dep: string;\s*\/\*\*[^*]*\*\/\s*available\?: boolean;\s*\}/);
+    expect(readFileSync("web/src/screens/Result.tsx", "utf8")).toMatch(/<WeatherEvidence icao=\{icaoForCode\(fromCode\)\} dep=\{form\.dep\} \/>/);
+    // no amount, letter, card or description module imports anything that holds a report
+    for (const f of ["letter", "card", "describe", "doNow", "escalation", "reasonRequest", "decides", "form", "pipeline"]) {
+      expect(readFileSync(`web/src/lib/${f}.ts`, "utf8"), f).not.toMatch(/from "\.\/weather"|presentWeather|readVisibility|fetchWeather|rawOb/);
+    }
   });
 });
