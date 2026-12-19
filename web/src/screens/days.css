@@ -34,7 +34,6 @@
 }
 
 .day-row__title {
-  font-family: var(--font-heading);
   font-weight: 800;
 }
 
@@ -90,22 +89,39 @@
 .replay-row {
   display: grid;
   gap: var(--s-4);
-  padding: var(--s-5);
-  background: var(--white);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  padding: var(--s-5) 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .replay-row__who {
   display: grid;
-  gap: var(--s-1);
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-4);
   align-content: start;
+  align-items: start;
+}
+
+/* A numbered orange disc: passengers are examples, so they have a number, not an invented name. */
+.replay-row__avatar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--sodium);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.replay-row__text {
+  display: grid;
+  gap: var(--s-1);
   justify-items: start;
 }
 
 .replay-row__title {
-  font-family: var(--font-heading);
   font-size: var(--t-section);
+  font-weight: 800;
 }
 
 .replay-row__says {

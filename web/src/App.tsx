@@ -11,6 +11,7 @@ import { DayReplay, DaysList } from "./screens/Days";
 import { Followup } from "./screens/Followup";
 import { HowItDecides } from "./screens/HowItDecides";
 import { Result } from "./screens/Result";
+import { Paste } from "./screens/Paste";
 import { Start } from "./screens/Start";
 import { Shell } from "./ui/Shell";
 
@@ -23,6 +24,7 @@ export function App() {
           <Routes>
             <Route element={<Shell />}>
               <Route path="/" element={<Start />} />
+              <Route path="/paste" element={<Paste />} />
               <Route path="/check" element={<Confirm />} />
               <Route path="/result" element={<Result />} />
               <Route path="/card" element={<Counter />} />

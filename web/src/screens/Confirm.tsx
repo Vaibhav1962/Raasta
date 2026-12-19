@@ -26,7 +26,7 @@ export function Confirm() {
   const { decision } = useEvaluation();
   const probs = useMemo(() => problems(decision, form), [decision, form]);
 
-  if (!parsed) return <Navigate to="/" replace />;
+  if (!parsed) return <Navigate to="/paste" replace />;
 
   // The live answer: the same view the result screen builds, from the same engine, as the fields change.
   const live = decision.status === "ok" ? describeOutcome(decision, lang, s, defaultRules) : null;

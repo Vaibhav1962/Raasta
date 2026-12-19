@@ -55,7 +55,7 @@ export function ReplyReader() {
   const ctx = useMemo<ReplyContext | null>(() => (input ? { input, next, docs } : null), [input, next, docs]);
   const followUp = useMemo(() => (reading && ctx ? buildFollowUp(reading.cases.map((c) => c.id), ctx) : null), [reading, ctx]);
 
-  if (!parsed) return <Navigate to="/" replace />;
+  if (!parsed) return <Navigate to="/paste" replace />;
   if (decision.status !== "ok" || !input || !ctx) return <Navigate to="/check" replace />;
 
   const view = describeOutcome(decision, lang, s, defaultRules);

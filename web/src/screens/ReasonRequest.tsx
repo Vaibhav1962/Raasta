@@ -28,7 +28,7 @@ export function ReasonRequest() {
   );
   const chosen = useMemo(() => (input ? chooseReasonRequest(input) : null), [input]);
 
-  if (!parsed) return <Navigate to="/" replace />;
+  if (!parsed) return <Navigate to="/paste" replace />;
   if (!input || !chosen) return <Navigate to="/result" replace />;
 
   const entry = airlineEntry(form.airline);

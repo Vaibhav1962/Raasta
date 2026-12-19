@@ -1,7 +1,17 @@
 import { Board } from "./Board";
 import type { ResultView } from "../lib/describe";
-import { notchPath } from "../lib/notch";
 import { keepTogether } from "../lib/format";
+
+/** The stub's barcode is decoration: bars of fixed widths, the same on every pass. It encodes nothing. */
+const BARS: Array<[number, number]> = (() => {
+  const widths = [2, 1, 3, 1, 2, 2, 1, 3, 2, 1, 1, 3, 2, 1, 2, 3, 1, 1, 2, 3, 1, 2, 2, 1, 3, 1, 2, 1, 3, 2];
+  let x = 0;
+  return widths.map((w, i) => {
+    const bar: [number, number] = [x, w];
+    x += w + (i % 3 === 0 ? 2 : 1) + 1;
+    return bar;
+  });
+})();
 
 export interface Stub {
   flight: string;
@@ -41,22 +51,15 @@ export function Pass({ view, stub, labels, tiles, tearing, stacked, show, titleI
   const spoken = [tileWords, view.passCondition, view.passNote].filter(Boolean).join(". ");
   return (
     <section className={`pass pass--${view.tone}${tearing ? " pass--torn" : ""}${stacked ? " pass--stacked" : ""}`} aria-labelledby={titleId}>
-      <svg className="pass__defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <clipPath id="stub-notch-top" clipPathUnits="objectBoundingBox">
-            <path d={notchPath("top", 22, 0.05)} />
-          </clipPath>
-          <clipPath id="stub-notch-left" clipPathUnits="objectBoundingBox">
-            <path d={notchPath("left", 12, 0.04)} />
-          </clipPath>
-        </defs>
-      </svg>
       <div className="pass__main">
-        {kicker && <p className="pass__kicker">{kicker}</p>}
+        <p className="pass__kicker">
+          <span>{kicker}</span>
+          <span>{stub.flight}</span>
+        </p>
         <p className="visually-hidden" id={titleId}>
           {spoken}
         </p>
-        <Board variant="light" size="card" lines={tiles} label={tileWords} />
+        <Board variant="dark" size="card" lines={tiles} label={tileWords} />
         {/* The words, in full and in plain type. A conditional amount sits directly above its condition. */}
         {view.passCondition && <p className="pass__words">{keepTogether(view.passCondition)}</p>}
         {view.passNote && !grey && <p className="pass__words">{keepTogether(view.passNote)}</p>}
@@ -69,11 +72,11 @@ export function Pass({ view, stub, labels, tiles, tearing, stacked, show, titleI
         )}
       </div>
       <div className="pass__stub">
-        <p className="pass__plane" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" focusable="false">
-            <path d="M21 15.5v-1.7L13.5 9V4.2a1.5 1.5 0 0 0-3 0V9L3 13.8v1.7l7.5-2.2v4.1L8.7 18.8v1.4L12 19.3l3.3.9v-1.4l-1.8-1.4v-4.1z" fill="currentColor" />
-          </svg>
-        </p>
+        <svg className="pass__barcode" viewBox="0 0 120 40" width="120" height="40" aria-hidden="true" focusable="false">
+          {BARS.map(([x, w]) => (
+            <rect key={x} x={x} y="0" width={w} height="40" fill="currentColor" />
+          ))}
+        </svg>
         <p className="pass__flight">{stub.flight}</p>
         <p className="pass__route">{stub.route}</p>
         <p className="pass__when">

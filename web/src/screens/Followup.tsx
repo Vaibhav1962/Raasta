@@ -98,7 +98,7 @@ export function Followup() {
   };
 
   // Every hook has run by here, so these redirects are safe.
-  if (!parsed) return <Navigate to="/" replace />;
+  if (!parsed) return <Navigate to="/paste" replace />;
   if (sample) return <Navigate to="/result" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
   if (!ladder.sent.customer_care) return <Navigate to="/claim" replace />;

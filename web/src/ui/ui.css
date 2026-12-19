@@ -28,11 +28,6 @@
   background: var(--paper);
 }
 
-.top--dark {
-  background: var(--night);
-  color: var(--paper);
-}
-
 .top__in {
   display: flex;
   align-items: center;
@@ -55,26 +50,14 @@
 }
 
 .logo__mark {
-  display: grid;
-  place-items: center;
+  flex: none;
   width: 36px;
   height: 36px;
-  border-radius: 0;
-  background: var(--night);
-  color: var(--sodium);
-  font-family: var(--font-heading);
-  font-weight: 800;
-  font-size: 18px;
-  line-height: 1;
-}
-
-.top--dark .logo__mark {
-  background: var(--night-raised);
 }
 
 .logo__name {
   font-family: var(--font-heading);
-  font-weight: 800;
+  font-weight: 700;
   font-size: var(--t-wordmark);
 }
 
@@ -89,28 +72,28 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
-  font-weight: 600;
+  font-weight: 500;
+  color: var(--haze);
   text-decoration: none;
 }
 
 .top__link:hover,
 .top__link[aria-current="page"] {
+  color: var(--night);
   text-decoration: underline;
   text-underline-offset: 6px;
   text-decoration-color: var(--sodium);
   text-decoration-thickness: 2px;
 }
 
-/* The language switch: two segments in a pill, the active one filled with Sodium. */
+/* The language switch: two segments in a pill, the active one filled with the ink. */
 .lang-switch {
   display: inline-flex;
-  padding: 2px;
-  border: 1.5px solid var(--hairline-strong);
+  padding: 3px;
+  background: var(--white);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-pill);
-}
-
-.top--dark .lang-switch {
-  border-color: var(--hairline-on-night);
+  box-shadow: var(--shadow-soft);
 }
 
 .lang-switch__opt {
@@ -125,8 +108,84 @@
 }
 
 .lang-switch__opt[aria-pressed="true"] {
+  background: var(--night);
+  color: var(--paper);
+}
+
+/* ---- The five-step progress line under the header: Paste, Confirm, Your pass, Letter, Track ---- */
+.stepper {
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: 0 var(--s-4) var(--s-2);
+}
+
+.stepper ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stepper__step {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--haze);
+  font-size: var(--t-small);
+  font-weight: 500;
+}
+
+.stepper__step:not(:last-child)::after {
+  content: "";
+  width: 22px;
+  height: 1.5px;
+  margin-inline: var(--s-2);
+  background: var(--hairline-strong);
+}
+
+.stepper__n {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: 50%;
+  background: var(--white);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.stepper__step--done .stepper__n {
   background: var(--sodium);
+  border-color: var(--sodium);
   color: var(--night);
+}
+
+.stepper__step--now {
+  color: var(--night);
+  font-weight: 700;
+}
+
+.stepper__step--now .stepper__n {
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--paper);
+}
+
+@media (max-width: 640px) {
+  /* Room is short on a phone: the current step keeps its name, the others show their number. */
+  .stepper__step:not(.stepper__step--now) .stepper__name {
+    display: none;
+  }
+
+  .stepper__step:not(:last-child)::after {
+    width: 12px;
+    margin-inline: var(--s-1);
+  }
 }
 
 /* Back: a quiet link above the screen's title. */
@@ -185,20 +244,30 @@
   padding: var(--s-3) var(--s-5);
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--night);
-  font-weight: 700;
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
 }
 
+/* The main action is the ink; the orange one marks the step that moves the claim on. */
 .btn--primary {
+  box-shadow: var(--shadow-soft);
+  background: var(--night);
+  border-color: var(--night);
+  color: var(--paper);
+}
+
+.btn--accent {
+  box-shadow: var(--shadow-soft);
   background: var(--sodium);
   border-color: var(--sodium);
   color: var(--night);
 }
 
 .btn--secondary {
-  background: transparent;
+  background: var(--white);
+  border-color: var(--hairline-strong);
   color: var(--night);
 }
 
@@ -215,6 +284,7 @@
 .btn:disabled {
   background: transparent;
   border-color: var(--hairline);
+  box-shadow: none;
   color: var(--night);
   opacity: 0.5;
   cursor: not-allowed;
@@ -247,14 +317,14 @@
   display: block;
   width: 100%;
   padding: var(--s-4);
-  background: var(--white);
-  border: 1.5px solid var(--hairline-strong);
+  background: var(--paper);
+  border: 1.5px solid transparent;
   border-radius: var(--radius-lg);
   line-height: 1.55;
 }
 
 .field-text:focus {
-  border-color: var(--night);
+  border-color: var(--hairline-strong);
 }
 
 textarea.field-text {

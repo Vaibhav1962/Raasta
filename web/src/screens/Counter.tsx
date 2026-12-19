@@ -79,7 +79,7 @@ export function Counter() {
     doc.startViewTransition(() => flushSync(() => navigate("/result", { state: { from: "card" } })));
   }
 
-  if (!parsed) return <Navigate to="/" replace />;
+  if (!parsed) return <Navigate to="/paste" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
   const flight = form.flightNumber.trim() || form.airline.trim();

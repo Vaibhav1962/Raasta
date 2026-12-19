@@ -83,7 +83,7 @@ export function Result() {
     }, 400);
   }
 
-  if (!parsed) return <Navigate to="/" replace />;
+  if (!parsed) return <Navigate to="/paste" replace />;
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
   const { view, steps, nothingOwed } = summarize(form, decision, lang, s);

@@ -1,4 +1,4 @@
-/* The letter reads as a document: Martel at a small size, on a white sheet. */
+/* The letter reads as a document: body type at a reading size, on a cream sheet. */
 .letterview {
   display: grid;
   gap: var(--s-5);
@@ -11,7 +11,6 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
   background: var(--white);
-  font-family: var(--font-heading);
   font-size: var(--t-letter);
   font-weight: 400;
   line-height: var(--lh-letter);
@@ -77,8 +76,12 @@
   left: 13px;
   top: 28px;
   bottom: 0;
-  width: 1px;
-  background: var(--hairline);
+  width: 0;
+  border-left: 2px dotted var(--hairline-strong);
+}
+
+.ladder__step--sent::before {
+  border-left: 2px solid var(--sodium);
 }
 
 .ladder__step:last-child::before {
@@ -99,9 +102,9 @@
 }
 
 .ladder__step--sent .ladder__n {
-  background: var(--night);
-  border-color: var(--night);
-  color: var(--paper);
+  background: var(--sodium);
+  border-color: var(--sodium);
+  color: var(--night);
 }
 
 .ladder__step--ready .ladder__n,
@@ -163,27 +166,12 @@
   gap: var(--s-4);
 }
 
-/* The reply panel: Night, with pill answers. */
+/* The reply panel: plain, on the page, with pill answers. */
 .replypanel {
   display: grid;
   gap: var(--s-3);
-  padding: var(--s-5);
-  background: var(--night);
-  color: var(--paper);
-  border-radius: var(--radius-xl);
-}
-
-.replypanel .btn--secondary {
-  color: var(--paper);
-  border-color: var(--hairline-on-night);
-}
-
-.replypanel .note {
-  color: var(--paper);
-}
-
-.replypanel :focus-visible {
-  outline-color: var(--sodium);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--hairline);
 }
 
 .reply-choices {
@@ -233,7 +221,13 @@
     top: 13px;
     bottom: auto;
     width: auto;
-    height: 1px;
+    height: 0;
+    border-left: 0;
+    border-top: 2px dotted var(--hairline-strong);
+  }
+
+  .ladder__step--sent::before {
+    border-top: 2px solid var(--sodium);
   }
 }
 

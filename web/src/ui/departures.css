@@ -1,13 +1,14 @@
 /*
-  The departures board: Night, Sodium text, one row per flight, one tile per character. Square tiles,
-  no shadows. The seam across each tile is the flap. A tile moves only while its status is changing
+  The departures board: dark ink, orange text, one row per flight, one tile per character. Rounded tiles on a
+  rounded board with a soft shadow. The seam across each tile is the flap. A tile moves only while its status is changing
   (lib/flap.ts), and not at all with reduced motion (base.css).
 */
 .dboard {
   padding: var(--s-4);
   background: var(--night-deep);
   color: var(--sodium);
-  border: 1px solid var(--hairline-on-night);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
 }
 
 .dboard__head {
@@ -117,6 +118,7 @@
   min-width: var(--tile);
   height: calc(var(--tile) * 1.5);
   background-color: var(--night-raised);
+  border-radius: 4px;
   background-image: linear-gradient(
     to bottom,
     transparent calc(50% - 0.5px),
@@ -169,8 +171,7 @@
   padding: var(--s-4);
   background: var(--night-deep);
   color: var(--sodium);
-  border: 1px solid var(--hairline-on-night);
-  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 
 .ticket__row:empty {

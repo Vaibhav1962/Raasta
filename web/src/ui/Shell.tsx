@@ -6,12 +6,30 @@ import { useLang } from "../state/lang";
 /** Where Back goes from each screen. Fixed parents, so a deep link still has somewhere to go. */
 function parentOf(path: string, sampleDay: string | undefined, tracking: boolean): string | null {
   if (path === "/" || path === "/follow-up") return null;
-  if (path === "/check" || path === "/days" || path === "/how") return "/";
-  if (path === "/result") return sampleDay === "samples" ? "/" : sampleDay ? `/days/${sampleDay}` : "/check";
+  if (path === "/paste" || path === "/days" || path === "/how") return "/";
+  if (path === "/check") return "/paste";
+  if (path === "/result") return sampleDay === "samples" ? "/paste" : sampleDay ? `/days/${sampleDay}` : "/check";
   if (path === "/reply") return tracking ? "/follow-up" : "/result";
   if (path === "/card" || path === "/claim" || path === "/reason") return "/result";
   if (path.startsWith("/days/")) return "/days";
   return "/";
+}
+
+/** Which of the five steps a screen is, or 0 where there is no stepper (the landing page, the counter card, the rest). */
+export function stepOf(path: string): number {
+  return ({ "/paste": 1, "/check": 2, "/result": 3, "/claim": 4, "/follow-up": 5 } as Record<string, number>)[path] ?? 0;
+}
+
+/** The mark: an orange rounded square with an R, and a ticket notch on each side. */
+function LogoMark() {
+  return (
+    <svg className="logo__mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">
+      <path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="var(--sodium)" />
+      <text x="18" y="25.5" textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--night)" fontFamily="var(--font-heading)">
+        R
+      </text>
+    </svg>
+  );
 }
 
 export function Shell() {
@@ -31,7 +49,7 @@ export function Shell() {
     else window.scrollTo(0, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
-  const dark = pathname === "/"; // the start screen's hero is Night, so its header is too
+  const step = stepOf(pathname);
   const bare = pathname === "/card"; // the counter card fills the screen and has no header
   // "Track a claim" only when there is a claim to track (see `tracking` above); otherwise the link would bounce back.
 
@@ -39,12 +57,10 @@ export function Shell() {
     <div className="app">
       <div className="page">
         {!bare && (
-          <header className={`top${dark ? " top--dark" : ""}`}>
+          <header className="top">
             <div className="top__in">
               <Link to="/" className="logo" aria-label={s.appName}>
-                <span className="logo__mark" aria-hidden="true">
-                  ₹
-                </span>
+                <LogoMark />
                 <span className="logo__name">{s.appName}</span>
               </Link>
               <div className="top__right">
@@ -68,6 +84,24 @@ export function Shell() {
                 </div>
               </div>
             </div>
+            {step > 0 && (
+              <nav className="stepper" aria-label={s.stepper.label}>
+                <ol>
+                  {s.stepper.steps.map((name, i) => {
+                    const n = i + 1;
+                    const state = n < step ? "done" : n === step ? "now" : "next";
+                    return (
+                      <li key={name} className={`stepper__step stepper__step--${state}`} aria-current={n === step ? "step" : undefined}>
+                        <span className="stepper__n" aria-hidden="true">
+                          {n}
+                        </span>
+                        <span className="stepper__name">{name}</span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+            )}
           </header>
         )}
         {!bare && parent && (

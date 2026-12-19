@@ -34,7 +34,7 @@ export function AmountChart({ tierId }: { tierId: string }) {
             <li key={t.id} className={`amount__bar${mine ? " amount__bar--mine" : ""}`} aria-current={mine ? "true" : undefined}>
               <span className="amount__mark">{mine ? a.yours : ""}</span>
               <span className="amount__value">{fmtRupees(t.amount_inr)}</span>
-              <span className="amount__fill" aria-hidden="true" style={{ height: `${Math.round((t.amount_inr / top) * 150)}px` }} />
+              <span className="amount__fill" aria-hidden="true" style={{ width: `${Math.round((t.amount_inr / top) * 100)}%` }} />
               <span className="amount__label">{label(i)}</span>
             </li>
           );

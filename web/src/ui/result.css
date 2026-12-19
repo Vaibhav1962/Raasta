@@ -279,13 +279,12 @@
   border: 1px solid var(--hairline);
   border-left: 6px solid var(--haze);
   border-radius: var(--radius);
-  font-family: var(--font-heading);
   font-weight: 800;
   font-size: var(--t-section);
   line-height: 1.45;
 }
 
-/* Do this now: three cards, each with a tick-off circle. */
+/* Do this now: a list of rows, each with a tick-off square, a hairline between them. */
 .donow__list {
   display: grid;
   gap: var(--s-3);
@@ -298,14 +297,12 @@
   display: grid;
   gap: var(--s-3);
   align-content: start;
-  padding: var(--s-5);
-  background: var(--white);
-  border: 1.5px solid var(--hairline-strong);
-  border-radius: var(--radius-lg);
+  padding: var(--s-4) 0;
+  border-top: 1px solid var(--hairline);
 }
 
 .donow__step--done {
-  background: var(--paper-wash);
+  opacity: 0.7;
 }
 
 .donow__step--done .donow__title {
@@ -344,12 +341,12 @@
   width: 26px;
   height: 26px;
   border: 2px solid var(--night);
-  border-radius: 50%;
+  border-radius: 8px;
   pointer-events: none;
 }
 
 .donow__check:checked + .donow__circle {
-  background: var(--sodium) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%23182235' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  background: var(--sodium) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='%231d1b17' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   border-color: var(--sodium);
 }
 
@@ -370,7 +367,7 @@
   margin-top: auto;
 }
 
-/* How the amount is set: one bar per tier, the passenger's tier in Sodium. */
+/* How the amount is set: one horizontal bar per tier, the passenger's tier in orange. */
 .amount {
   display: grid;
   gap: var(--s-3);
@@ -378,33 +375,27 @@
 
 .amount__bars {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
   gap: var(--s-4);
-  align-items: end;
   margin: 0;
-  padding: var(--s-5);
+  padding: 0;
   list-style: none;
-  background: var(--white);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
 }
 
 .amount__bar {
   display: grid;
-  grid-template-rows: 24px auto 150px auto;
-  gap: var(--s-2);
-  justify-items: stretch;
-  text-align: center;
+  grid-template-columns: 9.5em minmax(0, 1fr) 5.5em;
+  grid-template-areas:
+    "label fill value"
+    ". mark .";
+  align-items: center;
+  column-gap: var(--s-4);
+  row-gap: 2px;
 }
 
 .amount__mark {
-  align-self: end;
-  justify-self: center;
-  padding: 0 var(--s-3);
-  border-radius: var(--radius-pill);
-  background: var(--night);
-  color: var(--paper);
-  font-size: var(--t-small);
+  grid-area: mark;
+  color: var(--sodium-ink);
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -413,15 +404,17 @@
 }
 
 .amount__value {
-  font-family: var(--font-heading);
-  font-weight: 800;
+  grid-area: value;
+  font-weight: 700;
 }
 
 .amount__fill {
-  align-self: end;
-  min-height: 12px;
-  border-radius: var(--radius) var(--radius) 0 0;
-  background: var(--haze-wash);
+  grid-area: fill;
+  display: block;
+  height: 14px;
+  min-width: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--fog);
 }
 
 .amount__bar--mine .amount__fill {
@@ -429,6 +422,7 @@
 }
 
 .amount__label {
+  grid-area: label;
   color: var(--haze);
   font-size: var(--t-small);
   line-height: 1.35;
@@ -448,21 +442,24 @@
 .nextcard {
   display: grid;
   gap: var(--s-1);
-  padding: var(--s-5);
-  background: var(--white);
-  border: 1.5px solid var(--hairline-strong);
-  border-radius: var(--radius-lg);
+  padding: var(--s-4) 0 var(--s-5);
+  background: none;
+  border: 0;
+  border-top: 2px solid var(--night);
+  border-radius: 0;
   color: var(--night);
   text-align: left;
   cursor: pointer;
 }
 
-.nextcard:hover {
-  border-color: var(--night);
+.nextcard:hover .nextcard__title {
+  text-decoration: underline;
+  text-decoration-color: var(--sodium);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .nextcard__title {
-  font-family: var(--font-heading);
   font-weight: 800;
   font-size: var(--t-section);
 }
@@ -476,9 +473,8 @@
     gap: var(--s-7);
   }
 
-  .donow__list,
-  .nextcards {
-    grid-template-columns: repeat(3, 1fr);
+  .donow__list {
+    max-width: 760px;
   }
 
   .nextcards {
@@ -623,4 +619,10 @@ html[lang="hi"] .fold__title {
     grid-template-columns: repeat(3, max-content);
     justify-content: start;
   }
+}
+
+/* The words under a to-do line start where its title does, past the tick square. */
+.donow__step > p,
+.donow__step > .donow__foot {
+  padding-left: calc(var(--target) - 9px + var(--s-3));
 }

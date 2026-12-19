@@ -90,7 +90,7 @@ export function DayReplay() {
         </h2>
         <p className="note">{s.days.banner.replace("{day}", day.title[lang])}</p>
         <ul className="replay-rows">
-          {day.passengers.map((p) => {
+          {day.passengers.map((p, pi) => {
             const st = passengerState(day, p);
             if (st.decision.status !== "ok") return null;
             const view = describeOutcome(st.decision, lang, s, defaultRules);
@@ -100,11 +100,16 @@ export function DayReplay() {
             return (
               <li key={p.id} className="replay-row">
                 <div className="replay-row__who">
-                  <h3 className="replay-row__title">{title}</h3>
-                  <p className="small">{flightLine}</p>
-                  <button type="button" className="link-action" onClick={() => open(p.id)}>
-                    {s.days.open}
-                  </button>
+                  <span className="replay-row__avatar" aria-hidden="true">
+                    {pi + 1}
+                  </span>
+                  <div className="replay-row__text">
+                    <h3 className="replay-row__title">{title}</h3>
+                    <p className="small">{flightLine}</p>
+                    <button type="button" className="link-action" onClick={() => open(p.id)}>
+                      {s.days.open}
+                    </button>
+                  </div>
                 </div>
                 <div className="replay-row__says">
                   <Board variant="dark" size="compact" lines={boardLines(view)} flipKey={round} />

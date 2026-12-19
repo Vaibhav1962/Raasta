@@ -1,7 +1,7 @@
 /*
-  The entitlement pass: a white card holding a light departures board, and a dark stub beside it
-  (below it on a narrow screen) separated by a dashed perforation and a notched edge. The stub is
-  what tears off and becomes the counter card.
+  The entitlement pass: a ticket. A cream card holding a dark departures board, and a stub beside it (below it
+  on a narrow screen) cut off by a dashed perforation with a round notch at each end. The stub is what tears off
+  and becomes the counter card.
 */
 .pass {
   position: relative;
@@ -16,6 +16,10 @@
   padding: var(--s-5);
   background: var(--white);
   color: var(--night);
+  border: 1px solid var(--hairline);
+  border-bottom: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow-card);
 }
 
 .pass--none .pass__main {
@@ -23,19 +27,22 @@
 }
 
 .pass__kicker {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  max-width: none;
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--hairline);
   font-size: var(--t-small);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
   color: var(--haze);
 }
 
-/* The condition, the refund note and what is still owed: full sentences in Martel, not on tiles. */
+/* The condition, the refund note and what is still owed: full sentences in plain type, not on tiles. */
 .pass__words {
-  font-family: var(--font-heading);
-  font-weight: 400;
+  font-weight: 600;
   font-size: var(--t-lead);
-  line-height: var(--lh-letter);
+  line-height: var(--lh-body);
   max-width: 56ch;
 }
 
@@ -46,64 +53,75 @@ html[lang="hi"] .pass__words {
 .pass__cites {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  gap: var(--s-1) var(--s-3);
   max-width: none;
 }
 
-/* A clause pill: the paragraph a line rests on. */
+/* A clause tag: the paragraph a line rests on. Orange text, no box. */
 .para {
   display: inline-flex;
   align-items: center;
-  min-height: 28px;
-  padding: 2px var(--s-3);
-  border-radius: var(--radius-pill);
-  background: var(--paper-wash);
-  border: 1px solid var(--hairline);
   font-size: var(--t-small);
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--sodium-ink);
   white-space: nowrap;
 }
 
 .para--dark {
-  background: var(--night);
-  border-color: var(--night);
-  color: var(--paper);
-}
-
-.pass__defs {
-  position: absolute;
-  pointer-events: none;
+  color: var(--sodium-ink);
 }
 
 /*
-  The stub is cut from the pass along the perforation. Its edge is notched by an SVG clip path (Pass.tsx), and
-  the dashed line on the main part is the perforation itself. Under the pass on a narrow screen, beside it on a wide one.
+  The stub: the same cream, divided from the pass by a dashed line. A round notch bites into the line at each end.
+  Under the pass on a narrow screen, beside it on a wide one.
 */
 .pass__stub {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: var(--s-1);
-  align-content: start;
-  padding: calc(var(--s-5) + 12px) var(--s-5) var(--s-5);
-  background: var(--night);
-  color: var(--paper);
-  clip-path: url(#stub-notch-top);
+  gap: var(--s-2);
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: var(--s-5);
+  background: var(--white);
+  color: var(--night);
+  border: 1px solid var(--hairline);
+  border-top: 2px dashed var(--hairline-strong);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  box-shadow: var(--shadow-card);
   transform-origin: 0 0;
   transition: transform 400ms cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-.pass__main {
-  border-bottom: 2px dashed var(--hairline-strong);
+.pass__stub::before,
+.pass__stub::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 1px 2px rgb(29 27 23 / 0.1);
 }
 
-.pass__plane {
-  color: var(--sodium);
-  margin-bottom: var(--s-2);
+/* Narrow: notches on the left and right edges of the dashed line. */
+.pass__stub::before {
+  top: -12px;
+  left: -12px;
+}
+
+.pass__stub::after {
+  top: -12px;
+  right: -12px;
+}
+
+.pass__barcode {
+  color: var(--night);
+  opacity: 0.85;
 }
 
 .pass__flight {
-  font-family: var(--font-heading);
   font-weight: 800;
   font-size: var(--t-stub-flight);
   line-height: 1.25;
@@ -116,17 +134,18 @@ html[lang="hi"] .pass__words {
 
 .pass__when {
   font-size: var(--t-small);
-  color: var(--haze-on-night);
+  color: var(--haze);
 }
 
 .pass__ask {
-  margin-top: var(--s-4);
-  font-weight: 600;
+  margin-top: var(--s-2);
+  color: var(--haze);
+  font-size: var(--t-small);
   line-height: 1.4;
 }
 
 .pass__stub .btn {
-  margin-top: var(--s-3);
+  margin-top: var(--s-2);
 }
 
 /*
@@ -142,17 +161,32 @@ html[lang="hi"] .pass__words {
 
 @media (min-width: 760px) {
   .pass:not(.pass--stacked) {
-    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-columns: minmax(0, 1fr) 260px;
   }
 
   .pass:not(.pass--stacked) .pass__main {
-    border-bottom: 0;
-    border-right: 2px dashed var(--hairline-strong);
+    border-bottom: 1px solid var(--hairline);
+    border-right: 0;
+    border-radius: var(--radius-xl) 0 0 var(--radius-xl);
   }
 
   .pass:not(.pass--stacked) .pass__stub {
-    padding: var(--s-5) var(--s-5) var(--s-5) calc(var(--s-5) + 12px);
-    clip-path: url(#stub-notch-left);
+    border-top: 1px solid var(--hairline);
+    border-left: 2px dashed var(--hairline-strong);
+    border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+  }
+
+  /* Wide: notches on the top and bottom edges of the dashed line. */
+  .pass:not(.pass--stacked) .pass__stub::before {
+    top: -12px;
+    left: -12px;
+  }
+
+  .pass:not(.pass--stacked) .pass__stub::after {
+    top: auto;
+    right: auto;
+    bottom: -12px;
+    left: -12px;
   }
 
   .pass:not(.pass--stacked).pass--torn .pass__stub {

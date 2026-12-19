@@ -1,155 +1,208 @@
-/* Start: a Night hero with a departures board, then Paper sections. */
+/* Start: the landing page (hero with an example pass, three steps, the one question) and the Paste screen. */
 .start {
   display: block;
 }
 
-.hero {
-  position: relative;
-  overflow: hidden;
-  color: var(--paper);
-  background:
-    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--sodium) 20%, transparent), transparent 70%),
-    var(--hero-gradient);
-}
-
-.hero__in {
-  position: relative;
+/* ---- Landing hero ---- */
+.land__in {
   display: grid;
-  justify-items: center;
-  gap: var(--s-5);
-  width: min(100%, 860px);
+  gap: var(--s-6);
+  align-items: center;
+  width: min(100%, var(--wide));
   margin-inline: auto;
   padding: var(--s-6) var(--s-4) var(--s-7);
-  text-align: center;
 }
 
-.hero h1 {
+.land__copy {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+}
+
+.land h1 {
   font-size: var(--t-display-small);
-  line-height: 1.15;
-  text-align: center;
-  max-width: 16em;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  max-width: 11em;
 }
 
-html[lang="hi"] .hero h1 {
-  line-height: 1.4;
+html[lang="hi"] .land h1 {
+  line-height: 1.35;
+  letter-spacing: 0;
 }
 
-.hero__sub {
-  color: var(--haze-on-night);
+.land__sub {
+  color: var(--haze);
   font-size: var(--t-lead);
-  max-width: 34em;
+  max-width: 30em;
 }
 
-.hero__board {
-  display: grid;
-  gap: var(--s-2);
-  width: 100%;
-  text-align: left;
-}
-
-.hero__try {
-  display: grid;
-  justify-items: center;
-  gap: var(--s-3);
-}
-
-.hero__try-title {
-  font-weight: 700;
-  color: var(--paper);
-}
-
-.hero__samples {
+.land__cta {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-2) var(--s-2);
+  gap: var(--s-3);
+  margin-top: var(--s-2);
 }
 
-.hero__note {
-  color: var(--haze-on-night);
+/* The example pass: a card with the amount on a dark board. It is an example, and says so. */
+.land__pass {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  padding: var(--s-5);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.land__pass-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--hairline);
+  color: var(--haze);
   font-size: var(--t-small);
-  max-width: 44em;
+  font-weight: 500;
 }
 
-/* Airport light poles, either side of the board. Decoration only. */
-.hero__pole {
-  position: absolute;
-  top: 0;
-  width: 3px;
-  height: 200px;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 40%, transparent), transparent);
-  display: none;
+.land__if {
+  margin-top: var(--s-2);
+  font-weight: 700;
 }
 
-.hero__pole::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  left: -7px;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--sodium);
+.land__refund {
+  font-weight: 600;
 }
 
-.hero__pole--l {
-  left: 11%;
+.land__para {
+  color: var(--sodium-ink);
+  font-size: var(--t-small);
+  font-weight: 600;
 }
 
-.hero__pole--r {
-  right: 11%;
-}
-
-/* Chips: pill-shaped. On Night they are outlined with Paper text. */
+/* Chips: pills. Ink when chosen, a white pill with a hairline otherwise. */
 .chip {
   display: inline-flex;
   align-items: center;
-  min-height: var(--target);
+  min-height: 40px;
   padding: var(--s-2) var(--s-4);
-  background: transparent;
-  border: 1.5px solid var(--hairline-strong);
+  background: var(--white);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--radius-pill);
   font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
 
-.chip--night {
-  border-color: var(--hairline-on-night);
+.chip:hover,
+.chip:focus-visible,
+.chip[aria-pressed="true"] {
+  background: var(--night);
+  border-color: var(--night);
   color: var(--paper);
-  background: color-mix(in srgb, var(--paper) 6%, transparent);
 }
 
-.chip--night:hover,
-.chip--night:focus-visible {
-  border-color: var(--sodium);
+/* ---- Paste screen ---- */
+.pp__in {
+  display: grid;
+  gap: var(--s-3);
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: var(--s-5) var(--s-4) var(--s-8);
 }
 
-/* ---- Paste ---- */
-.paste__in,
-.how__in,
-.decide__in {
+.pp__in h1 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.pp__hint {
+  color: var(--haze);
+  font-size: var(--t-lead);
+}
+
+.pp__grid {
+  display: grid;
+  gap: var(--s-5);
+  align-items: start;
+  margin-top: var(--s-4);
+}
+
+.pp__card {
   display: grid;
   gap: var(--s-4);
-  width: min(100%, 860px);
-  margin-inline: auto;
-  padding: var(--s-6) var(--s-4);
+  padding: var(--s-4);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
 }
 
-.paste h2,
-.decide h2 {
-  font-size: var(--t-headline);
+.pp__box {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  background: var(--paper);
+  border-radius: var(--radius-lg);
 }
 
-.paste__actions {
+.pp__box .field-text {
+  padding-inline: var(--s-2);
+  background: transparent;
+  border: 0;
+  resize: none;
+  min-height: 150px;
+}
+
+.pp__box .field-text:focus {
+  outline: none;
+}
+
+.pp__box:focus-within {
+  box-shadow: 0 0 0 2px var(--hairline-strong);
+}
+
+.pp__upload {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-2);
+  background: none;
+  border: 0;
+  color: var(--haze);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pp__upload svg {
+  color: var(--sodium-ink);
+}
+
+.pp__samples {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-3);
+  align-items: center;
+  gap: var(--s-2);
 }
 
-.paste__actions .btn {
-  width: auto;
-  flex: 1 1 220px;
+.pp__samples-title {
+  color: var(--haze);
+  font-weight: 600;
+  margin-right: var(--s-1);
+}
+
+.pp__go {
+  justify-self: start;
+}
+
+.pp__side {
+  display: grid;
+  gap: var(--s-3);
 }
 
 .ocr-review {
@@ -160,8 +213,7 @@ html[lang="hi"] .hero h1 {
 /* What the screenshot said, with the words the reader was unsure of marked. */
 .ocr-preview {
   padding: var(--s-4);
-  background: var(--white);
-  border: 1px solid var(--hairline);
+  background: var(--paper);
   border-radius: var(--radius-lg);
   line-height: 1.7;
   white-space: pre-wrap;
@@ -175,9 +227,13 @@ html[lang="hi"] .hero h1 {
 }
 
 /* ---- Three steps ---- */
-.how {
-  background: var(--white);
-  border-block: 1px solid var(--hairline);
+.how__in,
+.decide__in {
+  display: grid;
+  gap: var(--s-4);
+  width: min(100%, var(--wide));
+  margin-inline: auto;
+  padding: var(--s-6) var(--s-4);
 }
 
 .how__steps {
@@ -190,6 +246,7 @@ html[lang="hi"] .hero h1 {
 
 .how__step {
   display: grid;
+  align-content: start;
   gap: var(--s-2);
   justify-items: start;
 }
@@ -202,7 +259,6 @@ html[lang="hi"] .hero h1 {
   border-radius: 50%;
   background: var(--night);
   color: var(--sodium);
-  font-family: var(--font-heading);
   font-weight: 800;
 }
 
@@ -210,30 +266,32 @@ html[lang="hi"] .hero h1 {
   font-size: var(--t-headline);
 }
 
+.how__step p {
+  color: var(--haze);
+}
+
 /* ---- The one question ---- */
+.decide {
+  background: var(--paper-wash);
+}
+
 .decide__in {
-  justify-items: center;
-  text-align: center;
+  justify-items: start;
 }
 
-.decide h2,
-.decide .decide__q {
-  text-align: center;
+.decide h2 {
+  font-size: var(--t-headline);
+  font-weight: 800;
 }
 
-.decide__q {
-  padding: var(--s-3) var(--s-5);
-  background: var(--night);
-  color: var(--paper);
-  border-radius: var(--radius-pill);
-  font-weight: 700;
+.decide__note {
+  color: var(--haze);
 }
 
 .decide__branches {
   display: grid;
   gap: var(--s-4);
   width: 100%;
-  text-align: left;
 }
 
 .decide__card {
@@ -243,7 +301,7 @@ html[lang="hi"] .hero h1 {
   padding: var(--s-5);
   background: var(--white);
   border: 1px solid var(--hairline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-soft);
 }
 
@@ -253,24 +311,29 @@ html[lang="hi"] .hero h1 {
 }
 
 .decide__then {
-  font-family: var(--font-heading);
   font-weight: 800;
-  font-size: var(--t-section);
-  line-height: 1.4;
+  font-size: var(--t-headline);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 @media (min-width: 960px) {
-  .hero__in {
+  .land__in {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: var(--s-8);
     padding: var(--s-7) var(--s-5) var(--s-8);
-    gap: var(--s-6);
   }
 
-  .hero h1 {
+  .land h1 {
     font-size: var(--t-display);
   }
 
-  .hero__pole {
-    display: block;
+  .pp__in {
+    padding-inline: var(--s-5);
+  }
+
+  .pp__grid {
+    grid-template-columns: 1.05fr 0.95fr;
   }
 
   .how__steps {
@@ -282,9 +345,9 @@ html[lang="hi"] .hero h1 {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .paste__in,
   .how__in,
   .decide__in {
+    padding-inline: var(--s-5);
     padding-block: var(--s-7);
   }
 }

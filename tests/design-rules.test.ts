@@ -1,10 +1,10 @@
-// The look the build holds to: square corners, no shadows, one 400 ms tear, and no motion for people who ask
-// for less. These read the real stylesheets, so a rounded corner or a shadow added later fails here.
+// The look the build holds to: rounded corners and soft shadows that come from the tokens, one 400 ms tear, an
+// opening scene that plays once and can be skipped, and no motion for people who ask for less. These read the real
+// stylesheets, so a stray shadow or a sharp new corner added later fails here.
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { notchPath } from "../web/src/lib/notch";
 
 const SRC = "web/src";
 const cssFiles = (dir: string): string[] =>
@@ -12,26 +12,31 @@ const cssFiles = (dir: string): string[] =>
 const css = (f: string) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const files = cssFiles(SRC);
 
-describe("square and flat", () => {
-  it("the tokens have square corners and no shadows", () => {
+describe("rounded and soft", () => {
+  it("the tokens round the corners and define the two shadows", () => {
     const t = css(join(SRC, "tokens.css"));
-    for (const name of ["--radius", "--radius-lg", "--radius-xl", "--radius-pill"]) expect(t, name).toMatch(new RegExp(`${name}:\\s*0;`));
-    for (const name of ["--shadow-card", "--shadow-soft"]) expect(t, name).toMatch(new RegExp(`${name}:\\s*none;`));
+    for (const name of ["--radius", "--radius-lg", "--radius-xl"]) expect(t, name).toMatch(new RegExp(`${name}:\\s*\\d+px;`));
+    expect(t).toMatch(/--radius-pill:\s*999px;/);
+    for (const name of ["--shadow-card", "--shadow-soft"]) expect(t, name).toMatch(new RegExp(`${name}:\\s*0 1px 2px`));
   });
 
-  it("no stylesheet declares a shadow, and the only rounding left is a circle or a token", () => {
+  it("a shadow is a token, none, a ring or an inset; nothing casts a text or drop shadow", () => {
     for (const f of files) {
       const c = css(f);
-      // A shadow token is fine: the tokens test above holds them at `none`.
       for (const m of c.matchAll(/(?<!-)box-shadow\s*:\s*([^;]+);/g)) {
         const v = m[1]!.trim();
-        expect(v === "none" || /^var\(--shadow-[a-z]+\)$/.test(v), `${f}: box-shadow ${v}`).toBe(true);
+        expect(v === "none" || /^var\(--shadow-[a-z]+\)$/.test(v) || /^inset /.test(v) || /^0 0 0 \dpx /.test(v), `${f}: box-shadow ${v}`).toBe(true);
       }
       expect(/text-shadow|drop-shadow/.test(c), `${f} has a text or drop shadow`).toBe(false);
-      for (const m of c.matchAll(/border-radius\s*:\s*([^;]+);/g)) {
-        const v = m[1]!.trim();
-        const parts = v.match(/var\([^)]*\)|\S+/g) ?? [];
-        expect(parts.every((p) => p === "0" || p === "50%" || /^var\(--radius[a-z-]*\)$/.test(p)), `${f}: border-radius ${v}`).toBe(true);
+    }
+  });
+
+  it("a corner is a token, a circle, a pill or at most 28 px", () => {
+    for (const f of files) {
+      for (const m of css(f).matchAll(/border-radius\s*:\s*([^;]+);/g)) {
+        const parts = m[1]!.trim().match(/var\([^)]*\)|\S+/g) ?? [];
+        const ok = parts.every((p) => p === "0" || p === "50%" || /^var\(--radius[a-z-]*\)$/.test(p) || (/^\d+px$/.test(p) && parseInt(p, 10) <= 28) || p === "999px");
+        expect(ok, `${f}: border-radius ${m[1]}`).toBe(true);
       }
     }
   });
@@ -40,27 +45,12 @@ describe("square and flat", () => {
 describe("the tear", () => {
   const pass = css(join(SRC, "ui/pass.css"));
 
-  it("is one 400 ms transform on a notched stub", () => {
+  it("is one 400 ms transform on a stub with round notches", () => {
     expect(pass).toMatch(/transition:\s*transform 400ms/);
-    expect(pass).toMatch(/clip-path:\s*url\(#stub-notch-top\)/);
-    expect(pass).toMatch(/clip-path:\s*url\(#stub-notch-left\)/);
+    expect(pass).toMatch(/\.pass__stub::before,\s*\.pass__stub::after\s*\{[^}]*border-radius:\s*50%/);
     expect(pass).toMatch(/\.pass--torn \.pass__stub\s*\{[^}]*transform:/);
     // The card waits for the tear before it grows (Result.tsx), for as long as the transform runs.
     expect(readFileSync(join(SRC, "screens/Result.tsx"), "utf8")).toMatch(/flushSync\(\(\) => navigate\("\/card"\)\)\);\s*\}, 400\)/);
-  });
-
-  it("draws the notched edge as unit-square SVG paths that close", () => {
-    for (const edge of ["top", "left"] as const) {
-      const d = notchPath(edge, 12, 0.04);
-      expect(d.startsWith("M0,0")).toBe(true);
-      expect(d.endsWith("Z")).toBe(true);
-      const nums = (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
-      for (const n of nums) {
-        expect(n).toBeGreaterThanOrEqual(0);
-        expect(n).toBeLessThanOrEqual(1);
-      }
-      expect((d.match(new RegExp(edge === "top" ? "L[\\d.]+,0.04" : "L0.04,[\\d.]+", "g")) ?? []).length).toBe(12);
-    }
   });
 
   it("the card carries the same view-transition name as the stub, so one grows into the other", () => {
@@ -74,9 +64,24 @@ describe("motion", () => {
     expect(css(join(SRC, "base.css"))).toMatch(/prefers-reduced-motion:\s*reduce\)[\s\S]*animation:\s*none !important[\s\S]*transition:\s*none !important/);
   });
 
-  it("the page has no animation of its own except the board's flap and the row opening", () => {
+  it("the page has no animation of its own except the board's flap and the opening scene", () => {
     const names = new Set<string>();
     for (const f of files) for (const m of css(f).matchAll(/@keyframes\s+([\w-]+)/g)) names.add(m[1]!);
-    expect([...names].sort()).toEqual(["flap", "tick"]);
+    expect([...names].sort()).toEqual(["flap", "intro-bad", "intro-barrier", "intro-ok", "intro-taxi", "tick"]);
+  });
+});
+
+describe("the opening scene", () => {
+  const intro = readFileSync(join(SRC, "ui/Intro.tsx"), "utf8");
+
+  it("plays once a visit, never for reduced motion, and has a skip button", () => {
+    expect(intro).toMatch(/sessionStorage\.getItem\(KEY\) !== "seen"/);
+    expect(intro).toMatch(/prefersReducedMotion\(\)\) return false/);
+    expect(intro).toMatch(/className="intro__skip"/);
+  });
+
+  it("is hidden from a screen reader apart from one sentence", () => {
+    expect(intro).toMatch(/aria-label=\{i\.label\}/);
+    expect(intro).toMatch(/className="intro__stage" aria-hidden="true"/);
   });
 });

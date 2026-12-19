@@ -4,6 +4,7 @@ import type { Strings } from "./en";
 export const hi: Strings = {
   appName: "Raasta",
   back: "वापस",
+  stepper: { label: "आपकी प्रगति", steps: ["चिपकाएँ", "जाँचें", "आपका पास", "पत्र", "ट्रैक"] },
   nav: { replay: "असली दिन देखें", track: "दावा ट्रैक करें" },
   how: {
     title: "रास्ता कैसे तय करता है",
@@ -61,8 +62,20 @@ export const hi: Strings = {
   start: {
     heroTitle: "उड़ान रद्द या लेट हुई? जानिए आपका क्या हक़ बनता है।",
     heroBody: "एयरलाइन का संदेश यहाँ चिपकाएँ। कुछ ही सेकंड में दिखता है कि नियम आपको क्या देते हैं, और काउंटर पर क्या कहना है।",
+    heroSecondary: "असली दिन देखें",
+    passEyebrow: "हक़ का पास",
+    passExample: "उदाहरण की उड़ान",
+    passIf: "अगर कारण एयरलाइन का अपना है",
+    passRefund: "और टिकट का पूरा रिफ़ंड।",
+    passPara: "DGCA CAR, पैरा 3.3.2(c)",
+    decideNote: "Raasta वह रक़म कभी नहीं बताता जो नियम नहीं देते।",
+    intro: { flight: "उड़ान 6E 141", onTime: "समय पर", cancelled: "रद्द", skip: "इंट्रो छोड़ें", label: "एक विमान उड़ने की कोशिश करता है, उड़ान रद्द हो जाती है और रनवे बंद हो जाता है।" },
+    pasteHint: "SMS, WhatsApp या ईमेल का पाठ। स्क्रीनशॉट भी चलता है।",
+    pasteSampleLabel: "नमूना आज़माएँ",
+    pasteBoardNote: "काल्पनिक नमूना उड़ानें। असली प्रस्थान नहीं।",
     heroCta: "मेरा संदेश जाँचें",
     boardHeading: "प्रस्थान",
+    pasteHeading: "एयरलाइन का संदेश चिपकाएँ",
     pasteTitle: "रद्द या लेट होने का संदेश मिला? उसे यहाँ चिपकाएँ।",
     messageLabel: "एयरलाइन का संदेश",
     messagePlaceholder: "SMS या ईमेल यहाँ चिपकाएँ",

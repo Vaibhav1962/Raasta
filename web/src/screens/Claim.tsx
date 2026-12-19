@@ -31,7 +31,7 @@ export function Claim() {
   );
   const chosen = useMemo(() => (input ? chooseLetter(input) : null), [input]);
 
-  if (!parsed) return <Navigate to="/" replace />;
+  if (!parsed) return <Navigate to="/paste" replace />;
   if (sample) return <Navigate to="/result" replace />;
   if (!input || !chosen) return <Navigate to="/check" replace />;
 
@@ -121,7 +121,7 @@ export function Claim() {
         <Button type="button" variant="secondary" onClick={() => downloadText(`raasta-claim-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
           {c.download}
         </Button>
-        <Button type="button" variant="secondary" disabled={!canSend} onClick={recorded}>
+        <Button type="button" variant="accent" disabled={!canSend} onClick={recorded}>
           {isPortal ? s.follow.iFiled : s.follow.iSent}
         </Button>
       </div>
