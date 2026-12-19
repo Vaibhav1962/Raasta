@@ -39,7 +39,16 @@ On the claim screen, the follow-up letters and the sample's letter preview, **Op
 
 ## Scope
 
-Raasta covers India’s DGCA rules (CAR Section 3, Series M, Part IV) for supported airlines and domestic routes only. For a route that leaves India, or an airline Raasta does not support, it shows no amount, letter or claim, only a notice that says so (in English and Hindi), with a link to the EU Regulation 261/2004 text for EU and UK routes. Rules for flights to or from other countries can be different. How the line is drawn, and where it is weak, is in [design/scope.md](design/scope.md).
+Raasta applies India’s DGCA rules (CAR Section 3, Series M, Part IV) to a flight with **at least one end in India, on any airline**. That is Raasta’s reading of paragraphs 1.1 ("international routes to/from India"), 1.2 ("foreign carriers operating to/from India") and 1.7 ("all scheduled and non-scheduled operators"), all three in the rules file and checked against the PDF. It is a reading, not legal advice.
+
+- **International flights to or from India** get the CAR amounts, on any airline. For a foreign carrier the result adds "Foreign airlines may pay under their own country’s rules instead (CAR 3.6.1)." Paragraph 3.4.2 (another flight or a refund after a delay of over 6 hours) is for domestic flights only, so it is never offered on an international flight: the engine is told a flight is not domestic whenever its route says so.
+- **A flight with neither end in India** is out of scope: a notice (English and Hindi) and no amount, pass, letter or claim.
+- **A flight leaving an EU or UK airport** also shows "You may also have rights under EU or UK rules" with a link to the Regulation 261/2004 text on EUR-Lex. Raasta says nothing about what that Regulation gives.
+- **An airport Raasta does not know** is not guessed at: it neither puts a flight in scope nor out.
+- **An airline with no sourced address** (`data/airlines.json` holds IndiGo, Air India and, in part, Akasa Air) gets the full answer and letter; the To line is empty and the page says "no address on file, use the airline’s website".
+- Paragraph 3.4.5 (who must prove that, and when, the passenger was told of a delay) may be cited in a delay letter only about when the passenger was told, never about the cause.
+
+`design/scope.md` has the audit that led here and the update of 19 Dec 2026.
 
 ## Rules file
 

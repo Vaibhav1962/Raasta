@@ -10,7 +10,6 @@ import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
 import { STEP_KIND, stepClausesVerified } from "../lib/doNow";
 import { decidingFacts, whatWouldChange } from "../lib/decides";
-import { airlineNames } from "../lib/iata";
 import { CLAIM_KINDS } from "../lib/claimKind";
 import { KindTag } from "../ui/KindTag";
 import { canAskReasonInWriting } from "../lib/reasonRequest";
@@ -28,7 +27,7 @@ import { Fold } from "../ui/Fold";
 import { ClaimPreview } from "../ui/ClaimPreview";
 import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
-import { ScopeNotice } from "../ui/ScopeNotice";
+import { ScopeNotes, ScopeNotice } from "../ui/ScopeNotice";
 import { scopeOf } from "../lib/scope";
 
 /** The paragraphs the "What you can still do" block names. */
@@ -94,7 +93,7 @@ export function Result() {
   }
 
   if (!parsed) return <Navigate to="/paste" replace />;
-  // A route that leaves India, or an airline Raasta does not cover: the notice, and no amount.
+  // A route with neither end in India: the notice, and no amount.
   const scope = scopeOf(form);
   if (!scope.inScope) {
     return (
@@ -199,6 +198,7 @@ export function Result() {
         )}
         <h1>{fill(s.result.titleFlight, { flight: stub.flight })}</h1>
         <p className="result__sub">{subtitle}</p>
+        <ScopeNotes scope={scope} delay={decision.event === "delay"} />
         {sentence && <p className="result__sentence">{keepTogether(sentence)}</p>}
       </header>
 
@@ -422,7 +422,7 @@ export function Result() {
           <ul className="limits__list">
             <li>{fill(s.limits.version, { version: defaultRules._meta.rules_version })}</li>
             <li>{fill(s.limits.verified, { verified: verifiedCount, total: clauseTotal })}</li>
-            <li>{fill(s.limits.scope, { airlines: airlineNames().join(", ") })}</li>
+            <li>{s.limits.scope}</li>
             <li>{s.limits.advice}</li>
           </ul>
           <h3 className="evidence__title">{s.limits.notCoveredTitle}</h3>

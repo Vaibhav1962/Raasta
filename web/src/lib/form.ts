@@ -4,7 +4,7 @@
 
 import { decide, defaultRules, type Decision, type EventType, type Facts } from "../../../rules";
 import { isDomesticRoute, airportForCode } from "./iata";
-import { scopeOf } from "./scope";
+import { routeIsInternational, scopeOf } from "./scope";
 import { localToIso } from "./format";
 import { reasonForEngine } from "./reasonGloss";
 import type { ParsedMessage } from "./parseMessage";
@@ -139,7 +139,9 @@ export function formToFacts(f: Form): Facts {
     if (delayed) facts.delayedDeparture = delayed;
     const checked = tri(f.checkedIn);
     if (checked !== undefined) facts.checkedInOnTime = checked;
-    const dom = tri(f.domestic);
+    // 3.4.2 is for domestic flights only: when the route says a flight is international (or both ends are in India), the engine is told so, whatever the form's answer says.
+    const intl = routeIsInternational(f);
+    const dom = intl !== undefined ? !intl : tri(f.domestic);
     if (dom !== undefined) facts.domestic = dom;
   } else if (f.event === "denied_boarding") {
     if (f.alt === "none") facts.alternateDeparture = null;
@@ -157,8 +159,8 @@ export function formToFacts(f: Form): Facts {
 export const SCOPE_FIELD = "scope";
 
 /**
- * Facts and the engine's decision for a form. A route that leaves India, or an airline Raasta does not cover, never
- * reaches the engine: the answer is a refusal that names the scope, so no screen can show an amount for it.
+ * Facts and the engine's decision for a form. A route with neither end in India never reaches the engine: the answer is a
+ * refusal that names the scope, so no screen can show an amount for it. Any airline is in scope (Raasta's reading of CAR 1.1, 1.2, 1.7).
  */
 export function evaluate(form: Form): { facts: Facts; decision: Decision } {
   const facts = formToFacts(form);

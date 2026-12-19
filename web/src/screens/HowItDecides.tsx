@@ -97,6 +97,7 @@ export function HowItDecides() {
           <h2 className="hid__title">{h.rules.title}</h2>
           <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.rules.what)}</p>
+          <p className="hid__what">{keepTogether(h.rules.scope)}</p>
           <div className="hid__real">
             <p className="hid__tag">{fill(h.rules.version, { version: w.rules.version })}</p>
             <p>{keepTogether(fill(w.rules.verified < w.rules.clauses ? h.rules.draft : h.rules.checked, { count: w.rules.clauses, verified: w.rules.verified }))}</p>

@@ -50,3 +50,15 @@
   width: min(100%, 720px);
   padding: var(--s-5);
 }
+
+/* Notes on a flight that is in scope (international, foreign carrier, EU or UK departure): the same card, one line each, without the amber title. */
+.scope--notes {
+  border-left-width: 4px;
+}
+
+.scope__notes {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding-left: var(--s-4);
+}

@@ -125,7 +125,7 @@ describe("legend, What decides it, Limits", () => {
     expect(answer).toContain(defaultRules._meta.rules_version);
     expect(answer).toContain(`${verified} of ${list.length}`);
     expect(read("web/src/screens/Result.tsx")).toContain("clauseList.filter((c) => c.verified).length");
-    expect(en.limits.scope).toMatch(/Domestic flights/);
+    expect(en.limits.scope).toMatch(/at least one end in India/);
     expect(en.limits.advice).toMatch(/not legal advice/);
     expect(en.limits.notCovered.length).toBeGreaterThanOrEqual(3);
     expect(read("web/src/screens/Result.tsx")).toMatch(/notCovered\.map[\s\S]{0,200}<KindTag kind="not_covered" \/>/);

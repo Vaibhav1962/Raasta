@@ -37,7 +37,7 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 
 ## Limits
 
-- **Domestic flights and five airlines only** (IndiGo, Air India, Air India Express, Akasa, SpiceJet). For anything else Raasta shows a notice and no amount.
+- **Flights with at least one end in India, on any airline, and no others.** This is Raasta's reading of CAR 1.1, 1.2 and 1.7, not legal advice. Paragraph 3.4.2 is domestic only and is never offered on an international flight; a foreign carrier may pay under its own country's rules instead (CAR 3.6.1); a flight with neither end in India gets a notice and no amount.
 - **The clause texts are checked against the DGCA PDF; Raasta's application of them is not.** `npm run verify-clauses` checks the PDF's SHA-256 and that every clause text in `data/car-m-iv.json` (34 of them) is in the PDF word for word (checked 19 Dec 2026). The structured rules and cause phrases are Raasta's own reading of the clauses, not DGCA text and not legal advice, and no lawyer has reviewed them.
 - Cause phrases are English. A weather reason written in Hinglish or Hindi is read as "unclear", so the answer is more cautious than it should be (3 of 20 test messages).
 - The field test is 20 messages the author invented, so its hit rates are optimistic. It is not a test on real passengers.

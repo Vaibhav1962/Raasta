@@ -121,11 +121,11 @@ describe("routes", () => {
     expect(at(t, p.from!.span)).toBe("दिल्ली");
     expect(at(t, p.to!.span)).toBe("मुंबई");
   });
-  it("a route to a foreign city is read, and the scope notice still applies", () => {
+  it("a route to a foreign city is read, and it is an international flight in scope (one end is in India)", () => {
     const p = parse("6E 17 Delhi se London ki flight cancel ho gayi hai");
     expect([p.from?.value, p.to?.value]).toEqual(["DEL", "LHR"]);
     const { form } = formFromParsed(p);
-    expect(scopeOf(form).inScope).toBe(false);
+    expect(scopeOf(form)).toMatchObject({ inScope: true, international: true });
   });
 });
 
@@ -140,7 +140,9 @@ describe("airlines", () => {
   it("a Devanagari name typed on the confirm screen is the same airline for the scope check", () => {
     expect(canonicalAirline("इंडिगो")).toBe("IndiGo");
     expect(scopeOf({ from: "Delhi", to: "Mumbai", domestic: "", airline: "इंडिगो" }).inScope).toBe(true);
-    expect(scopeOf({ from: "Delhi", to: "Mumbai", domestic: "", airline: "ब्रिटिश एयरवेज़" }).reasons).toEqual(["airline_not_supported"]);
+    // any airline is in scope; a Devanagari name is not an Indian carrier Raasta knows, so on an international flight it gets the 3.6.1 note
+    expect(scopeOf({ from: "Delhi", to: "London", domestic: "", airline: "ब्रिटिश एयरवेज़" })).toMatchObject({ inScope: true, foreignCarrier: true });
+    expect(scopeOf({ from: "Delhi", to: "London", domestic: "", airline: "इंडिगो" }).foreignCarrier).toBe(false);
   });
 });
 

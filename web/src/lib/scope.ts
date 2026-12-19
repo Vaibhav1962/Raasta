@@ -1,19 +1,30 @@
-// What Raasta covers. The rules file is India's DGCA CAR Section 3, Series M, Part IV, and nothing in it says it
-// reaches a flight to or from another country or an airline Raasta does not know. So a route that leaves India, or
-// an airline outside the list, gets a plain notice and no amount (lib/form.ts evaluate). This adds no rule and
-// decides nothing about what is owed: it only says when Raasta will not say.
+// What Raasta covers. The rules file is India's DGCA CAR Section 3, Series M, Part IV. Raasta's reading of its paragraphs
+// 1.1, 1.2 and 1.7 (quoted in the rules file, checked against the PDF) is that the CAR reaches international flights to
+// and from India, scheduled and non-scheduled operators, and foreign carriers operating to or from India:
+//   1.1  "... air services within India and on international routes to/from India ..."
+//   1.2  "... foreign carriers operating to/from India."
+//   1.7  "This CAR shall be applicable to all scheduled and non-scheduled operators."
+// So a flight with at least one end in India is in scope on any airline. A flight with neither end in India is not: Raasta
+// shows a notice and no amount. This is Raasta's reading, not legal advice, and it adds no rule: it only says when Raasta
+// will not say. Paragraph 3.4.2 (another flight or a refund after a long delay) is for domestic flights only, so the engine
+// is told a flight is not domestic whenever the route says so (formToFacts), and it is never offered on an international one.
+// Paragraph 3.6.1 says a foreign carrier may pay as its own country's regulations say instead.
 
 import type { Form } from "./form";
 import { airlineNames, airportForCode, canonicalAirline, codeForCity } from "./iata";
 
-export type ScopeReason = "international" | "airline_not_supported";
+export type ScopeReason = "neither_end_in_india";
 
 export interface Scope {
-  /** false when Raasta will not give an amount: the route leaves India, or the airline is not one it covers. */
+  /** false when Raasta will not give an amount: both ends of the route are known and neither is in India. */
   inScope: boolean;
   reasons: ScopeReason[];
-  /** One end of the route is in the EU or the UK, so the notice also links the EU Regulation's text. */
+  /** The flight leaves an airport in the EU or the UK, so the page also links the EU Regulation's text. */
   euUk: boolean;
+  /** The flight is in scope and one end is outside India (or the passenger says it is not domestic). */
+  international: boolean;
+  /** International, and the airline named is not one of the Indian carriers Raasta knows: CAR 3.6.1 may apply. */
+  foreignCarrier: boolean;
 }
 
 /** The EU Regulation 261/2004 on EUR-Lex. A link to the text only: Raasta says nothing about what it gives or to whom. */
@@ -27,16 +38,27 @@ const country = (place: string): string | undefined => {
 };
 
 /**
- * Where a claim stands against what Raasta covers. International when either end is a known airport outside India,
- * or the passenger answered "not a domestic flight". An airport Raasta does not know is not guessed at: it neither
- * makes a route international nor covered. An airline is outside the list when one is named and it is not on it.
+ * true when an end of the route is a known airport outside India, false when both ends are known airports in India,
+ * undefined when that cannot be told (an end is missing or an airport Raasta does not know: not guessed at).
  */
-export function scopeOf(form: Pick<Form, "from" | "to" | "domestic" | "airline">): Scope {
+export function routeIsInternational(form: Pick<Form, "from" | "to">): boolean | undefined {
   const ends = [country(form.from), country(form.to)];
-  const abroad = ends.some((c) => c !== undefined && c !== "IN");
-  const reasons: ScopeReason[] = [];
-  if (abroad || form.domestic === "no") reasons.push("international");
+  if (ends.some((c) => c !== undefined && c !== "IN")) return true;
+  if (ends.every((c) => c === "IN")) return false;
+  return undefined;
+}
+
+export function scopeOf(form: Pick<Form, "from" | "to" | "domestic" | "airline">): Scope {
+  const [a, b] = [country(form.from), country(form.to)];
+  const neither = a !== undefined && b !== undefined && a !== "IN" && b !== "IN";
+  const international = !neither && (routeIsInternational(form) === true || (routeIsInternational(form) === undefined && form.domestic === "no"));
   const airline = canonicalAirline(form.airline.trim()).toLowerCase();
-  if (airline && !airlineNames().some((n) => n.toLowerCase() === airline)) reasons.push("airline_not_supported");
-  return { inScope: reasons.length === 0, reasons, euUk: ends.some((c) => c !== undefined && EU_UK.has(c)) };
+  const foreignCarrier = international && airline !== "" && !airlineNames().some((n) => n.toLowerCase() === airline);
+  return {
+    inScope: !neither,
+    reasons: neither ? ["neither_end_in_india"] : [],
+    euUk: a !== undefined && EU_UK.has(a),
+    international,
+    foreignCarrier,
+  };
 }

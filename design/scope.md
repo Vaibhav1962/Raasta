@@ -1,5 +1,34 @@
 # Scope: what Raasta covers
 
+## Update, 19 Dec 2026: Raasta's reading of paragraphs 1.1, 1.2 and 1.7
+
+The first version of this note (below, kept as the record of the audit) treated every flight with a foreign end, and every airline off Raasta's list, as outside. That was cautious, and it was wrong about what the CAR says. Paragraphs 1.1, 1.2 and 1.7 are now in the rules file, word for word from the PDF (`npm run verify-clauses`):
+
+- 1.1: "... air services within India and on international routes to/from India ..."
+- 1.2: "... non-scheduled flights and foreign carriers operating to/from India."
+- 1.7: "This CAR shall be applicable to all scheduled and non-scheduled operators."
+
+**Raasta's reading** (not legal advice): the CAR reaches a flight with at least one end in India, on any airline. So:
+
+| Case | Raasta does |
+|---|---|
+| Both ends in India | as before |
+| One end abroad, one in India, any airline | the CAR answer, with a note that this is Raasta's reading of 1.1, 1.2, 1.7 |
+| ...and the airline is not an Indian carrier Raasta knows | the same, plus "Foreign airlines may pay under their own country's rules instead (CAR 3.6.1)." |
+| ...and it is a delay of over 6 hours | 3.4.2 (another flight or a refund) is never offered: it is for domestic flights only. The engine is told `domestic: false` from the route, whatever the form says |
+| Neither end in India | notice and no amount (`neither_end_in_india`) |
+| The flight leaves an EU or UK airport | "You may also have rights under EU or UK rules" and the EUR-Lex link (also on the out-of-scope notice) |
+| An end Raasta does not know | not guessed at: in scope |
+| An airline with no sourced address | the full answer and letter; To empty; "no address on file, use the airline's website" |
+
+No rule, amount or clause text changed: the same facts give the same amounts as before (`tests/scope.test.ts` compares DEL-LHR with DEL-BOM). What changed is which flights are sent to the engine, and that `domestic` is taken from the route. Paragraph 3.4.5 is in the rules file for one use only: when the passenger was told of a delay.
+
+What stays open: whether an Indian carrier's flight between two foreign airports is covered (not decided: out of scope); whether a particular foreign carrier's own rules pay more (the note says they may); and whether the reading itself is right, which a lawyer should say.
+
+---
+
+## Original audit (17-19 Dec 2026), kept as written
+
 Written 19 Dec 2026. An audit of what the engine and the confirm screen did for an international route, then the notice that follows from it. No rule was added or changed.
 
 ## 1. The audit: what happened before
