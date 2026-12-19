@@ -73,22 +73,15 @@ describe("where the cap is shown, the prompt is too", () => {
   });
 });
 
-describe("the sample chips on the paste screen", () => {
+describe("the paste screen has no sample content", () => {
   const src = read("web/src/screens/Paste.tsx");
-  it("replace the box every time, whatever was in it, and clear a screenshot review or a not-a-flight error", () => {
-    const fn = src.slice(src.indexOf("async function useSample"), src.indexOf("async function check("));
-    expect(fn).toContain("setMessage(run.message)");
-    expect(fn).toContain("setNotFlight(false)");
-    expect(fn).toContain('setOcr({ kind: "idle" })');
-    expect(fn).not.toMatch(/if \(busy/); // no early return that would leave an old message in the box
+  it("has no sample chips, no invented departures board and no prefilled text", () => {
+    expect(src).not.toMatch(/useSample|sampleList|runSample|DepartureBoard|departureRows|pp__samples/);
+    expect(src).toContain("useState(claim.message)"); // empty on a fresh visit: the claim starts with no message
+    expect(src).toContain("s.start.messagePlaceholder");
   });
-  it("land on the Confirm screen, not on the result", () => {
-    const fn = src.slice(src.indexOf("async function useSample"), src.indexOf("async function check("));
-    expect(fn).toContain('navigate("/check")');
-    expect(fn).not.toContain('navigate("/result"');
-  });
-  it("the last sample tapped wins", () => {
-    expect(src).toMatch(/const mine = \+\+latest\.current/);
-    expect(src).toMatch(/latest\.current === mine\) go\(\)/);
+  it("asks plainly for the message or a screenshot, in both languages", () => {
+    expect(en.start.pasteHint).toMatch(/Paste the SMS, WhatsApp or email text, or upload a screenshot/);
+    expect(hi.start.pasteHint.length).toBeGreaterThan(20);
   });
 });

@@ -24,7 +24,7 @@ design (anyone with one can call that function), but they are not kept in this r
 - [ ] Open the site. `/how`, `/privacy` and a replay day (Days) open when typed straight into the address bar (no "Not Found").
 - [ ] View source, or paste the link into a link-preview tool: `og:image`, `twitter:image` and the canonical link are full
       `https://...` addresses on the site's own origin, and the image loads.
-- [ ] Do the sample flow: Start, a sample message, Confirm, Result. Open "Evidence". For a fog sample the weather block says
+- [ ] Do the flow: Start, paste a fog-delay message (see "Try it yourself" in the README), Confirm, Result. Open "Evidence". For a fog message the weather block says
       **"The weather lookup is not available in the hosted version"** (or, with `VITE_METAR_URL` set and the backend deployed, the airport's raw report with its source). It never says "We couldn't get the weather report", and
       the browser's Network tab shows **no** request to `/api/metar` (with `VITE_METAR_URL` set it shows one GET to the function's address, with only an airport code, hours and a date in it).
 - [ ] Privacy screen: "What can leave this device" does not list the weather lookup.

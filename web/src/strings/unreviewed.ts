@@ -6,6 +6,10 @@
  */
 export const UNREVIEWED_HI: string[] = [
   "kinds",
+  "start.pasteHint",
+  "days",
+  "nav.replay",
+  "start.heroSecondary",
   "decides",
   "limits",
   "result.rowsAnswer",

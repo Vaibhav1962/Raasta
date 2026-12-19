@@ -183,27 +183,12 @@ html[lang="hi"] .land h1 {
   color: var(--sodium-ink);
 }
 
-.pp__samples {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-2);
-}
 
-.pp__samples-title {
-  color: var(--haze);
-  font-weight: 600;
-  margin-right: var(--s-1);
-}
 
 .pp__go {
   justify-self: start;
 }
 
-.pp__side {
-  display: grid;
-  gap: var(--s-3);
-}
 
 .ocr-review {
   display: grid;

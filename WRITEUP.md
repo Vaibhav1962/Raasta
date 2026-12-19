@@ -8,7 +8,7 @@ A passenger on an Indian domestic flight gets a message that the flight is cance
 
 ## Why winter
 
-Winter brings fog delays and festive-season travel, so many more people are on a flight that may not go. Two real days are replayed in the app (IndiGo's December 2025 disruption and Delhi's fog on 31 December 2025). Their facts come from news reports linked in the app; the builder has not opened those pages, and the app says so.
+Winter brings fog delays and festive-season travel, so many more people are on a flight that may not go. Two reported days are reconstructed in the app (the dates and public facts are real; the passengers and their messages are invented, and the app says so) (IndiGo's December 2025 disruption and Delhi's fog on 31 December 2025). Their facts come from news reports linked in the app; the builder has not opened those pages, and the app says so.
 
 ## What is built
 

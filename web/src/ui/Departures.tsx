@@ -35,32 +35,3 @@ export function FlightRow({ row, status, note, picked, carry }: RowProps) {
     </div>
   );
 }
-
-interface BoardProps {
-  rows: BoardRow[];
-  /** The status each row shows now, by row id. */
-  statuses: Record<string, StatusKey>;
-  notes?: Record<string, string>;
-  pickedId?: string | null;
-  carryId?: string | null;
-}
-
-/** The hero's departures board: Night, Sodium text, one row per flight. */
-export function DepartureBoard({ rows, statuses, notes = {}, pickedId, carryId }: BoardProps) {
-  const { s } = useLang();
-  return (
-    <div className="dboard">
-      <p className="dboard__head" aria-hidden="true">
-        <span>{s.start.boardHeading}</span>
-        <span>{s.start.sampleTag}</span>
-      </p>
-      <ul className="dboard__rows" aria-label={s.start.boardHeading}>
-        {rows.map((r) => (
-          <li key={r.id}>
-            <FlightRow row={r} status={statuses[r.id] ?? r.status} note={notes[r.id]} picked={pickedId === r.id} carry={carryId === r.id} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}

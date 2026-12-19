@@ -10,7 +10,7 @@ function parentOf(path: string, sampleDay: string | undefined, tracking: boolean
   if (path === "/" || path === "/follow-up") return null;
   if (path === "/paste" || path === "/days" || path === "/how" || path === "/privacy") return "/";
   if (path === "/check") return "/paste";
-  if (path === "/result") return sampleDay === "samples" ? "/paste" : sampleDay ? `/days/${sampleDay}` : "/check";
+  if (path === "/result") return sampleDay ? `/days/${sampleDay}` : "/check";
   if (path === "/reply") return tracking ? "/follow-up" : "/result";
   if (path === "/card" || path === "/claim" || path === "/reason") return "/result";
   if (path.startsWith("/days/")) return "/days";

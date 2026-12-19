@@ -1,6 +1,6 @@
 // What the departures board says, and nothing the engine did not say. The status word on a row, the
 // row's flight, route and time, and "nothing owed" all come from the engine's decision and the facts it
-// was given. The invented rows on the hero board are labelled as samples and never feed a decision.
+// was given.
 
 import { defaultRules, type Decision, type Outcome } from "../../../rules";
 import type { Strings } from "../strings/en";
@@ -10,8 +10,6 @@ import type { Form } from "./form";
 import { fill, fmtTime, type Lang } from "./format";
 import { codeForCity } from "./iata";
 import { laterEntitlements } from "./later";
-import type { Today } from "./parseMessage";
-import { runSample, sampleList, type Sample } from "./samples";
 
 export type StatusKey = "on_time" | "delayed" | "cancelled" | "denied_boarding";
 
@@ -26,10 +24,6 @@ export interface BoardRow {
   time: string;
   /** What the board shows before anything is picked. */
   status: StatusKey;
-  /** The samples that land on this row. */
-  sampleIds: string[];
-  /** The one row that flips from ON TIME to CANCELLED by itself when the page loads. */
-  autoplay?: boolean;
 }
 
 /**
@@ -73,34 +67,6 @@ export function cellsFromForm(form: Form): Pick<BoardRow, "flight" | "from" | "t
     to: form.to ? codeForCity(form.to) : "",
     time: fmtTime(form.dep),
   };
-}
-
-/** Invented flights for the hero board, so it looks like a board. They are labelled as samples on the page. */
-const INVENTED: Omit<BoardRow, "sampleIds">[] = [
-  { id: "AI 2917", flight: "AI 2917", from: "BOM", to: "DEL", time: "09:15", status: "on_time" },
-  { id: "6E 7421", flight: "6E 7421", from: "HYD", to: "MAA", time: "10:40", status: "delayed" },
-  { id: "AI 8864", flight: "AI 8864", from: "CCU", to: "DEL", time: "11:05", status: "on_time", autoplay: true },
-];
-
-/**
- * The five rows. Two of them are the samples' own flights, read from the samples through the real parser,
- * so picking a sample lands on its row; the other three are invented. Sorted by departure time.
- */
-export function departureRows(today: Today): BoardRow[] {
-  const byFlight = new Map<string, BoardRow>();
-  for (const smp of sampleList()) {
-    const run = runSample(smp, today);
-    const cells = cellsFromForm(run.form);
-    const row = byFlight.get(cells.flight);
-    if (row) row.sampleIds.push(smp.id);
-    else byFlight.set(cells.flight, { id: cells.flight, ...cells, status: "on_time", sampleIds: [smp.id] });
-  }
-  const rows = [...byFlight.values(), ...INVENTED.map((r) => ({ ...r, sampleIds: [] as string[] }))];
-  return rows.sort((a, b) => a.time.localeCompare(b.time));
-}
-
-export function rowForSample(rows: BoardRow[], sample: Sample): BoardRow | undefined {
-  return rows.find((r) => r.sampleIds.includes(sample.id));
 }
 
 /** The words on a row, as a screen reader gets them and as the tests compare them. */

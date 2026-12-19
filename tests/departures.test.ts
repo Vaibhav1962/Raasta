@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { type Decision } from "../rules";
 import { passTiles } from "../web/src/lib/boardLines";
-import { cellsFromForm, departureRows, rowForSample, rowText, statusOf, summarize } from "../web/src/lib/departures";
+import { cellsFromForm, rowText, statusOf, summarize } from "../web/src/lib/departures";
 import { FRAMES, FRAME_MS, STAGGER_MS, flapAt, flipDuration, graphemes, units } from "../web/src/lib/flap";
 import { fill, fmtRupees, fmtTime } from "../web/src/lib/format";
 import { runSample, sampleList } from "../web/src/lib/samples";
@@ -27,36 +27,15 @@ describe("status words come from the engine's event", () => {
     expect(statusOf({ status: "rejected" } as unknown as Decision)).toBeNull();
   });
 
-  it("has the words for the row's note and the sample label, in both languages", () => {
+  it("has the words for the row's note, in both languages", () => {
     for (const { s } of langs) {
       expect(s.board.nothingOwed.length).toBeGreaterThan(0);
-      expect(s.board.sampleNote.length).toBeGreaterThan(0);
       expect(s.result.nothing.title.length).toBeGreaterThan(0);
     }
   });
 
   it("every status has a word in both languages", () => {
     for (const { s } of langs) expect(Object.keys(s.board.status).sort()).toEqual(["cancelled", "delayed", "denied_boarding", "on_time"]);
-  });
-});
-
-describe("the hero board", () => {
-  const rows = departureRows(today);
-
-  it("has five rows with the three statuses, sorted by time, and one row that flips by itself", () => {
-    expect(rows).toHaveLength(5);
-    expect(rows.map((r) => r.time)).toEqual([...rows.map((r) => r.time)].sort());
-    expect(new Set(rows.map((r) => r.status))).toEqual(new Set(["on_time", "delayed"]));
-    const auto = rows.filter((r) => r.autoplay);
-    expect(auto).toHaveLength(1);
-    expect(auto[0]!.status).toBe("on_time"); // it starts ON TIME and the page flips it to CANCELLED
-    expect(auto[0]!.sampleIds).toEqual([]); // an invented row, not a sample
-    for (const r of rows) expect(r.flight).toMatch(/^(6E|AI) \d{3,4}$/);
-  });
-
-  it("gives every sample a row, and the invented rows no sample", () => {
-    for (const smp of sampleList()) expect(rowForSample(rows, smp), smp.id).toBeDefined();
-    expect(rows.filter((r) => r.sampleIds.length === 0)).toHaveLength(3);
   });
 });
 
@@ -68,13 +47,12 @@ describe("for each sample, the row and the pass equal the engine's output", () =
         expect(run.decision.status).toBe("ok");
         if (run.decision.status !== "ok") return;
         const decision = run.decision;
-        const row = rowForSample(departureRows(today), smp)!;
+        const cells0 = cellsFromForm(run.form);
+        const row = { ...cells0 };
 
         // The row's cells are the facts the engine was given.
         expect(row.flight).toBe(run.facts.flightNumber);
         expect(row.time).toBe(fmtTime(run.facts.scheduledDeparture ?? ""));
-        const cells = cellsFromForm(run.form);
-        expect(cells).toMatchObject({ flight: row.flight, from: row.from, to: row.to, time: row.time });
 
         // The status word is the engine's event, in words, nothing else.
         const status = statusOf(decision)!;

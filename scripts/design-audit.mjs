@@ -501,31 +501,36 @@ async function pastedClaim(page, base) {
   await page.waitForFunction(() => location.pathname === "/result");
 }
 
+/** One of data/samples.json's messages, pasted into the real box like a passenger's, through Confirm. Stops on Confirm when toResult is false. */
+async function pasteSample(page, base, i, toResult) {
+  const { samples } = JSON.parse(readFileSync(new URL("../data/samples.json", import.meta.url), "utf8"));
+  const smp = samples[i];
+  const d = new Date(Date.now() + 86400000);
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const day = `${d.getDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]}`;
+  const fillDate = (t) => t.replace("{date}", day).replace("{iso}", iso);
+  await page.goto(base + "/paste", { waitUntil: "load" });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "load" });
+  await setText(page, "#message", fillDate(smp.message));
+  await page.click(".pp__go:not([disabled])");
+  await page.waitForFunction(() => location.pathname === "/check");
+  await page.waitForSelector(".confirm__side .btn");
+  if (!toResult) return "/check";
+  await setText(page, "#f-arr", fillDate(smp.context.arrival));
+  if (smp.context.received) await setText(page, "#f-told", fillDate(smp.context.received));
+  if (await page.$(".choice__opt")) await page.click(".choice__opt");
+  await page.waitForSelector(".confirm__side .btn:not([disabled])");
+  await page.click(".confirm__side .btn:not([disabled])");
+  await page.waitForFunction(() => location.pathname === "/result");
+  return "/result";
+}
+
 /** Everything the screens need, as [name, async (page, base) => path expected, run once the screen is showing]. */
 function screens(base) {
-  const sampleResult = (i) => async (page) => {
-    await page.goto(base + "/paste", { waitUntil: "load" });
-    await page.evaluate(() => localStorage.removeItem("raasta.claim.v2"));
-    await page.reload({ waitUntil: "load" });
-    const chips = await page.$$(".pp__samples .chip");
-    await chips[i].click();
-    // A sample lands on the Confirm screen, prefilled and editable; the result is one tap further.
-    await page.waitForFunction(() => location.pathname === "/check");
-    await page.waitForSelector(".confirm__side .btn:not([disabled])");
-    await page.click(".confirm__side .btn:not([disabled])");
-    await page.waitForFunction(() => location.pathname === "/result");
-    return "/result";
-  };
-  const sampleConfirm = (i) => async (page) => {
-    await page.goto(base + "/paste", { waitUntil: "load" });
-    await page.evaluate(() => localStorage.clear());
-    await page.reload({ waitUntil: "load" });
-    const chips = await page.$$(".pp__samples .chip");
-    await chips[i].click();
-    await page.waitForFunction(() => location.pathname === "/check");
-    await page.waitForSelector(".confirm__side .btn");
-    return "/check";
-  };
+  const sampleResult = (i) => (page) => pasteSample(page, base, i, true);
+  const sampleConfirm = (i) => (page) => pasteSample(page, base, i, false);
   const go = (path) => async (page) => {
     await page.goto(base + path, { waitUntil: "load" });
     return path;

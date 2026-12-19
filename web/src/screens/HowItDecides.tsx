@@ -1,17 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { deviceToday } from "../lib/extract";
 import { fill } from "../lib/format";
 import { LIVE_FUNCTIONS, LIVE_FUNCTION_IDS } from "../lib/liveFunctions";
 import { walkthrough } from "../lib/howItDecides";
 import { fetchRuleCheck, fmtChecked, RULES_SHA256, RULE_STATUS_URL, type RuleCheck } from "../lib/ruleCheck";
-import { SAMPLES_ID } from "../lib/samples";
 import { keepTogether } from "../lib/format";
-import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Board } from "../ui/Board";
 import { KindTag } from "../ui/KindTag";
-import { Button } from "../ui/Button";
 import { TrustLine } from "../ui/TrustLine";
 import "./how.css";
 
@@ -21,8 +17,6 @@ import "./how.css";
  */
 export function HowItDecides() {
   const { s, lang } = useLang();
-  const navigate = useNavigate();
-  const { begin } = useClaim();
   const today = useMemo(deviceToday, []);
   const w = useMemo(() => walkthrough(today, lang, s), [today, lang, s]);
   const h = s.how;
@@ -42,11 +36,6 @@ export function HowItDecides() {
         ? fill(k.failed, { date: fmtChecked(check.checkedAt, lang), last: fmtChecked(check.lastOkAt, lang) })
         : fill(k.failedNever, { date: fmtChecked(check.checkedAt, lang) })
       : fill(check.kind === "same" ? k.same : k.differs, { date: fmtChecked(check.checkedAt, lang) });
-
-  const openResult = () => {
-    begin(w.run.message, w.run.parsed, w.run.form, w.run.sources, { dayId: SAMPLES_ID, passengerId: w.sample.id });
-    navigate("/result", { state: { from: "board" } });
-  };
 
   const n = w.checker.numbers;
   const q = w.checker.quotes;
@@ -154,9 +143,6 @@ export function HowItDecides() {
             <Board variant="light" size="card" lines={w.answer.tiles} />
             {w.answer.condition && <p className="hid__words">{keepTogether(w.answer.condition)}</p>}
             {w.answer.note && <p className="hid__words">{keepTogether(w.answer.note)}</p>}
-            <Button type="button" variant="secondary" className="btn--auto" onClick={openResult}>
-              {h.answer.open}
-            </Button>
           </div>
         </li>
       </ol>

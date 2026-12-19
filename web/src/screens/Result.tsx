@@ -193,7 +193,7 @@ export function Result() {
     <main className="sheet result">
       {sample && (
         <p className="sample-banner" role="note">
-          {sample.dayId === "samples" ? s.days.bannerSample : s.days.banner.replace("{day}", dayById(sample.dayId)?.title[lang] ?? "")}
+          {s.days.banner.replace("{day}", dayById(sample.dayId)?.title[lang] ?? "")}
         </p>
       )}
 
