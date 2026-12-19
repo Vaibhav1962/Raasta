@@ -7,5 +7,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "metar-proxy.ts", "polly-dev.ts", "../audio"]
+  "include": ["vite.config.ts", "spa-routes.ts", "metar-proxy.ts", "polly-dev.ts", "../audio"]
 }
