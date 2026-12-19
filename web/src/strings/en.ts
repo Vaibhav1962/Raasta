@@ -24,6 +24,12 @@ export const en = {
       draft: "{count} clauses, {verified} marked as checked against the source so far. That is why the result says “Draft rules”.",
       checked: "{count} clauses, all marked as checked against the source.",
       used: "Clauses this sample uses",
+      check: {
+        same: "DGCA’s PDF was last checked on {date}. It was the same file this rules file was built from.",
+        differs: "DGCA’s PDF was last checked on {date}. It was not the same file this rules file was built from.",
+        failed: "DGCA’s PDF could not be checked on {date}. The last check that worked was on {last}.",
+        failedNever: "DGCA’s PDF could not be checked on {date}. No check has worked yet.",
+      },
     },
     engine: {
       title: "The engine",

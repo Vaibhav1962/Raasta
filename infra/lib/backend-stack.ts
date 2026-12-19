@@ -1,22 +1,26 @@
-// Raasta's backend: one Lambda per job, each behind its own function URL, each with its own role.
-// Node 24, async handlers. Request bodies are never logged (the handlers have no logging in them).
+// Raasta's backend: one Lambda per job, each behind its own function URL (except the scheduled watcher), each
+// with its own role. Node 24, async handlers. Request bodies are never logged. The only log lines are the
+// /decide counter line (backend/metrics.ts: closed-list values only) and the watcher's one status line.
 
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
 import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
-import { PolicyStatement } from "aws-cdk-lib/aws-iam";
+import { PolicyStatement, Role, ServicePrincipal } from "aws-cdk-lib/aws-iam";
 import { Code, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambda";
+import { CfnSchedule } from "aws-cdk-lib/aws-scheduler";
 import type { Construct } from "constructs";
 import { bundleHandler } from "./bundle";
 import { addPublicUrl, functionRole } from "./function-url";
 
 /** The settings every function shares. */
-function nodeFunction(scope: Construct, id: string, file: string, extra: { memorySize?: number; reservedConcurrency?: number; environment?: Record<string, string> } = {}) {
+function nodeFunction(scope: Construct, id: string, file: string, extra: { memorySize?: number; timeoutSeconds?: number; reservedConcurrency?: number; environment?: Record<string, string> } = {}) {
   const { role, logGroup } = functionRole(scope, id);
   return new LambdaFunction(scope, id, {
     runtime: Runtime.NODEJS_24_X,
     handler: "index.handler",
     code: Code.fromAsset(bundleHandler(id.toLowerCase(), file)),
-    timeout: Duration.seconds(29),
+    timeout: Duration.seconds(extra.timeoutSeconds ?? 29),
     memorySize: extra.memorySize ?? 256,
     role,
     logGroup,
@@ -71,5 +75,41 @@ export class BackendStack extends Stack {
     const read = nodeFunction(this, "ClaimRead", "claim-read.ts", { environment: { TABLE_NAME: claims.tableName } });
     read.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem"], resources: [claims.tableArn] }));
     new CfnOutput(this, "ClaimReadEndpoint", { value: addPublicUrl(this, "ClaimRead", read, ["GET"]) });
+
+    // The rule-change watcher (design/rule-watcher.md). Once a day it fetches the DGCA PDF the rules file was built
+    // from, hashes it, and records whether it is the same file. It sends nothing anywhere and edits nothing.
+    const watchTable = new Table(this, "RuleWatchTable", {
+      partitionKey: { name: "docId", type: AttributeType.STRING },
+      billingMode: BillingMode.PAY_PER_REQUEST,
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+    // The address and the hash it should have come from the rules file, at deploy time. Redeploy after a new rules file.
+    const meta = (JSON.parse(readFileSync(fileURLToPath(new URL("../../data/car-m-iv.json", import.meta.url)), "utf8")) as { _meta: { source_url: string; source_pdf_sha256: string } })._meta;
+    // Role: its own log group, GetItem and PutItem on the RuleWatch table. Nothing else. No function URL.
+    const watch = nodeFunction(this, "RuleWatch", "rule-watch-run.ts", {
+      timeoutSeconds: 60,
+      environment: { TABLE_NAME: watchTable.tableName, SOURCE_URL: meta.source_url, EXPECTED_SHA256: meta.source_pdf_sha256 },
+    });
+    watch.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem", "dynamodb:PutItem"], resources: [watchTable.tableArn] }));
+
+    // EventBridge Scheduler, daily at 02:30 UTC (08:00 IST). Its own role may invoke this one function and nothing else.
+    const schedulerRole = new Role(this, "RuleWatchSchedulerRole", { assumedBy: new ServicePrincipal("scheduler.amazonaws.com") });
+    schedulerRole.addToPolicy(new PolicyStatement({ actions: ["lambda:InvokeFunction"], resources: [watch.functionArn] }));
+    new CfnSchedule(this, "RuleWatchDaily", {
+      scheduleExpression: "cron(30 2 * * ? *)",
+      scheduleExpressionTimezone: "UTC",
+      flexibleTimeWindow: { mode: "OFF" },
+      target: {
+        arn: watch.functionArn,
+        roleArn: schedulerRole.roleArn,
+        retryPolicy: { maximumRetryAttempts: 2, maximumEventAgeInSeconds: 3600 },
+      },
+    });
+
+    // What the "How it decides" page reads: when the PDF was last checked and whether it was the same file.
+    // GetItem on the same table, nothing else; it checks nothing itself.
+    const status = nodeFunction(this, "RuleStatus", "rule-status.ts", { environment: { TABLE_NAME: watchTable.tableName } });
+    status.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem"], resources: [watchTable.tableArn] }));
+    new CfnOutput(this, "RuleStatusEndpoint", { value: addPublicUrl(this, "RuleStatus", status, ["GET"]) });
   }
 }

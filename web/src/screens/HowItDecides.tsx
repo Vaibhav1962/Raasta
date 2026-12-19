@@ -1,8 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { deviceToday } from "../lib/extract";
 import { fill } from "../lib/format";
 import { walkthrough } from "../lib/howItDecides";
+import { fetchRuleCheck, fmtChecked, RULES_SHA256, RULE_STATUS_URL, type RuleCheck } from "../lib/ruleCheck";
 import { SAMPLES_ID } from "../lib/samples";
 import { keepTogether } from "../lib/format";
 import { useClaim } from "../state/claim";
@@ -23,7 +24,22 @@ export function HowItDecides() {
   const today = useMemo(deviceToday, []);
   const w = useMemo(() => walkthrough(today, lang, s), [today, lang, s]);
   const h = s.how;
+  const [check, setCheck] = useState<RuleCheck | null>(null);
+  useEffect(() => {
+    if (!RULE_STATUS_URL) return;
+    const ctl = new AbortController();
+    void fetchRuleCheck(RULE_STATUS_URL, RULES_SHA256, undefined, ctl.signal).then((c) => !ctl.signal.aborted && setCheck(c));
+    return () => ctl.abort();
+  }, []);
   if (!w) return null;
+  const k = h.rules.check;
+  const checkLine = !check
+    ? null
+    : check.kind === "failed"
+      ? check.lastOkAt
+        ? fill(k.failed, { date: fmtChecked(check.checkedAt, lang), last: fmtChecked(check.lastOkAt, lang) })
+        : fill(k.failedNever, { date: fmtChecked(check.checkedAt, lang) })
+      : fill(check.kind === "same" ? k.same : k.differs, { date: fmtChecked(check.checkedAt, lang) });
 
   const openResult = () => {
     begin(w.run.message, w.run.parsed, w.run.form, w.run.sources, { dayId: SAMPLES_ID, passengerId: w.sample.id });
@@ -80,6 +96,7 @@ export function HowItDecides() {
           <div className="hid__real">
             <p className="hid__tag">{fill(h.rules.version, { version: w.rules.version })}</p>
             <p>{keepTogether(fill(w.rules.verified < w.rules.clauses ? h.rules.draft : h.rules.checked, { count: w.rules.clauses, verified: w.rules.verified }))}</p>
+            {checkLine && <p className="hid__check">{keepTogether(checkLine)}</p>}
             <p className="hid__tag">{h.rules.used}</p>
             <p className="hid__paras">
               {w.rules.used.map((id) => (

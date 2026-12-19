@@ -134,3 +134,10 @@ html[lang="hi"] .hid__words {
   max-width: 62ch;
   font-weight: 600;
 }
+
+/* The one line about when DGCA's PDF was last checked. */
+.hid__check {
+  padding: var(--s-2) var(--s-3);
+  border-left: 3px solid var(--haze);
+  background: var(--paper);
+}
