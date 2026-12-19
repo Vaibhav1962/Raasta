@@ -13,7 +13,7 @@ export type LadderStage = (typeof LADDER_STAGES)[number];
 export type LadderWord = "sent" | "paid" | "refused" | "more_info";
 
 /** The airline directory's names, and the two-character codes the claim record keeps. */
-export const AIRLINE_CODES: Record<string, string> = { IndiGo: "6E", "Air India": "AI" };
+export const AIRLINE_CODES: Record<string, string> = { IndiGo: "6E", "Air India": "AI", "Akasa Air": "QP" };
 
 export interface LadderUrls {
   create: string;

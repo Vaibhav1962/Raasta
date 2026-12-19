@@ -41,7 +41,7 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 - **None of the 23 clauses in `data/car-m-iv.json` is marked verified.** The clause text is extracted from the DGCA PDF by script; the owner has not yet checked each one against it. The app says "Draft rules: clauses not yet verified". The structured rules and cause phrases are Raasta's reading, not DGCA text.
 - Cause phrases are English. A weather reason written in Hinglish or Hindi is read as "unclear", so the answer is more cautious than it should be (3 of 20 test messages).
 - The field test is 20 messages the author invented, so its hit rates are optimistic. It is not a test on real passengers.
-- Letter addresses are confirmed for IndiGo and Air India only.
+- Letter addresses are on file for IndiGo and Air India (checked by the owner on 2026-12-17) and, in part, Akasa Air (the Nodal Officer and Appellate Authority mailboxes, read from its own contact page on 2026-12-19; its page prints no customer-care email, so the first letter says "no address on file"). SpiceJet (site would not load, expired certificate) and Air India Express (no readable page text) have none.
 - The follow-up on AWS runs in demo timing (seconds, not 15 days) and its public addresses have size caps and a 200-run cap, but no per-caller rate limit.
 - This is not legal advice.
 
@@ -49,5 +49,5 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 
 1. The owner verifies each clause against the PDF and sets `verified`.
 2. Hindi and Hinglish cause phrases, then a field test on real, redacted messages.
-3. Confirm airline addresses beyond IndiGo and Air India.
+3. Confirm airline addresses beyond IndiGo, Air India and Akasa Air (SpiceJet and Air India Express from a browser, since neither page could be read here).
 4. Deploy the site, set real follow-up timing, add per-caller limits.

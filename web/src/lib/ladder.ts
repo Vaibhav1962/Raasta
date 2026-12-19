@@ -72,7 +72,7 @@ function channelFor(key: StepKey, entry: AirlineEntry | undefined): Pick<StepVie
       if (!entry) return { channel: "email", verified: false };
       return entry.customer_care.kind === "portal"
         ? { channel: "portal", address: entry.customer_care.portal_url ?? entry.customer_care.page_url, verified: true }
-        : { channel: "email", address: entry.customer_care.email, verified: true };
+        : { channel: "email", address: entry.customer_care.email ?? undefined, verified: Boolean(entry.customer_care.email) };
     case "nodal_officer":
       return entry ? { channel: "email", address: entry.nodal_officer.email, verified: true } : { channel: "email", verified: false };
     case "appellate_authority":

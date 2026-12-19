@@ -1,6 +1,6 @@
 {
-  "_note": "Airline directory for the claim letter and the follow-up ladder. Only IndiGo and Air India are supported. Mailboxes are stored, never officer names: people change, the mailboxes do not. Nothing is guessed: a null means the exact value has not been confirmed.",
-  "supplied_by": "The owner, checked on the airlines' own pages on 2026-12-17. Claude could not load those pages from the build machine (requests timed out on 2026-12-17), so Claude has not re-checked these values.",
+  "_note": "Airline directory for the claim letter and the follow-up ladder. IndiGo, Air India and (partly) Akasa Air are covered. Mailboxes are stored, never officer names: people change, the mailboxes do not. Nothing is guessed: a null means the exact value is not printed on the airline's own page, and an airline is added only with values read from its own official page (source_url and checked_date on each). SpiceJet and Air India Express are not in it: on 2026-12-19 SpiceJet's site could not be loaded (its certificate had expired) and Air India Express's pages carry no readable text without scripts, so no value of theirs was read.",
+  "supplied_by": "IndiGo and Air India: the owner, checked on the airlines' own pages on 2026-12-17 (Claude could not load those pages from the build machine, so has not re-checked them). Akasa Air: read from akasaair.com on 2026-12-19 by Claude (the page text is quoted in each value's `quote`).",
   "checked_date": "2026-12-17",
   "airlines": [
     {
@@ -44,6 +44,29 @@
         "email": "appellateauthority@airindia.com",
         "source_url": "https://airindia.com/in/en/passenger-rights.html",
         "checked_date": "2026-12-17"
+      }
+    },
+    {
+      "name": "Akasa Air",
+      "website": "akasaair.com",
+      "customer_care": {
+        "kind": "email",
+        "email": null,
+        "note": "Akasa Air's contact page gives a phone number and web forms (\"Submit your request\", \"Share your concerns\") for customer care, and no email address, so none is stored. The letter says \"no address on file\".",
+        "source_url": "https://www.akasaair.com/contact-us",
+        "checked_date": "2026-12-19"
+      },
+      "nodal_officer": {
+        "email": "nodalofficer@akasaair.com",
+        "quote": "Level 1 : Nodal Officer (nodalofficer@akasaair.com)",
+        "source_url": "https://www.akasaair.com/contact-us",
+        "checked_date": "2026-12-19"
+      },
+      "appellate_authority": {
+        "email": "appellateauthority@akasaair.com",
+        "quote": "Level 2 : Appellate Authority (appellateauthority@akasaair.com)",
+        "source_url": "https://www.akasaair.com/contact-us",
+        "checked_date": "2026-12-19"
       }
     }
   ],

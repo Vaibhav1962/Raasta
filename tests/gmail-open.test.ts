@@ -46,8 +46,16 @@ describe("an address appears only if airlines.json has it, with a source", () =>
     expect(recipientFor("Air India", "appellate_authority")?.address).toBe("appellateauthority@airindia.com");
     expect(recipientFor("IndiGo", "customer_care")?.address).toBe("customer.experience@goindigo.in");
   });
+  it("Akasa Air: the two mailboxes its page prints, with the page as the source, and no customer-care address (its page has none)", () => {
+    expect(recipientFor("Akasa Air", "customer_care")).toBeNull();
+    expect(recipientFor("Akasa Air", "nodal_officer")).toMatchObject({ address: "nodalofficer@akasaair.com", sourceUrl: "https://www.akasaair.com/contact-us", checkedDate: "2026-12-19" });
+    expect(recipientFor("Akasa Air", "appellate_authority")?.address).toBe("appellateauthority@akasaair.com");
+    const p = planGmail({ airline: "Akasa Air", stage: "customer_care", subject: "s", body: "b", sample: false, devTo: "" });
+    expect(p.to).toBe("");
+    expect(airlineSite("Akasa Air")).toBe("https://akasaair.com");
+  });
   it("an airline not in the file, a name that only looks like one, and an empty name get no address, whatever the stage", () => {
-    for (const name of ["SpiceJet", "Akasa Air", "Air India Express", "Emirates", "IndiGo Airlines", "indigo.in", "", "  "]) for (const s of STAGES) expect(recipientFor(name, s), `${name} ${s}`).toBeNull();
+    for (const name of ["SpiceJet", "Air India Express", "Emirates", "IndiGo Airlines", "indigo.in", "", "  "]) for (const s of STAGES) expect(recipientFor(name, s), `${name} ${s}`).toBeNull();
   });
   it("the To of a plan is always either empty or an address the file holds", () => {
     for (const name of [...entries.map((a) => a.name), "SpiceJet", "Emirates", ""])

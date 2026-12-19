@@ -6,10 +6,13 @@ export interface Source {
 }
 export interface Mailbox extends Source {
   email: string;
+  /** The page's own words around the address, kept so the value can be checked against the source. */
+  quote?: string;
 }
 export interface CustomerCare extends Source {
   kind: "email" | "portal";
-  email?: string;
+  /** null when the airline's own page prints no customer-care email address (Akasa Air): the letter then says there is no address on file. */
+  email?: string | null;
   portal_url?: string | null;
   page_url?: string;
   case_id_needed_for?: string;
@@ -30,7 +33,7 @@ export interface AirSewa {
 
 const file = data as unknown as { airlines: AirlineEntry[]; airsewa: AirSewa };
 
-/** The directory entry for a supported airline (IndiGo, Air India), or undefined for any other airline. */
+/** The directory entry for an airline in data/airlines.json (IndiGo, Air India, Akasa Air), or undefined for any other airline. */
 export function airlineEntry(name: string): AirlineEntry | undefined {
   const n = name.trim().toLowerCase();
   return file.airlines.find((a) => a.name.toLowerCase() === n);
