@@ -574,6 +574,273 @@
         "hotel": "not_yet"
       },
       "notes": "Written to be hard: \"आज\" (today), \"दोपहर 2 बजे\" (2 in the afternoon) and \"दो घंटे\" (two hours, spelled out) are not read."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-09",
+      "language": "Hinglish",
+      "airline": "IndiGo",
+      "message": "IndiGo: 6E 2134 Delhi se Bengaluru ki flight 22 December ko 06:00 baje radd kar di gayi hai, hawai yatayat niyantran ke kaaran.",
+      "context": {
+        "arrival": "2026-12-22T08:50",
+        "told": "2026-12-22T02:40",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "6E 2134",
+        "date": "2026-12-22",
+        "time": "06:00",
+        "reason": "hawai yatayat niyantran",
+        "from": "DEL",
+        "to": "BLR"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      },
+      "notes": "Air traffic control is in CAR 1.5, so a person says no cash. Romanised Hindi for 'air traffic control'."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-10",
+      "language": "Hinglish",
+      "airline": "SpiceJet",
+      "message": "SpiceJet: SG 8169 Delhi se Mumbai ki flight 22 December, 07:30, suraksha jokhim ke kaaran radd ho gayi hai.",
+      "context": {
+        "arrival": "2026-12-22T09:45",
+        "told": "2026-12-22T03:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "SG 8169",
+        "date": "2026-12-22",
+        "time": "07:30",
+        "reason": "suraksha jokhim",
+        "from": "DEL",
+        "to": "BOM"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      },
+      "notes": "'Security risk' is in CAR 1.5 (romanised Hindi: suraksha jokhim)."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-11",
+      "language": "Hinglish",
+      "airline": "Akasa Air",
+      "message": "Akasa Air: QP 1405 Delhi se Mumbai ki flight 22 December ko 08:15 baje takniki kharabi ke kaaran radd hui hai.",
+      "context": {
+        "arrival": "2026-12-22T10:30",
+        "told": "2026-12-22T04:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "QP 1405",
+        "date": "2026-12-22",
+        "time": "08:15",
+        "reason": "takniki kharabi",
+        "from": "DEL",
+        "to": "BOM"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional"
+        }
+      },
+      "notes": "A technical fault is the airline's side: the CAR does not list it, so a person says the cash stays conditional."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-12",
+      "language": "Hinglish",
+      "airline": "Air India",
+      "message": "Air India: AI 805 Delhi se Kolkata ki flight 22 December, 09:00, ghane kohre ke kaaran radd kar di gayi hai.",
+      "context": {
+        "arrival": "2026-12-22T11:20",
+        "told": "2026-12-22T04:30",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "AI 805",
+        "date": "2026-12-22",
+        "time": "09:00",
+        "reason": "ghane kohre",
+        "from": "DEL",
+        "to": "CCU"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      },
+      "notes": "Fog is bad weather: CAR 1.5 (meteorological conditions). Romanised Hindi: kohra."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-09",
+      "language": "Hindi",
+      "airline": "IndiGo",
+      "message": "इंडिगो: आपकी फ्लाइट 6E 2134 दिल्ली से बेंगलुरु, 22 दिसंबर, 06:00 को हवाई यातायात नियंत्रण के कारण कैंसिल हो गई है।",
+      "context": {
+        "arrival": "2026-12-22T08:50",
+        "told": "2026-12-22T02:40",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "6E 2134",
+        "date": "2026-12-22",
+        "time": "06:00",
+        "reason": "हवाई यातायात नियंत्रण",
+        "from": "DEL",
+        "to": "BLR"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      },
+      "notes": "Air traffic control in Hindi (CAR 1.5)."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-10",
+      "language": "Hindi",
+      "airline": "Air India",
+      "message": "एयर इंडिया: आपकी फ्लाइट AI 805 दिल्ली से कोलकाता, 22 दिसंबर, 09:00 को सुरक्षा जोखिम के कारण कैंसिल हो गई है।",
+      "context": {
+        "arrival": "2026-12-22T11:20",
+        "told": "2026-12-22T04:30",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "AI 805",
+        "date": "2026-12-22",
+        "time": "09:00",
+        "reason": "सुरक्षा जोखिम",
+        "from": "DEL",
+        "to": "CCU"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      },
+      "notes": "'Security risk' in Hindi (CAR 1.5)."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-11",
+      "language": "Hindi",
+      "airline": "SpiceJet",
+      "message": "स्पाइसजेट: आपकी फ्लाइट SG 8169 दिल्ली से मुंबई, 22 दिसंबर, 07:30 को चालक दल की कमी के कारण कैंसिल हो गई है।",
+      "context": {
+        "arrival": "2026-12-22T09:45",
+        "told": "2026-12-22T03:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "SG 8169",
+        "date": "2026-12-22",
+        "time": "07:30",
+        "reason": "चालक दल की कमी",
+        "from": "DEL",
+        "to": "BOM"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional"
+        }
+      },
+      "notes": "Crew shortage is the airline's side and not in the CAR list, so the cash stays conditional."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-12",
+      "language": "Hindi",
+      "airline": "Akasa Air",
+      "message": "आकासा एयर: आपकी फ्लाइट QP 1405 दिल्ली से मुंबई, 22 दिसंबर, 08:15 को सुरक्षा कारणों से कैंसिल हो गई है।",
+      "context": {
+        "arrival": "2026-12-22T10:30",
+        "told": "2026-12-22T04:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "QP 1405",
+        "date": "2026-12-22",
+        "time": "08:15",
+        "reason": "सुरक्षा कारणों",
+        "from": "DEL",
+        "to": "BOM"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional"
+        }
+      },
+      "notes": "'Security reasons' is NOT the CAR's 'security risk': a person cannot tell which it is, so cash stays conditional. Deliberately left unmapped."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-13",
+      "language": "Hindi",
+      "airline": "Air India Express",
+      "message": "एयर इंडिया एक्सप्रेस: IX 2705 कोच्चि से बेंगलुरु, 22 दिसंबर, 11:25 की उड़ान घने कोहरे के कारण 3 घंटे लेट है।",
+      "context": {
+        "arrival": "2026-12-22T12:35",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "IX 2705",
+        "date": "2026-12-22",
+        "time": "11:25",
+        "reason": "घने कोहरे",
+        "from": "COK",
+        "to": "BLR"
+      },
+      "expected": {
+        "meals": "not_owed",
+        "hotel": "not_yet"
+      },
+      "notes": "Fog in Hindi, on a delay (as inv-hg-05 for weather)."
     }
   ]
 }

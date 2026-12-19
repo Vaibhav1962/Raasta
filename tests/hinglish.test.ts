@@ -165,7 +165,7 @@ describe("reasons", () => {
 });
 
 describe("a Hinglish reason is returned in the airline's words and is not turned into a cause", () => {
-  it("the engine sees it as unclear, never as no compensation", async () => {
+  it("the form keeps the airline's words; the engine reads weather in Hinglish as it reads it in English (outside the airline's control)", async () => {
     const { runMessage } = await import("../web/src/lib/pipeline");
     const ctx = { arrival: "2026-12-21T12:30", told: "2026-12-21T04:00", contact: "yes" as const, checkedIn: "yes" as const };
     const r = runMessage("Air India: AI 677 Delhi se Bengaluru ki flight 21 December ko 09:40 baje radd kar di gayi hai, kharab mausam ke kaaran.", today, ctx);
@@ -173,7 +173,18 @@ describe("a Hinglish reason is returned in the airline's words and is not turned
     expect(r.decision.status).toBe("ok");
     if (r.decision.status !== "ok") return;
     const cash = r.decision.entitlements.find((e) => e.kind === "cash_compensation");
-    expect(cash?.status).toBe("conditional");
+    // Before lib/reasonGloss.ts this was "conditional" (the English-only phrase lists could not read it). The English "bad weather" gives not_owed.
+    expect(cash?.status).toBe("not_owed");
+    const en = runMessage("Air India: AI 677 Delhi to Bengaluru flight on 21 December at 09:40 is cancelled due to bad weather.", today, ctx);
+    if (en.decision.status !== "ok") return;
+    expect(en.decision.entitlements.find((e) => e.kind === "cash_compensation")?.status).toBe(cash?.status);
+  });
+  it("a Hinglish reason the CAR does not list is still unclear, never no compensation", async () => {
+    const { runMessage } = await import("../web/src/lib/pipeline");
+    const ctx = { arrival: "2026-12-21T12:30", told: "2026-12-21T04:00", contact: "yes" as const, checkedIn: "yes" as const };
+    const r = runMessage("Air India: AI 677 Delhi se Bengaluru ki flight 21 December ko 09:40 baje radd kar di gayi hai, takniki kharabi ke kaaran.", today, ctx);
+    if (r.decision.status !== "ok") throw new Error("not ok");
+    expect(r.decision.entitlements.find((e) => e.kind === "cash_compensation")?.status).toBe("conditional");
   });
 });
 
@@ -215,7 +226,7 @@ describe("the field-test messages", () => {
   const file = JSON.parse(readFileSync("fieldtest/messages.json", "utf8")) as { messages: { id: string; invented?: boolean; language?: string; airline: string }[] };
   it("every one is labelled invented, and the set covers the five airlines and the three ways of writing", () => {
     expect(file.messages.length).toBeGreaterThanOrEqual(15);
-    expect(file.messages.length).toBeLessThanOrEqual(20);
+    expect(file.messages.length).toBeLessThanOrEqual(30);
     expect(file.messages.every((m) => m.invented === true)).toBe(true);
     expect(new Set(file.messages.map((m) => m.airline))).toEqual(new Set(["IndiGo", "Air India", "Akasa Air", "SpiceJet", "Air India Express"]));
     expect(new Set(file.messages.map((m) => m.language))).toEqual(new Set(["English", "Hinglish", "Hindi"]));

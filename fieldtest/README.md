@@ -58,3 +58,17 @@ The log reports the parser and the engine separately. The parser is a plain patt
 - `invented` marks a message as written for the test. `language` (`English`, `Hinglish` or `Hindi`) is only for the log's per-language table.
 - The `expected` answers were decided by hand from the CAR text, not by running the engine. Where the engine disagrees (a Hinglish or Hindi weather reason, which the English-only phrase lists cannot recognise), the log reports the mismatch.
 - The rates are for messages written by the same person who wrote the parser, so they are optimistic. Add real messages (without `invented`) and read those numbers instead.
+
+## Reason phrases in Hindi and Hinglish: before and after (19 Dec 2026)
+
+Nine invented messages were added (29 in all) with reasons for weather, fog, air traffic control, a security risk, a technical fault, crew shortage and "security reasons", in Hinglish and Hindi. The same 29 messages were run before and after `web/src/lib/reasonGloss.ts` was added (`log-before-reason-phrases.md` is the "before" log, `log.md` the "after").
+
+| | Before | After |
+| --- | ---: | ---: |
+| Read completely with no help | 25 of 29 | 26 of 29 |
+| Reason read right | 27 of 29 | 28 of 29 |
+| Rules engine agreed with the person | 20 of 29 | 29 of 29 |
+
+- What changed: a Hindi or Hinglish reason now reaches the engine with the English phrase it stands for beside it ("kharab mausam (read as: weather)"). Each such phrase is one the rules file already lists; the rules engine and its phrase lists were not changed, and "security reasons" is deliberately **not** read as the CAR's "security risk", so it stays "unclear" (cash conditional), as it does in English.
+- What is still wrong: `inv-hi-12` ("सुरक्षा कारणों से") is read as "सुरक्षा" only; date, time and route are missed for the two deliberately hard messages (`inv-hg-08`, `inv-hi-08`).
+- **These rates are optimistic.** The messages were written by the same person who wrote the parser and the phrase mapping, and the expected answers were decided by that person too. They show what the code can and cannot do on messages its author could imagine, not what real passengers' messages will do.

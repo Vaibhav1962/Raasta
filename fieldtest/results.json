@@ -1,61 +1,61 @@
 {
   "summary": {
-    "total": 20,
+    "total": 29,
     "byAirline": {
-      "IndiGo": 6,
-      "Air India": 5,
-      "Akasa Air": 3,
-      "SpiceJet": 4,
-      "Air India Express": 2
+      "IndiGo": 8,
+      "Air India": 7,
+      "Akasa Air": 5,
+      "SpiceJet": 6,
+      "Air India Express": 3
     },
     "byEvent": {
-      "cancellation": 10,
-      "delay": 9,
+      "cancellation": 18,
+      "delay": 10,
       "denied_boarding": 1
     },
     "byLanguage": {
       "English": 4,
-      "Hinglish": 8,
-      "Hindi": 8
+      "Hinglish": 12,
+      "Hindi": 13
     },
-    "invented": 20,
+    "invented": 29,
     "field": {
       "airline": {
-        "ok": 20,
-        "of": 20
+        "ok": 29,
+        "of": 29
       },
       "event": {
-        "ok": 20,
-        "of": 20
+        "ok": 29,
+        "of": 29
       },
       "flightNumber": {
-        "ok": 20,
-        "of": 20
+        "ok": 29,
+        "of": 29
       },
       "date": {
-        "ok": 18,
-        "of": 20
+        "ok": 27,
+        "of": 29
       },
       "time": {
-        "ok": 18,
-        "of": 20
+        "ok": 27,
+        "of": 29
       },
       "reason": {
-        "ok": 20,
-        "of": 20
+        "ok": 28,
+        "of": 29
       },
       "route": {
-        "ok": 18,
-        "of": 19
+        "ok": 27,
+        "of": 28
       }
     },
-    "readWithoutHelp": 18,
-    "engineMatch": 17,
-    "engineMismatch": 3,
+    "readWithoutHelp": 26,
+    "engineMatch": 29,
+    "engineMismatch": 0,
     "engineRejected": 0,
-    "letterOk": 20,
-    "letterOf": 20,
-    "cardOk": 20
+    "letterOk": 29,
+    "letterOf": 29,
+    "cardOk": 29
   },
   "results": [
     {
@@ -179,10 +179,8 @@
         "route": "ok"
       },
       "corrections": [],
-      "engine": "mismatch",
-      "mismatches": [
-        "cash: expected not_owed, got conditional"
-      ],
+      "engine": "match",
+      "mismatches": [],
       "letterOk": true,
       "cardOk": true,
       "notes": "Bad weather is outside the airline's control (CAR 1.5), so a person says no cash. The phrase lists have English words only, so the engine cannot know the Hinglish reason."
@@ -245,10 +243,8 @@
         "route": "ok"
       },
       "corrections": [],
-      "engine": "mismatch",
-      "mismatches": [
-        "meals: expected not_owed, got conditional"
-      ],
+      "engine": "match",
+      "mismatches": [],
       "letterOk": true,
       "cardOk": true,
       "notes": "Same weather reason in Hinglish as inv-hg-02."
@@ -359,10 +355,8 @@
         "route": "ok"
       },
       "corrections": [],
-      "engine": "mismatch",
-      "mismatches": [
-        "cash: expected not_owed, got conditional"
-      ],
+      "engine": "match",
+      "mismatches": [],
       "letterOk": true,
       "cardOk": true,
       "notes": "Same weather reason in Hindi as inv-hg-02."
@@ -497,6 +491,206 @@
       "letterOk": true,
       "cardOk": true,
       "notes": "Written to be hard: \"आज\" (today), \"दोपहर 2 बजे\" (2 in the afternoon) and \"दो घंटे\" (two hours, spelled out) are not read."
+    },
+    {
+      "id": "inv-hg-09",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Air traffic control is in CAR 1.5, so a person says no cash. Romanised Hindi for 'air traffic control'."
+    },
+    {
+      "id": "inv-hg-10",
+      "airline": "SpiceJet",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "'Security risk' is in CAR 1.5 (romanised Hindi: suraksha jokhim)."
+    },
+    {
+      "id": "inv-hg-11",
+      "airline": "Akasa Air",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "A technical fault is the airline's side: the CAR does not list it, so a person says the cash stays conditional."
+    },
+    {
+      "id": "inv-hg-12",
+      "airline": "Air India",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Fog is bad weather: CAR 1.5 (meteorological conditions). Romanised Hindi: kohra."
+    },
+    {
+      "id": "inv-hi-09",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "Hindi",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Air traffic control in Hindi (CAR 1.5)."
+    },
+    {
+      "id": "inv-hi-10",
+      "airline": "Air India",
+      "invented": true,
+      "language": "Hindi",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "'Security risk' in Hindi (CAR 1.5)."
+    },
+    {
+      "id": "inv-hi-11",
+      "airline": "SpiceJet",
+      "invented": true,
+      "language": "Hindi",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Crew shortage is the airline's side and not in the CAR list, so the cash stays conditional."
+    },
+    {
+      "id": "inv-hi-12",
+      "airline": "Akasa Air",
+      "invented": true,
+      "language": "Hindi",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "wrong",
+        "route": "ok"
+      },
+      "corrections": [
+        "reason"
+      ],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "'Security reasons' is NOT the CAR's 'security risk': a person cannot tell which it is, so cash stays conditional. Deliberately left unmapped."
+    },
+    {
+      "id": "inv-hi-13",
+      "airline": "Air India Express",
+      "invented": true,
+      "language": "Hindi",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Fog in Hindi, on a delay (as inv-hg-05 for weather)."
     }
   ]
 }

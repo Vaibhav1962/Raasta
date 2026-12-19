@@ -179,6 +179,8 @@ const STOP = new Set(
   ].map((w) => nfc(w).toLowerCase()),
 );
 
+const CONNECTORS = new Set(["ki", "ke", "ka", "की", "के", "का"]);
+
 const REASON_AFTER = new RegExp(`(?<![${W}])(?:kaa?ran|karan|wajah|vajah|कारण|वजह)\\s*[:：-]\\s*([^.,;\\n।]+)`, "iu");
 const REASON_BEFORE = new RegExp(
   `(?<![${W}])(?:(?:ke|ki)\\s+(?:kaa?ran|karan|wajah|vajah|vajh)|kaa?ran(?:on)?\\s+se|karno\\s+se|(?:wajah|vajah|vajh)\\s+se|(?:के|की)\\s+(?:कारण|वजह)|कारणों\\s+से|कारण\\s+से|वजह\\s+से)(?![${W}])`,
@@ -194,9 +196,16 @@ export function reasonHinglish(text: string): Hit<string> | undefined {
     const seg = text.slice(cut, before.index!);
     const tokens = [...seg.matchAll(/\S+/g)].map((t) => ({ text: t[0], start: cut + t.index!, end: cut + t.index! + t[0].length }));
     const keep: typeof tokens = [];
-    while (tokens.length && keep.length < 3) {
+    while (tokens.length && keep.length < 4) {
       const t = tokens.pop()!;
       const word = t.text.replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+      // "ki", "ke", "ka" inside a reason ("crew ki kami", "चालक दल की कमी") are kept when a reason word is on each side.
+      const prev = tokens[tokens.length - 1];
+      const prevWord = prev ? prev.text.replace(/[^\p{L}\p{M}\p{N}]/gu, "") : "";
+      if (keep.length > 0 && CONNECTORS.has(nfc(word).toLowerCase()) && prevWord && !STOP.has(nfc(prevWord).toLowerCase()) && !/\d/.test(prev!.text) && keep.length < 3) {
+        keep.unshift(t);
+        continue;
+      }
       if (!word || STOP.has(nfc(word).toLowerCase()) || /\d/.test(t.text) || /^[A-Z]{2,3}[–-]/.test(t.text) || /^[A-Z]{3}$/.test(word)) break;
       keep.unshift(t);
     }

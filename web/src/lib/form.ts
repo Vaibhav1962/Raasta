@@ -6,6 +6,7 @@ import { decide, defaultRules, type Decision, type EventType, type Facts } from 
 import { isDomesticRoute, airportForCode } from "./iata";
 import { scopeOf } from "./scope";
 import { localToIso } from "./format";
+import { reasonForEngine } from "./reasonGloss";
 import type { ParsedMessage } from "./parseMessage";
 
 export type Tri = "" | "yes" | "no";
@@ -118,7 +119,8 @@ export function formToFacts(f: Form): Facts {
     event: (f.event || undefined) as EventType,
     airline: f.airline.trim(),
     flightNumber: f.flightNumber.trim(),
-    reason: f.reason.trim() || null,
+    // Hindi and Hinglish reasons get the English phrase they stand for beside them (lib/reasonGloss.ts); the engine and its lists are unchanged.
+    reason: reasonForEngine(f.reason) || null,
   };
   const dep = localToIso(f.dep);
   const arr = localToIso(f.arr);
