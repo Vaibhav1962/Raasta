@@ -6,6 +6,7 @@ import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { markSent, nowLocal } from "../lib/ladder";
+import { LADDER_API } from "../lib/ladderApi";
 import { chooseLetter, gmailHref, letterSubject, mailtoHref, type LetterInput } from "../lib/letter";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
@@ -20,7 +21,7 @@ const SAFE_LINK_LENGTH = 1900;
 export function Claim() {
   const { s } = useLang();
   const navigate = useNavigate();
-  const { form, parsed, name, setName, setLadder, sample } = useClaim();
+  const { form, parsed, name, setName, setLadder, setServerClaimId, sample } = useClaim();
   const { facts, decision } = useEvaluation();
   const [copied, setCopied] = useState(false);
 
@@ -47,6 +48,8 @@ export function Claim() {
 
   const recorded = () => {
     setLadder((l) => markSent(l, "customer_care", nowLocal()));
+    // She says she sent it. If the server record is set up, make it and start its ladder: the airline's code and the rung, nothing she wrote.
+    if (LADDER_API && !sample) void LADDER_API.start(form.airline, "customer_care").then((id) => id && setServerClaimId(id));
     navigate("/follow-up");
   };
 

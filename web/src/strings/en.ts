@@ -424,6 +424,9 @@ export const en = {
     sentLine: "Sent from your email, {date} at {time}. Add the reminders to your calendar.",
     filedLine: "Filed on {airline}'s portal, {date} at {time}. Add the reminders to your calendar.",
     stepsTitle: "Your next steps",
+    demoBadge: "Demo timing: waits are 10 seconds",
+    record: "Raasta’s record: step {n} of 5, {step}. The next step is due {date}.",
+    recordNoNext: "Raasta’s record: step {n} of 5, {step}. No next step is due.",
     steps: {
       customer_care: "{airline} customer care",
       nodal_officer: "Nodal officer",

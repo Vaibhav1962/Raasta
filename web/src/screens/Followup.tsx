@@ -7,6 +7,8 @@ import { chooseEscalation, type EscalationInput, type EscalationStep } from "../
 import { fill, fmtDate, fmtTime, fmtLongDate } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { buildIcs } from "../lib/ics";
+import { LadderPanel } from "../ui/LadderPanel";
+import { LADDER_API, WORD_FOR_REPLY } from "../lib/ladderApi";
 import { buildLadder, GAP_DAYS, markSent, nowLocal, recordReply, STEP_ORDER, type Reply, type StepKey, type StepView } from "../lib/ladder";
 import { mailtoHref } from "../lib/letter";
 import { quoteBetween } from "../lib/quotes";
@@ -23,7 +25,7 @@ export function Followup() {
   const { s, lang } = useLang();
   const f = s.follow;
   const navigate = useNavigate();
-  const { form, parsed, name, ladder, setLadder, sample } = useClaim();
+  const { form, parsed, name, ladder, setLadder, serverClaimId, sample } = useClaim();
   const { facts, decision } = useEvaluation();
   const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -86,9 +88,14 @@ export function Followup() {
   const reply = (outcome: Reply["outcome"]) => {
     setLadder((l) => recordReply(l, { at: nowLocal(), outcome }));
     setAsking(false);
+    // Only the word goes to the server (paid, refused or more_info), never the reply she pasted.
+    if (LADDER_API && serverClaimId) void LADDER_API.event(serverClaimId, WORD_FOR_REPLY[outcome]);
   };
 
-  const sentNext = (key: StepKey) => setLadder((l) => markSent(l, key, nowLocal()));
+  const sentNext = (key: StepKey) => {
+    setLadder((l) => markSent(l, key, nowLocal()));
+    if (LADDER_API && serverClaimId) void LADDER_API.event(serverClaimId, "sent");
+  };
 
   // Every hook has run by here, so these redirects are safe.
   if (!parsed) return <Navigate to="/" replace />;
@@ -131,6 +138,7 @@ export function Followup() {
           ))}
         </ol>
         <p className="small">{fill(f.gapNote, { days: GAP_DAYS })}</p>
+        <LadderPanel claimId={serverClaimId} airline={airline} />
         {!entry && <p className="note">{fill(f.unverified, { airline })}</p>}
       </section>
 

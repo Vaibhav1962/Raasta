@@ -424,6 +424,9 @@ export const hi: Strings = {
     sentLine: "आपके ईमेल से भेजा गया, {date} को {time} बजे। रिमाइंडर अपने कैलेंडर में जोड़ें।",
     filedLine: "{airline} के पोर्टल पर दर्ज की गई, {date} को {time} बजे। रिमाइंडर अपने कैलेंडर में जोड़ें।",
     stepsTitle: "आपके अगले कदम",
+    demoBadge: "डेमो समय: इंतज़ार 10 सेकंड का है",
+    record: "रास्ता का रिकॉर्ड: चरण {n} / 5, {step}। अगला कदम {date} को देय है।",
+    recordNoNext: "रास्ता का रिकॉर्ड: चरण {n} / 5, {step}। कोई अगला कदम देय नहीं है।",
     steps: {
       customer_care: "{airline} ग्राहक सेवा",
       nodal_officer: "नोडल अधिकारी",

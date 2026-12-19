@@ -236,3 +236,22 @@
     height: 1px;
   }
 }
+
+/* Raasta's own record of the claim, and the badge shown whenever the server is in demo timing. */
+.ladder__record {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.ladder__record p {
+  margin: 0;
+}
+
+.ladder__demo {
+  justify-self: start;
+  padding: var(--s-1) var(--s-3);
+  border: 2px solid var(--sodium);
+  background: var(--paper);
+  font-weight: 700;
+}
