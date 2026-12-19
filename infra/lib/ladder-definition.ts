@@ -7,6 +7,7 @@
 //                word "paid" ends the claim, "refused" makes the next rung ready now, "more_info" starts the gap again;
 //                no word in time makes the next rung ready
 //   Ready_x      LadderStep marks the next rung due
+//   Cleanup      on any failure: clears the stored token, then Failed
 //   WaitSent_y   waits for the passenger to say she sent the next letter (or that she was paid), at most waitSentSeconds,
 //                then Sent_y; on timeout the claim lapses and the execution ends
 // The last rung (consumer commission) is only Sent, then the execution ends.
@@ -17,7 +18,8 @@ export const RUNGS = ["customer_care", "nodal_officer", "appellate_authority", "
 type State = Record<string, unknown>;
 
 const RETRY = [{ ErrorEquals: ["Lambda.ServiceException", "Lambda.AWSLambdaException", "Lambda.SdkClientException", "Lambda.TooManyRequestsException"], IntervalSeconds: 2, MaxAttempts: 3, BackoffRate: 2 }];
-const FAILED = { ErrorEquals: ["States.ALL"], Next: "Failed" };
+// Any failure, and any word a wait does not take, first clears the claim's token (so a dead execution leaves none behind), then fails.
+const FAILED = { ErrorEquals: ["States.ALL"], Next: "Cleanup" };
 
 /** `stepArn` is where LadderStep's address goes: a literal ARN, or "${StepArn}" for the CDK to fill in. */
 export function ladderDefinition(stepArn: string): { Comment: string; StartAt: string; States: Record<string, State> } {
@@ -43,7 +45,7 @@ export function ladderDefinition(stepArn: string): { Comment: string; StartAt: s
   const route = (cases: [string, string][]): State => ({
     Type: "Choice",
     Choices: cases.map(([event, Next]) => ({ Variable: "$.reply.event", StringEquals: event, Next })),
-    Default: "Failed",
+    Default: "Cleanup",
   });
 
   const States: Record<string, State> = {};
@@ -63,6 +65,8 @@ export function ladderDefinition(stepArn: string): { Comment: string; StartAt: s
   }
   States.Resolved = step({ op: "resolved" }, { End: true });
   States.Lapsed = step({ op: "lapsed" }, { End: true });
+  // If clearing fails too (the claim is gone, say), go straight to Failed.
+  States.Cleanup = { ...step({ op: "lapsed" }, { Next: "Failed" }), Catch: [{ ErrorEquals: ["States.ALL"], Next: "Failed" }] };
   States.Failed = { Type: "Fail", Error: "LadderError", Cause: "a step failed, or an event arrived that this step does not take" };
   return { Comment: "Raasta claim ladder: one execution per claim. Sends nothing; see design/ladder.md.", StartAt: `Sent_${RUNGS[0]}`, States };
 }

@@ -27,6 +27,9 @@ No new table, no new personal data. Executions write only the seven fields (`cla
 ## Limits on starting (step 2)
 `LadderStart` and `LadderEvent` check every input (claim id shape, closed event list, body size, method) before touching anything. The machine has an **overall execution timeout** (200 days; 1 hour in demo), so no execution lives forever, including a claim stuck in `more_info` loops. `LadderStart` also keeps a **cap on running executions** (default 200, set at deploy): it counts the machine's running executions and refuses a start with 503 at the cap. The count is not atomic, so under a burst the cap can be exceeded by a few; it is a brake, not a wall. Reserved concurrency is not possible here (account quota).
 
+## Built so far (19 Dec 2026)
+Step 1 is deployed in demo mode (10-second gap, 120-second send-wait) and was driven from the CLI through: all five rungs with no reply, paid, refused, more info, a word the wait does not take, a claim that does not exist, and a lapse. Every failure goes through a `Cleanup` state that clears the token before `Failed` (found live: the first deploy left a stale token after a wrong word). The execution graph is at the machine's page in the Step Functions console; it was not looked at from here, only read back as execution history.
+
 ## Parts
 | Part | What | Role (least privilege) |
 |---|---|---|
@@ -54,7 +57,7 @@ This design makes every claim an execution, and claims can be created by anyone.
 - **The real 15-day path cannot be run.** Only the 10-second path can, plus the simulator. I assume the timeout behaves the same at 15 days.
 - **The simulator is mine, not AWS's.** Token and timeout races (a reply arriving at the instant of the timeout) are only seen live.
 - **Server and device can disagree** if an event is lost (offline, a failed call). A lost `sent` leaves the machine waiting 20 days, then `Lapsed`. The page is unaffected.
-- **The claim id is a secret** (anyone with it can read and advance that claim). It also appears in execution names and history in the console, which only the owner sees.
+- **The claim id is a secret** (anyone with it can read and advance that claim). It also appears in execution names and history in the console, which only the owner sees. Checked on the deployed machine: its error log (kept 14 days) holds no token and no execution data, but its `TaskTimedOut` lines carry the execution ARN, which ends in the claim id. The token is kept out of all logs; the claim id is not.
 - **Unauthenticated starts cost money.** Each claim is an execution. A script could create many. I cannot reserve concurrency in this account (quota). I would add a budget alert; I cannot make it bulletproof.
 - **Two stages are self-reported.** AirSewa and the consumer commission happen outside Raasta; `sent` is her word, not a fact.
 - **Not testable before deploying:** that `waitForTaskToken` with `TimeoutSecondsPath` behaves as read in the docs, and the console's appearance on camera.

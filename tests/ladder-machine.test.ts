@@ -163,7 +163,7 @@ describe("the definition", () => {
       const route = def.States[(s.Next as string)] as Json;
       const words = (route.Choices as Json[]).map((c) => c.StringEquals as string).sort();
       expect(words, n).toEqual([...EVENTS_FOR[kind]].sort());
-      expect(route.Default, n).toBe("Failed");
+      expect(route.Default, n).toBe("Cleanup");
     }
   });
 });
@@ -235,9 +235,10 @@ describe("the routes", () => {
   it("a word the wait does not take fails the execution, and a missing claim fails it too", async () => {
     const odd = await run({ at: (n) => (n === "WaitReply_customer_care" ? at(DAY, "sent") : null) }, INPUT());
     expect(odd.end).toBe("failed");
-    expect(odd.trace.at(-1)).toBe("Failed");
+    expect(odd.trace.slice(-3)).toEqual(["Route_customer_care", "Cleanup", "Failed"]);
+    expect(odd.store.item).not.toHaveProperty("wait"); // a dead execution leaves no token behind
     const none = await run({ at: () => null }, INPUT(), { claim: null });
-    expect(none).toMatchObject({ end: "failed", trace: ["Sent_customer_care", "Failed"] });
+    expect(none).toMatchObject({ end: "failed", trace: ["Sent_customer_care", "Cleanup", "Failed"] });
   });
 
   it("the demo timing runs the same path in seconds", async () => {
