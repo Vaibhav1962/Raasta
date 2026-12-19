@@ -69,3 +69,44 @@ This design makes every claim an execution, and claims can be created by anyone.
 2. A task-token wait with a 15-day timeout instead of a bare Wait, and no Scheduler.
 3. Demo mode is set at deploy, and the page shows a "Demo timing" badge whenever the server reports it.
 4. No reminders of any kind. Nothing is sent anywhere automatically; the passenger sends every letter herself.
+
+## Live run and what protects the public URLs (19 Dec 2026)
+
+**The four addresses for Amplify** (from the `RaastaBackend` stack outputs; they are public URLs by design, not secrets):
+
+```
+VITE_CLAIM_CREATE_URL = https://yo23rlzpsmxyxfjz2dt6h5j7ju0xoqpf.lambda-url.us-east-1.on.aws/
+VITE_CLAIM_READ_URL   = https://kwjyvniaciuda7ptb3zobqb4sm0szztz.lambda-url.us-east-1.on.aws/
+VITE_LADDER_START_URL = https://7lmrfjasr245ezvvynkdbk26gq0gthxr.lambda-url.us-east-1.on.aws/
+VITE_LADDER_EVENT_URL = https://kcwvlai6krlftxszlry7zzxase0nvfub.lambda-url.us-east-1.on.aws/
+```
+
+**What protects each URL.** All four have auth type NONE (anyone can call them), and none has reserved concurrency (AWS refused it: the account's concurrency quota is 10 in all, and AWS keeps 10 unreserved). Read from the deployed functions:
+
+| Function | Method | Input caps | Execution cap | Other brakes |
+|---|---|---|---|---|
+| ClaimCreate | POST | body at most 512 bytes (413); JSON object; only the fields `airline` (two characters), `stage` (one of five), `nextStepAt` (within 400 days) and `cases` (five true/false flags), anything else is a 400 | 29 s timeout, 256 MB | writes one item with a 180-day expiry; its role can only `PutItem` on the Claims table |
+| ClaimRead | GET | `id` must be 22 URL-safe characters (400) | 29 s, 256 MB | returns the seven public fields only; expired claims are 404 |
+| LadderStart | GET, POST | body at most 128 bytes; only `claimId`, 22 characters; the claim must exist (404) | 29 s, 256 MB; **at most 200 running ladders** (503 above that; the count is not atomic, so a burst can overshoot by a few) | each execution is stopped after 1 hour in demo timing (200 days in real timing); a repeat start is the same execution (202) or, once finished, 409 |
+| LadderEvent | POST | body at most 192 bytes; `claimId` plus one of four words; the claim must be waiting for that word (otherwise 409) | 29 s, 256 MB | the word goes to the waiting execution and nowhere else |
+
+**CORS** on all four allows these origins only: `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:5180`, `http://127.0.0.1:5180` and `https://raasta.amplify.app`; headers `content-type`; methods as in the table; cache one hour. **CORS stops other websites' scripts in a browser. It does not stop a person with curl**, so it is not an access control. And `https://raasta.amplify.app` is the address the code assumes: if the Amplify app's real address is different (for example `main.<id>.amplifyapp.com`), a browser will block the calls until the stack is redeployed with `RAASTA_APP_ORIGINS=https://that-address`.
+
+What is **not** there: reserved concurrency, per-caller rate limiting, a WAF or an API key. The only ceilings are the account's Lambda concurrency quota (10), the 200-ladder cap, the byte caps and the timeouts above, and the account's AWS Budget ("Winter Hacks budget", 25.0) as the alarm.
+
+**One claim, end to end, against the deployed stack (demo timing: 10-second gap, 120-second wait).** Times are seconds from the start of the run.
+
+| Time | Call or event | Answer | Claim record | Machine state entered |
+|---|---|---|---|---|
+| 1.6 | GET LadderStart | `{"demo":true}` | | |
+| 4.3 | POST ClaimCreate `{airline: "6E", stage: "customer_care"}` | 201, 22-character id | `customer_care`, no due time yet | |
+| 6.8 | POST LadderStart | 202 started | | |
+| 7.7 | POST LadderStart again | 202 (same execution, no second one) | | |
+| 13.7 | read | | `customer_care`, `nextStepAt` 10 s ahead | `Sent_customer_care`, `WaitReply_customer_care` |
+| 20.4 | no word for 10 s | | | `Ready_customer_care`, `WaitSent_nodal_officer` |
+| 29.8 | POST LadderEvent `sent` | 202 | `nodal_officer`, `nextStepAt` 10 s ahead | `RouteSent_nodal_officer`, `Sent_nodal_officer`, `WaitReply_nodal_officer` |
+| 36.8 | POST LadderEvent `refused` | 202 | | `Route_nodal_officer`, `Ready_nodal_officer`, `WaitSent_appellate_authority` |
+| 45.7 | POST LadderEvent `paid` | 202 (a paid word is also taken while waiting for the next letter) | `nextStepAt` removed | `RouteSent_appellate_authority`, `Resolved` |
+| 56.7 | describe execution | | | `SUCCEEDED` |
+
+The claim item ended as `nodal_officer` with no due time, and no execution was left running. The one claim is a real item in the Claims table with an airline code and a stage and nothing else; DynamoDB deletes it after 180 days.
