@@ -5,6 +5,7 @@
 import { Duration, Stack } from "aws-cdk-lib";
 import { Dashboard, GraphWidget, Metric, TextWidget, type IMetric } from "aws-cdk-lib/aws-cloudwatch";
 import type { IFunction } from "aws-cdk-lib/aws-lambda";
+import type { IStateMachine } from "aws-cdk-lib/aws-stepfunctions";
 
 export const DASHBOARD_NAME = "Raasta";
 export const NAMESPACE = "Raasta";
@@ -21,6 +22,7 @@ interface Fns {
   read: IFunction;
   watch: IFunction;
   status: IFunction;
+  ladder: { machine: IStateMachine; step: IFunction; start: IFunction; event: IFunction };
 }
 
 export function addDashboard(stack: Stack, f: Fns): Dashboard {
@@ -71,6 +73,13 @@ export function addDashboard(stack: Stack, f: Fns): Dashboard {
       left: KINDS.map((k) => counter("BadRequests", "Kind", k, k)),
     }),
     new GraphWidget({
+      title: "Claim ladder: executions per day (started, succeeded, failed, timed out)",
+      width: 24,
+      left: ["ExecutionsStarted", "ExecutionsSucceeded", "ExecutionsFailed", "ExecutionsTimedOut"].map(
+        (m) => new Metric({ namespace: "AWS/States", metricName: m, dimensionsMap: { StateMachineArn: f.ladder.machine.stateMachineArn }, statistic: "Sum", period: day, label: m.replace("Executions", "") }),
+      ),
+    }),
+    new GraphWidget({
       title: "Failures: errors and throttles per hour",
       width: 12,
       left: [
@@ -81,6 +90,9 @@ export function addDashboard(stack: Stack, f: Fns): Dashboard {
           ["claim read", f.read],
           ["rule watch", f.watch],
           ["rule status", f.status],
+          ["ladder step", f.ladder.step],
+          ["ladder start", f.ladder.start],
+          ["ladder event", f.ladder.event],
         ].flatMap(([label, fn]) => [lambda(fn as IFunction, "Errors", "Sum", hour, `${label} errors`), lambda(fn as IFunction, "Throttles", "Sum", hour, `${label} throttles`)]),
       ],
     }),

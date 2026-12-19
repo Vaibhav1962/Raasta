@@ -30,6 +30,8 @@ No new table, no new personal data. Executions write only the seven fields (`cla
 ## Built so far (19 Dec 2026)
 Step 1 is deployed in demo mode (10-second gap, 120-second send-wait) and was driven from the CLI through: all five rungs with no reply, paid, refused, more info, a word the wait does not take, a claim that does not exist, and a lapse. Every failure goes through a `Cleanup` state that clears the token before `Failed` (found live: the first deploy left a stale token after a wrong word). The execution graph is at the machine's page in the Step Functions console; it was not looked at from here, only read back as execution history.
 
+Step 2 (deployed, tested over HTTP) and step 3 (page, tested against the deployed server with the page's own client): starting the same claim twice answers 202 both times and makes **one** execution (Step Functions treats a repeat start with identical input as the same start); a start after the execution has finished is refused with 409. The cap was tested with fakes only (default 200, so not reached live). The hosted page is not wired yet: it needs the four addresses (`VITE_CLAIM_CREATE_URL`, `VITE_CLAIM_READ_URL`, `VITE_LADDER_START_URL`, `VITE_LADDER_EVENT_URL`) in the Amplify settings. **The deployed stack is currently in demo timing** (10-second gaps); a plain `cdk deploy` without `RAASTA_LADDER_DEMO=1` puts the real 15 days back. The dashboard has one ladder widget (executions per day) and the three ladder functions on the failures chart.
+
 ## Parts
 | Part | What | Role (least privilege) |
 |---|---|---|

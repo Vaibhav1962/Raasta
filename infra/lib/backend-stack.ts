@@ -149,9 +149,10 @@ export class BackendStack extends Stack {
     ladderEvent.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem"], resources: [claims.tableArn] }));
     ladderEvent.addToRolePolicy(new PolicyStatement({ actions: ["states:SendTaskSuccess"], resources: ["*"] }));
     new CfnOutput(this, "LadderEventEndpoint", { value: addPublicUrl(this, "LadderEvent", ladderEvent, ["POST"]) });
+    const ladderParts = { machine: ladder, step: ladderStep, start: ladderStart, event: ladderEvent };
     new CfnOutput(this, "LadderTiming", { value: timing.demo ? `DEMO: gap ${timing.gapSeconds}s, send-wait ${timing.waitSentSeconds}s` : `real: gap ${timing.gapSeconds}s (15 days), send-wait ${timing.waitSentSeconds}s` });
 
     // One dashboard, "Raasta": built-in Lambda metrics plus the two counters /decide writes. No new function or permission.
-    addDashboard(this, { decide, audio, create, read, watch, status });
+    addDashboard(this, { decide, audio, create, read, watch, status, ladder: ladderParts });
   }
 }
