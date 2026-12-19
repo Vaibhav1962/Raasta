@@ -1,5 +1,6 @@
-import { useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { pageTitle } from "../lib/pageTitle";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 
@@ -50,6 +51,10 @@ export function Shell() {
     else window.scrollTo(0, 0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
+  // The tab's title names the screen, in the language the person is reading, and follows a language change.
+  useEffect(() => {
+    document.title = pageTitle(pathname, s);
+  }, [pathname, s]);
   const step = stepOf(pathname);
   // Only the stages this claim has. A sample has no letter to send and no follow-up (three stages); a real claim has a
   // letter (four) and gets a fifth, following it, once the letter is marked sent.

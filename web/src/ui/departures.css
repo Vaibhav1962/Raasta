@@ -52,7 +52,7 @@
 
 /* Narrow: flight and time on the first line, route and status on the second, so the tiles can be large. */
 .frow__cells {
-  --tile: clamp(10px, 5.2cqw, 24px);
+  --tile: clamp(11px, 5.2cqw, 24px);
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:

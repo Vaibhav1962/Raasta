@@ -14,14 +14,13 @@ interface RowProps {
 
 /**
  * One line of a departures board: flight, route, time, status. The status flips when it changes; the other
- * cells never move. A screen reader gets the row as one sentence, and the tiles are hidden from it.
+ * cells never move. The row is one image with an aria-label that reads it as a sentence, and the tiles are hidden from it.
  */
 export function FlightRow({ row, status, note, picked, carry }: RowProps) {
   const { s } = useLang();
   const word = s.board.status[status].toLocaleUpperCase("en");
   return (
-    <div className={`frow${picked ? " frow--picked" : ""}`} style={carry ? { viewTransitionName: "flight-row" } : undefined}>
-      <span className="visually-hidden">{[rowText(row, status, s), note].filter(Boolean).join(", ")}</span>
+    <div role="img" aria-label={[rowText(row, status, s), note].filter(Boolean).join(", ")} className={`frow${picked ? " frow--picked" : ""}`} style={carry ? { viewTransitionName: "flight-row" } : undefined}>
       <span className="frow__cells" aria-hidden="true">
         <Flap className="frow__flight" text={row.flight} />
         {row.from && row.to && <Flap className="frow__route" text={`${row.from} ${row.to}`} />}

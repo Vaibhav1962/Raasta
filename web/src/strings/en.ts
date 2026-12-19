@@ -17,6 +17,24 @@ export const en = {
   },
   stepper: { label: "Your progress", steps: ["Paste", "Confirm", "Your pass", "Letter", "Track"] },
   nav: { replay: "Replay a real day", track: "Track a claim" },
+  /** The browser tab's title, per screen. The landing page's is the longest because it is what a search result or a shared link shows. */
+  pageTitle: {
+    start: "Raasta: check a cancelled or delayed flight against India's DGCA rules",
+    paste: "Paste the airline's message",
+    check: "Confirm your flight details",
+    result: "Your result",
+    card: "Counter card",
+    claim: "Your claim letter",
+    reason: "Ask the airline for the reason in writing",
+    reply: "Read the airline's reply",
+    follow: "Follow your claim",
+    notFound: "Page not found",
+  },
+  notFound: {
+    title: "This address is not on the route",
+    body: "There is no page here. Start again from the first screen and paste the message your airline sent you.",
+    home: "Go to the start",
+  },
   how: {
     title: "How Raasta decides",
     intro: "Rules decide, not AI. This page takes one sample message through every step, using the same code that runs in this app. The clause numbers and the check counts below are the real ones.",

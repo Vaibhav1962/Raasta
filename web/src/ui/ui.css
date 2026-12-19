@@ -430,3 +430,22 @@ textarea.field-text {
   font-weight: 400;
   color: color-mix(in srgb, var(--paper) 88%, transparent);
 }
+
+/* ---- Not found ---- */
+.notfound {
+  justify-items: start;
+}
+
+.notfound .board {
+  justify-self: stretch;
+}
+
+/* ---- Hindi on a phone: the navigation and the buttons are one step larger (15 px to 17 px), as Devanagari at the same size reads smaller than Latin ---- */
+@media (max-width: 480px) {
+  html[lang="hi"] .top__link,
+  html[lang="hi"] .lang-switch__opt,
+  html[lang="hi"] .btn,
+  html[lang="hi"] .back {
+    font-size: var(--t-lead);
+  }
+}

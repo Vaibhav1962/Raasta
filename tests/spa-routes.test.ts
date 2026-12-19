@@ -28,6 +28,11 @@ beforeAll(async () => {
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
 describe("every route in the router has a copy of the page in the build", () => {
+  it("has a 404.html that is the page, and the favicon and share image are in the build", () => {
+    expect(readFileSync(join(out, "404.html")).equals(readFileSync(join(out, "index.html")))).toBe(true);
+    for (const f of ["favicon.svg", "og.png"]) expect(existsSync(join(out, f)), f).toBe(true);
+  });
+
   it("the router has the routes the app is known to have", () => {
     for (const p of ["/check", "/result", "/card", "/claim", "/reason", "/reply", "/follow-up", "/how", "/days", "/days/:id"]) expect(routerPaths, p).toContain(p);
     expect(days.length).toBeGreaterThanOrEqual(2);
@@ -83,7 +88,7 @@ describe("a plain file server serves a direct link, and the page's files load fr
     const refs = [...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]!).filter((r) => !r.startsWith("data:"));
     expect(refs.length).toBeGreaterThanOrEqual(2);
     for (const r of refs) {
-      expect(r, r).toMatch(/^\/assets\//);
+      expect(r, r).toMatch(/^\/(assets\/|favicon\.svg$)/); // absolute, whichever route the page is served from
       expect((await fetch(`${base}${r}`)).status, r).toBe(200);
     }
     // the stylesheet's fonts are absolute too, so they load from any route

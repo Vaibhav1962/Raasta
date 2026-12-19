@@ -50,6 +50,16 @@ export function writeRouteCopies(outDir: string, appSource: string, params: Reco
   return folders;
 }
 
+/**
+ * dist/404.html: the same page. A static host that serves a 404.html for an address with no file (many do) then
+ * shows the app, and the router's own "not found" screen draws. The status the host sends is the host's own.
+ */
+export function write404Copy(outDir: string): void {
+  const index = resolve(outDir, "index.html");
+  if (!existsSync(index)) throw new Error(`no index.html in ${outDir}`);
+  copyFileSync(index, resolve(outDir, "404.html"));
+}
+
 /** Build only: the dev and preview servers already answer every path with the app. */
 export function spaRoutes(): Plugin {
   let outDir = resolve(here, "dist");
@@ -65,6 +75,7 @@ export function spaRoutes(): Plugin {
         const app = readFileSync(resolve(here, "src/App.tsx"), "utf8");
         const days = replayDayIds(readFileSync(resolve(here, "../data/replays.json"), "utf8"));
         writeRouteCopies(outDir, app, { id: days });
+        write404Copy(outDir);
       },
     },
   };

@@ -28,9 +28,10 @@
 //                     lowercase letter, a Devanagari tile that starts with a vowel sign or ends in a virama (a conjunct
 //                     torn apart), or a mix of scripts.
 //  tile-fit           Every tile lies inside its board, its text fits inside the tile, and no tile overlaps another.
+//  tile-text          A board tile's text is at least 11 px (CONFIG.minTileText).
 //  board              A board's tiles are the board's own colours (Night board, Sodium tiles on Night raised; or
 //                     the light board's Night on White), the tiles are hidden from screen readers (aria-hidden), and the
-//                     board carries the same words as plain text.
+//                     board carries the same words as an aria-label (the board is role="img") or as plain text.
 //  page-error         The page threw an error, logged a console error or a request failed while the audit was on it.
 //
 // WHAT IT DOES NOT CHECK: anything that needs a person (is the wording right, is the amount right, does a Deadline-red
@@ -68,6 +69,8 @@ export const CONFIG = {
   /** Contrast ratios (WCAG AA). */
   minContrast: 4.5,
   minContrastLarge: 3,
+  /** The smallest text on a board tile, in px. */
+  minTileText: 11,
 };
 
 // ------------------------------------------------------------------------------------------------ the browser side
@@ -308,6 +311,8 @@ function auditPage(cfg) {
     } else if (/[a-z]/.test(s) && hasLatin.test(s)) {
       add("tile-unit", t, `a tile holds a lowercase letter: "${s}"`);
     }
+    const tileText = px(getComputedStyle(t).fontSize);
+    if (tileText < cfg.minTileText - 0.01) add("tile-text", t, `the tile's text is ${tileText.toFixed(1)} px (at least ${cfg.minTileText})`);
     if (t.scrollWidth > t.clientWidth + 1) add("tile-fit", t, `its text is wider than the tile (${t.scrollWidth} px in ${t.clientWidth} px)`);
     const board = t.closest(BOARDS);
     if (board) {
@@ -351,8 +356,8 @@ function auditPage(cfg) {
     }
     // The tiles are decoration; the words are plain text.
     for (const t of list) if (!t.closest('[aria-hidden="true"]')) add("board", t, "a tile is not hidden from screen readers");
-    const words = [...b.querySelectorAll(".visually-hidden")].map((e) => (e.textContent || "").trim()).join("");
-    if (!words) add("board", b, "the board has no plain-text version of its words for screen readers");
+    const words = (b.getAttribute("aria-label") || "") + [...b.querySelectorAll('[role="img"][aria-label]')].map((e) => e.getAttribute("aria-label")).join("") + [...b.querySelectorAll(".visually-hidden")].map((e) => (e.textContent || "").trim()).join("");
+    if (!words.trim()) add("board", b, "the board has no aria-label or plain-text version of its words for screen readers");
   }
   const sizes = tiles.map((t) => px(getComputedStyle(t).fontSize));
 
@@ -585,6 +590,7 @@ function screens(base) {
     ],
     ["how Raasta decides", go("/how")],
     ["days list", go("/days")],
+    ["not found (an address the router does not know)", go("/no-such-page")],
     ["one replay day", go(`/days/${replayId()}`)],
   ];
 }
@@ -627,6 +633,7 @@ async function selfTest(browser, base) {
             <span class="board__tile" data-st="tile-mixed">\u0936A</span>
             <span class="board__tile" data-st="tile-over" style="position:absolute;left:0;top:0;width:900px">Z</span>
             <span class="board__tile" data-st="tile-exposed">Q</span>
+            <span class="board__tile" data-st="tile-small" style="font-size:9px">Y</span>
           </div>
         </div>
       </div>
@@ -639,7 +646,7 @@ async function selfTest(browser, base) {
     ["touch-target", "touch"], ["horizontal-scroll", "scroll"], ["contrast", "contrast"], ["contrast", "gradient"], ["palette", "sodium"], ["palette", "haze-fog"],
     ["shadow", "shadow"], ["shadow", "textshadow"], ["corner", "corner"],
     ["tile-unit", "tile-two"], ["tile-unit", "tile-lower"], ["tile-unit", "tile-torn"], ["tile-unit", "tile-virama"], ["tile-unit", "tile-mixed"],
-    ["tile-fit", "tile-over"], ["board", "tile-visible"], ["board", "board-silent"],
+    ["tile-fit", "tile-over"], ["tile-text", "tile-small"], ["board", "tile-visible"], ["board", "board-silent"],
   ];
   let missed = 0;
   for (const [rule, st] of expect) {

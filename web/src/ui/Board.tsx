@@ -20,7 +20,7 @@ interface Props {
 
 /**
  * A departures board: one tile per character, in words so a long line wraps between words. A Devanagari word is one tile, so its conjuncts stay joined (lib/flap.ts, units).
- * The tiles are decoration: a screen reader gets the same words as plain text. A flip happens only
+ * The board is one image with an aria-label that holds the same words as plain text; the tiles inside it are decoration (aria-hidden). A flip happens only
  * when a tap changes `flipKey`, never when the page loads, and not at all when the person has asked for less motion.
  */
 export function Board({ lines, variant = "dark", size = "card", heading, corner, flipKey, label, className }: Props) {
@@ -38,14 +38,13 @@ export function Board({ lines, variant = "dark", size = "card", heading, corner,
   let index = 0;
 
   return (
-    <div className={`board board--${variant} board--${size}${flips > 0 ? " board--flipped" : ""}${className ? ` ${className}` : ""}`}>
+    <div role="img" aria-label={spoken} className={`board board--${variant} board--${size}${flips > 0 ? " board--flipped" : ""}${className ? ` ${className}` : ""}`}>
       {(heading || corner) && (
         <div className="board__head" aria-hidden="true">
           <span>{heading}</span>
           <span>{corner}</span>
         </div>
       )}
-      <p className="visually-hidden">{spoken}</p>
       <div className="board__rows" aria-hidden="true">
         {norm.map((l, li) => (
           <div key={li} className={`board__row${l.dim ? " board__row--dim" : ""}`}>
