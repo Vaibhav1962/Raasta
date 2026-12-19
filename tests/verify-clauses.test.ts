@@ -77,7 +77,7 @@ describe("the rules file after the check", () => {
   });
   it("is run by npm run verify-clauses, and the script marks a clause verified only after it passes", () => {
     expect(JSON.parse(readFileSync("package.json", "utf8")).scripts["verify-clauses"]).toBe("node scripts/verify-clauses.mjs");
-    const src = readFileSync("scripts/verify-clauses.mjs", "utf8");
+    const src = readFileSync("scripts/verify-clauses.mjs", "utf8").replace(/\r\n/g, "\n");
     expect(src.indexOf("process.exit(1);\n  }\n  console.log(`PASS")).toBeGreaterThan(-1);
     expect(src.indexOf("c.verified = true")).toBeGreaterThan(src.indexOf("PASS: all"));
   });
