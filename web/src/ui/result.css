@@ -626,3 +626,35 @@ html[lang="hi"] .fold__title {
 .donow__step > .donow__foot {
   padding-left: calc(var(--target) - 9px + var(--s-3));
 }
+
+/* The card for "Airline replied?" holds a real button. */
+.nextcard--action {
+  cursor: default;
+  justify-items: start;
+}
+
+/* What you can still do, when no cash is owed. */
+.still {
+  display: grid;
+  gap: var(--s-3);
+}
+.still__list {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.still__item {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--hairline-strong);
+}
+.still__item p {
+  margin: 0;
+}
+.still__title {
+  font-weight: 800;
+}

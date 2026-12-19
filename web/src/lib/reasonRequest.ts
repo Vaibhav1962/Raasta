@@ -17,6 +17,14 @@ export function canAskReason(o: Outcome): boolean {
   return (o.event === "cancellation" || o.event === "delay") && o.entitlements.some((e) => OPEN.has(e.status));
 }
 
+/**
+ * The reason can be asked for in writing after any cancellation or delay, whether or not anything is owed: 3.10.3 is about
+ * the airline's counters telling passengers why, and says nothing about a payment. (A denied boarding has no such paragraph.)
+ */
+export function canAskReasonInWriting(o: Outcome): boolean {
+  return o.event === "cancellation" || o.event === "delay";
+}
+
 export function buildReasonRequest(i: LetterInput): string {
   const q = quoteBetween(i.rules, REASON_CLAUSE, "Airline counters at airports shall disseminate", "attend to their grievances.");
   const what = i.outcome.event === "delay" ? "delay" : "cancellation";

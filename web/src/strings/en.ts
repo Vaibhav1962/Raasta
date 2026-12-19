@@ -230,6 +230,27 @@ export const en = {
         button: "Open the message",
       },
     },
+    still: {
+      title: "What you can still do",
+      intro: "No cash is owed on the facts you gave. These are still open to you.",
+      reason: {
+        title: "Ask the airline for the reason in writing.",
+        body: "What you’re owed can depend on the reason. CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers. A short message is ready, checked against the rules.",
+        button: "Open the message",
+      },
+      refund: {
+        title: "Take the airline’s rebooking or refund.",
+        body: "{options}. Ask in the airline’s app, on its website or at its counter.",
+      },
+      records: {
+        title: "Keep your records.",
+        body: "Keep the airline’s message, your ticket or booking confirmation, your boarding pass and every receipt from this trip (food, hotel, transport). Screenshots count. If the reason or the facts turn out different, these are what you will point to.",
+      },
+      grievance: {
+        title: "If the airline does not settle it, there is a route.",
+        body: "Write to the airline’s nodal officer and appellate authority (CAR 3.10.4). You can also file on the Air Sewa app or portal (3.9.2), and after that go to any statutory body or court (3.9.3). Raasta’s 15-day gaps are reminders, not deadlines in the CAR.",
+      },
+    },
     titleFlight: "Your pass for flight {flight}",
     subtitle: "{route}{date}, {time}. {event}.",
     stubAsk: "Staff will ask what you are owed.",
@@ -579,6 +600,7 @@ export const en = {
     shortNote: "Some paragraphs use their shorter wording so the letter stays under 900 characters.",
     hindiTitle: "What the letter says, in Hindi",
     open: "Airline replied?",
+    openTitle: "When the airline answers",
     openBody: "Paste the reply. See what it means and get a follow-up letter.",
   },
   ocr: {

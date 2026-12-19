@@ -9,6 +9,7 @@ import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
 import { stepClausesVerified } from "../lib/doNow";
+import { canAskReasonInWriting } from "../lib/reasonRequest";
 import { defaultRules } from "../../../rules";
 import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
@@ -25,6 +26,9 @@ import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
 import { ScopeNotice } from "../ui/ScopeNotice";
 import { scopeOf } from "../lib/scope";
+
+/** The paragraphs the "What you can still do" block names. */
+const STILL_CLAUSES = ["3.10.3", "3.10.4", "3.9.2", "3.9.3"];
 
 export function Result() {
   const { s, lang } = useLang();
@@ -105,7 +109,9 @@ export function Result() {
     time: fmtTime(form.dep),
   };
   // The page names clause 3.10.3 when it offers the reason message, so that clause counts here too.
-  const allVerified = view.allClausesVerified && stepClausesVerified(steps, defaultRules);
+  // The "what you can still do" block names 3.10.3, 3.10.4, 3.9.2 and 3.9.3 too, so they count while it shows.
+  const stillVerified = view.tone !== "none" || STILL_CLAUSES.every((id) => defaultRules.clauses[id]?.verified === true);
+  const allVerified = view.allClausesVerified && stepClausesVerified(steps, defaultRules) && stillVerified;
   const fog = isFogCase(decision);
   const fromCode = codeForCity(form.from);
   const toCode = codeForCity(form.to);
@@ -278,10 +284,13 @@ export function Result() {
             <span className="nextcard__body">{s.result.next.trackBody}</span>
           </button>
         )}
-        <button type="button" className="nextcard" onClick={() => navigate("/reply")}>
-          <span className="nextcard__title">{s.reply.open}</span>
+        <div className="nextcard nextcard--action">
+          <span className="nextcard__title">{s.reply.openTitle}</span>
           <span className="nextcard__body">{s.reply.openBody}</span>
-        </button>
+          <Button type="button" variant="secondary" className="btn--auto" onClick={() => navigate("/reply")}>
+            {s.reply.open}
+          </Button>
+        </div>
       </div>
 
       {/* The three reference sections, closed, one under another. */}
@@ -358,6 +367,41 @@ export function Result() {
           </Fold>
         )}
       </div>
+
+      {/* No cash owed: what is still open to her. Each item is there only when it is true for this flight. */}
+      {view.tone === "none" && (
+        <section className="still" aria-labelledby="still">
+          <h2 id="still" className="section-title">
+            {s.result.still.title}
+          </h2>
+          <p className="small">{s.result.still.intro}</p>
+          <ul className="still__list">
+            {canAskReasonInWriting(decision) && (
+              <li className="still__item">
+                <p className="still__title">{s.result.still.reason.title}</p>
+                <p>{keepTogether(s.result.still.reason.body)}</p>
+                <Button type="button" variant="secondary" className="btn--auto" onClick={() => navigate("/reason")}>
+                  {s.result.still.reason.button}
+                </Button>
+              </li>
+            )}
+            {steps.some((st) => st.id === "refund") && (
+              <li className="still__item">
+                <p className="still__title">{s.result.still.refund.title}</p>
+                <p>{keepTogether(fill(s.result.still.refund.body, { options: steps.find((st) => st.id === "refund")!.title }))}</p>
+              </li>
+            )}
+            <li className="still__item">
+              <p className="still__title">{s.result.still.records.title}</p>
+              <p>{keepTogether(s.result.still.records.body)}</p>
+            </li>
+            <li className="still__item">
+              <p className="still__title">{s.result.still.grievance.title}</p>
+              <p>{keepTogether(s.result.still.grievance.body)}</p>
+            </li>
+          </ul>
+        </section>
+      )}
 
       <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
       <p className="source-label" data-source={source}>

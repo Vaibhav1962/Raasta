@@ -6,7 +6,7 @@ import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { mailtoHref, type LetterInput } from "../lib/letter";
-import { canAskReason, chooseReasonRequest, reasonSubject, REASON_CLAUSE } from "../lib/reasonRequest";
+import { canAskReasonInWriting, chooseReasonRequest, reasonSubject, REASON_CLAUSE } from "../lib/reasonRequest";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
@@ -23,7 +23,7 @@ export function ReasonRequest() {
   const [copied, setCopied] = useState(false);
 
   const input = useMemo<LetterInput | null>(
-    () => (decision.status === "ok" && canAskReason(decision) ? { outcome: decision, facts, rules: defaultRules, airline: form.airline, from: form.from.trim(), to: form.to.trim(), name } : null),
+    () => (decision.status === "ok" && canAskReasonInWriting(decision) ? { outcome: decision, facts, rules: defaultRules, airline: form.airline, from: form.from.trim(), to: form.to.trim(), name } : null),
     [decision, facts, form.airline, form.from, form.to, name],
   );
   const chosen = useMemo(() => (input ? chooseReasonRequest(input) : null), [input]);
