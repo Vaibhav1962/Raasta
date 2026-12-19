@@ -12,6 +12,7 @@ import { Followup } from "./screens/Followup";
 import { HowItDecides } from "./screens/HowItDecides";
 import { Result } from "./screens/Result";
 import { NotFound } from "./screens/NotFound";
+import { Privacy } from "./screens/Privacy";
 import { Paste } from "./screens/Paste";
 import { Start } from "./screens/Start";
 import { Shell } from "./ui/Shell";
@@ -34,6 +35,7 @@ export function App() {
               <Route path="/reply" element={<ReplyReader />} />
               <Route path="/follow-up" element={<Followup />} />
               <Route path="/how" element={<HowItDecides />} />
+              <Route path="/privacy" element={<Privacy />} />
               <Route path="/days" element={<DaysList />} />
               <Route path="/days/:id" element={<DayReplay />} />
               <Route path="*" element={<NotFound />} />

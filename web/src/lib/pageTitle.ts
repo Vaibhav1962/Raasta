@@ -1,7 +1,7 @@
 import type { Strings } from "../strings/en";
 
 /** The routes the router has; anything else is the 404 screen. Kept in step with App.tsx by tests/polish.test.ts. */
-export const KNOWN_PATHS = ["/", "/paste", "/check", "/result", "/card", "/claim", "/reason", "/reply", "/follow-up", "/how", "/days"] as const;
+export const KNOWN_PATHS = ["/", "/paste", "/check", "/result", "/card", "/claim", "/reason", "/reply", "/follow-up", "/how", "/days", "/privacy"] as const;
 
 /** The browser tab's title for a path, in the person's language. "Name · Raasta" except the landing page, whose title stands alone. */
 export function pageTitle(pathname: string, s: Strings): string {
@@ -18,6 +18,7 @@ export function pageTitle(pathname: string, s: Strings): string {
     : path === "/reply" ? t.reply
     : path === "/follow-up" ? t.follow
     : path === "/how" ? s.how.title
+    : path === "/privacy" ? t.privacy
     : path === "/days" || path.startsWith("/days/") ? s.days.title
     : t.notFound;
   return `${name} · ${s.appName}`;

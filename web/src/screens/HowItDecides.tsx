@@ -153,6 +153,22 @@ export function HowItDecides() {
       </ol>
 
       <p className="hid__where">{keepTogether(h.where)}</p>
+
+      <section className="hid__aws" aria-labelledby="hid-aws">
+        <h2 id="hid-aws" className="hid__title">
+          {h.aws.title}
+        </h2>
+        <p>{keepTogether(h.aws.intro)}</p>
+        <dl className="hid__services">
+          {h.aws.services.map((sv) => (
+            <div key={sv.name} className="hid__service">
+              <dt lang="en">{sv.name}</dt>
+              <dd>{keepTogether(sv.does)}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="hid__leaves">{keepTogether(h.aws.leaves)}</p>
+      </section>
       <p className="small">{s.disclaimer}</p>
     </main>
   );

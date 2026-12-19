@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { FEEDBACK_URL, DGCA_SOURCE_URL } from "../lib/links";
 import { pageTitle } from "../lib/pageTitle";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
@@ -7,7 +8,7 @@ import { useLang } from "../state/lang";
 /** Where Back goes from each screen. Fixed parents, so a deep link still has somewhere to go. */
 function parentOf(path: string, sampleDay: string | undefined, tracking: boolean): string | null {
   if (path === "/" || path === "/follow-up") return null;
-  if (path === "/paste" || path === "/days" || path === "/how") return "/";
+  if (path === "/paste" || path === "/days" || path === "/how" || path === "/privacy") return "/";
   if (path === "/check") return "/paste";
   if (path === "/result") return sampleDay === "samples" ? "/paste" : sampleDay ? `/days/${sampleDay}` : "/check";
   if (path === "/reply") return tracking ? "/follow-up" : "/result";
@@ -129,6 +130,17 @@ export function Shell() {
                 <Link to="/how" className="foot__link">
                   {s.how.title}
                 </Link>
+              </p>
+              <p className="foot__links">
+                <Link to="/privacy" className="foot__link">
+                  {s.foot.privacy}
+                </Link>
+                <a href={DGCA_SOURCE_URL} className="foot__link" target="_blank" rel="noopener noreferrer">
+                  {s.foot.source}
+                </a>
+                <a href={FEEDBACK_URL} className="foot__link" target="_blank" rel="noopener noreferrer">
+                  {s.foot.feedback}
+                </a>
               </p>
               <p>
                 <button

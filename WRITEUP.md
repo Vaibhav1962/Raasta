@@ -1,0 +1,53 @@
+# Raasta: write-up
+
+Built for Winter Hacks 2026, 17 to 20 December. Everything below is what the repository does today; where something is not verified, it says so.
+
+## The problem and who it is for
+
+A passenger on an Indian domestic flight gets a message that the flight is cancelled or delayed. India's DGCA has rules for that (CAR Section 3, Series M, Part IV): refund or alternate flight, meals, hotel, cash in some cases. Most people do not know them, the airline's message does not say what they are owed, and many read Hindi or Hinglish more easily than English. Raasta takes the airline's message, says what the rules give that passenger and why, and helps them ask for it.
+
+## Why winter
+
+Winter brings fog delays and festive-season travel, so many more people are on a flight that may not go. Two real days are replayed in the app (IndiGo's December 2025 disruption and Delhi's fog on 31 December 2025). Their facts come from news reports linked in the app; the builder has not opened those pages, and the app says so.
+
+## What is built
+
+- **Paste a message** (or a screenshot, read on the device) in English, Hinglish or Hindi. A fixed-pattern parser reads it; the passenger confirms or corrects the facts.
+- **A result**: what is owed, with its condition in full, and the paragraph behind each line. Where nothing is owed, a "What you can still do" block (the reason in writing, records, the grievance route).
+- **A counter card** in Hindi and English, with the Hindi read aloud, to show at the airport counter.
+- **A claim letter** checked against the engine's answer, opened in the passenger's own email app. Raasta sends nothing.
+- **A five-step follow-up** (customer care, nodal officer, appellate authority, AirSewa, consumer commission) with reminders, run as a state machine on AWS.
+
+## AWS, and why each service
+
+| Service | Why |
+|---|---|
+| Lambda (function URLs) | Seven small public functions: decide, audio, make and read a claim record, start and move the follow-up, report the rules check. No servers to run. |
+| DynamoDB | The follow-up record (airline code, step, due date), deleted after 180 days. It never holds the message, name or letter. |
+| Step Functions | The follow-up waits days between steps; a state machine does that without a running process. |
+| EventBridge Scheduler | A daily check of whether the DGCA document still matches the one the rules were written from. |
+| Polly | Speaks the card's Hindi lines. |
+| CloudWatch | Two weeks of logs and a dashboard of counts, never of what was sent. |
+| Amplify Hosting | The site's build is described in `amplify.yml`. I could not find an Amplify app in the account, so the hosted site is not confirmed. |
+| CDK, Budgets | The stack is code in `infra/`; a monthly budget watches cost. |
+
+## What is deliberately not built
+
+**No AI model is in the decision path.** The parser is fixed patterns and phrase lists, the engine is rules, the letter is a template, and a checker confirms every amount, date and quote in it against the engine. An unrecognised reason is "unclear", which shows cash as conditional, never as "no compensation". There is no account, no email address collected, and no airline email is guessed.
+
+## Limits
+
+- **Domestic flights and five airlines only** (IndiGo, Air India, Air India Express, Akasa, SpiceJet). For anything else Raasta shows a notice and no amount.
+- **None of the 23 clauses in `data/car-m-iv.json` is marked verified.** The clause text is extracted from the DGCA PDF by script; the owner has not yet checked each one against it. The app says "Draft rules: clauses not yet verified". The structured rules and cause phrases are Raasta's reading, not DGCA text.
+- Cause phrases are English. A weather reason written in Hinglish or Hindi is read as "unclear", so the answer is more cautious than it should be (3 of 20 test messages).
+- The field test is 20 messages the author invented, so its hit rates are optimistic. It is not a test on real passengers.
+- Letter addresses are confirmed for IndiGo and Air India only.
+- The follow-up on AWS runs in demo timing (seconds, not 15 days) and its public addresses have size caps and a 200-run cap, but no per-caller rate limit.
+- This is not legal advice.
+
+## Next steps
+
+1. The owner verifies each clause against the PDF and sets `verified`.
+2. Hindi and Hinglish cause phrases, then a field test on real, redacted messages.
+3. Confirm airline addresses beyond IndiGo and Air India.
+4. Deploy the site, set real follow-up timing, add per-caller limits.

@@ -141,3 +141,59 @@ html[lang="hi"] .hid__words {
   border-left: 3px solid var(--haze);
   background: var(--paper);
 }
+
+/* Built on AWS: a plain list, name then what it does. */
+.hid__aws {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-6) 0 var(--s-4);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.hid__services {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+
+.hid__service {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  background: var(--white);
+  border: 1px solid var(--hairline);
+}
+
+.hid__service dt {
+  font-weight: 700;
+}
+
+.hid__service dd {
+  margin: 0;
+  color: var(--haze);
+}
+
+.hid__leaves {
+  max-width: 62ch;
+}
+
+@media (min-width: 720px) {
+  .hid__service {
+    grid-template-columns: 14rem 1fr;
+    gap: var(--s-4);
+  }
+}
+
+/* Privacy */
+.privacy__block {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.privacy__list {
+  margin: 0;
+  padding-left: var(--s-5);
+  display: grid;
+  gap: var(--s-2);
+}

@@ -415,6 +415,7 @@ textarea.field-text {
 }
 
 .foot__link {
+  min-width: var(--target);
   color: var(--paper);
 }
 
@@ -448,4 +449,10 @@ textarea.field-text {
   html[lang="hi"] .back {
     font-size: var(--t-lead);
   }
+}
+
+.foot__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s-5);
 }

@@ -84,12 +84,13 @@ describe("an answer is used only if it can be trusted", () => {
 });
 
 describe("the label", () => {
-  it("says which one answered, in English and Hindi, and for the fallback says the server did not answer", () => {
+  it("says which one answered, in English and Hindi, and for the fallback says the AWS function did not answer", () => {
     for (const k of ["server", "browser", "fallback"] as const) {
       expect(en.result.source[k].length).toBeGreaterThan(5);
       expect(hi.result.source[k].length).toBeGreaterThan(5);
     }
-    expect(en.result.source.server).toMatch(/server/);
+    expect(en.result.source.server).toMatch(/AWS function/);
+    expect(hi.result.source.server).toMatch(/AWS/);
     expect(en.result.source.browser).toMatch(/browser/);
     expect(en.result.source.fallback).toMatch(/browser/);
     expect(en.result.source.fallback).toMatch(/did not answer/);

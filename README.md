@@ -2,7 +2,30 @@
 
 What you're owed when your flight doesn't fly, and a claim that goes out the moment you say so. Built for Winter Hacks 2026 (17 to 20 December).
 
+**[Read the one-page write-up: WRITEUP.md](WRITEUP.md)** (the problem, what is built, each AWS service and why, what is not built, the limits). Feedback and problems: [GitHub Issues](https://github.com/Vaibhav1962/Raasta/issues).
+
 Raasta checks Indian airline rules. It isn't legal advice.
+
+## Architecture
+
+The decision is made in the browser. The AWS services sit around it; each box is a thing in this repository (`infra/lib/backend-stack.ts`, `backend/`). The dashed lines are used only where the page is built with the function addresses (`VITE_*_URL`); without them the page works alone.
+
+```mermaid
+flowchart LR
+  subgraph Browser["The passenger's browser (the engine runs here)"]
+    P["Paste or screenshot"] --> C["Confirm facts"] --> E["Rules engine<br/>data/car-m-iv.json"] --> R["Result, counter card,<br/>claim letter"]
+  end
+  R -- "opens" --> M["Passenger's own<br/>email app"]
+  E -. "confirmed facts" .-> D["Lambda: Decide"]
+  R -. "Hindi card lines, on Play" .-> A["Lambda: Audio"] --> PO["Amazon Polly"]
+  R -. "airline code and step,<br/>when she says she sent it" .-> CL["Lambda: ClaimCreate,<br/>ClaimRead"] --> DB[("DynamoDB<br/>Claims, 180 days")]
+  R -. "start and replies" .-> LS["Lambda: LadderStart,<br/>LadderEvent"] --> SF["Step Functions<br/>RaastaLadder"] --> DB
+  EB["EventBridge Scheduler<br/>daily"] --> W["Lambda: rule watch"] --> WT[("DynamoDB<br/>rule check")]
+  RS["Lambda: RuleStatus"] --> WT
+  R -. "How it decides page" .-> RS
+  D & A & CL & LS & SF & W --> CW["CloudWatch logs<br/>and dashboard"]
+  AM["Amplify Hosting<br/>(amplify.yml)"] -. "serves the site" .-> Browser
+```
 
 ## Scope
 

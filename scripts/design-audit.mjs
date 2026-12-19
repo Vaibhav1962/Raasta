@@ -590,6 +590,7 @@ function screens(base) {
     ],
     ["how Raasta decides", go("/how")],
     ["days list", go("/days")],
+    ["privacy", go("/privacy")],
     ["not found (an address the router does not know)", go("/no-such-page")],
     ["one replay day", go(`/days/${replayId()}`)],
   ];
