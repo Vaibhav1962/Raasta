@@ -72,14 +72,7 @@ This design makes every claim an execution, and claims can be created by anyone.
 
 ## Live run and what protects the public URLs (19 Dec 2026)
 
-**The four addresses for Amplify** (from the `RaastaBackend` stack outputs; they are public URLs by design, not secrets):
-
-```
-VITE_CLAIM_CREATE_URL = https://yo23rlzpsmxyxfjz2dt6h5j7ju0xoqpf.lambda-url.us-east-1.on.aws/
-VITE_CLAIM_READ_URL   = https://kwjyvniaciuda7ptb3zobqb4sm0szztz.lambda-url.us-east-1.on.aws/
-VITE_LADDER_START_URL = https://7lmrfjasr245ezvvynkdbk26gq0gthxr.lambda-url.us-east-1.on.aws/
-VITE_LADDER_EVENT_URL = https://kcwvlai6krlftxszlry7zzxase0nvfub.lambda-url.us-east-1.on.aws/
-```
+**The four addresses for Amplify** are the `RaastaBackend` stack's outputs `ClaimCreateEndpoint`, `ClaimReadEndpoint`, `LadderStartEndpoint` and `LadderEventEndpoint`. They are public URLs by design, not secrets, but this repository does not hold them: read them from the stack and set them as `VITE_CLAIM_CREATE_URL`, `VITE_CLAIM_READ_URL`, `VITE_LADDER_START_URL` and `VITE_LADDER_EVENT_URL` in the Amplify console. Steps and a check: `design/hosted-checklist.md`.
 
 **What protects each URL.** All four have auth type NONE (anyone can call them), and none has reserved concurrency (AWS refused it: the account's concurrency quota is 10 in all, and AWS keeps 10 unreserved). Read from the deployed functions:
 
@@ -90,7 +83,7 @@ VITE_LADDER_EVENT_URL = https://kcwvlai6krlftxszlry7zzxase0nvfub.lambda-url.us-e
 | LadderStart | GET, POST | body at most 128 bytes; only `claimId`, 22 characters; the claim must exist (404) | 29 s, 256 MB; **at most 200 running ladders** (503 above that; the count is not atomic, so a burst can overshoot by a few) | each execution is stopped after 1 hour in demo timing (200 days in real timing); a repeat start is the same execution (202) or, once finished, 409 |
 | LadderEvent | POST | body at most 192 bytes; `claimId` plus one of four words; the claim must be waiting for that word (otherwise 409) | 29 s, 256 MB | the word goes to the waiting execution and nowhere else |
 
-**CORS** on all four allows these origins only: `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:5180`, `http://127.0.0.1:5180` and `https://raasta.amplify.app`; headers `content-type`; methods as in the table; cache one hour. **CORS stops other websites' scripts in a browser. It does not stop a person with curl**, so it is not an access control. And `https://raasta.amplify.app` is the address the code assumes: if the Amplify app's real address is different (for example `main.<id>.amplifyapp.com`), a browser will block the calls until the stack is redeployed with `RAASTA_APP_ORIGINS=https://that-address`.
+**CORS** on all four allows these origins only: `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:5180`, `http://127.0.0.1:5180` and `https://raasta.amplify.app`; headers `content-type`; methods as in the table; cache one hour. **CORS stops other websites' scripts in a browser. It does not stop a person with curl**, so it is not an access control. `https://raasta.amplify.app` is the default (the address the hosted app answers at, checked on 19 Dec 2026); a different address needs the stack redeployed with `RAASTA_SITE_ORIGIN=https://that-address`.
 
 What is **not** there: reserved concurrency, per-caller rate limiting, a WAF or an API key. The only ceilings are the account's Lambda concurrency quota (10), the 200-ladder cap, the byte caps and the timeouts above, and the account's AWS Budget ("Winter Hacks budget", 25.0) as the alarm.
 

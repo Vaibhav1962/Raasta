@@ -10,13 +10,15 @@ export const APP_ORIGINS = ["https://raasta.amplify.app"];
 const HTTPS_ORIGIN = /^https:\/\/[A-Za-z0-9.-]+$/;
 
 /**
- * Dev origins, the hosted app's origin, and any extras in RAASTA_APP_ORIGINS (comma-separated, optional), for
- * example a preview address. It is read when the CDK runs. Every origin that is not a dev origin must be https
- * with no path, so a wildcard, an http address or a path throws and the deploy stops.
+ * Dev origins, the hosted app's origin, RAASTA_SITE_ORIGIN when it is set (the same one value that web/site-origin.ts
+ * puts in the page's canonical link and share image, so moving the site is one setting), and any extras in
+ * RAASTA_APP_ORIGINS (comma-separated, optional), for example a preview address. It is read when the CDK runs. Every
+ * origin that is not a dev origin must be https with no path, so a wildcard, an http address or a path throws and the
+ * deploy stops.
  */
 export function allowedOrigins(env: Record<string, string | undefined> = process.env): string[] {
-  const extra = (env.RAASTA_APP_ORIGINS ?? "")
-    .split(",")
+  const extra = [env.RAASTA_SITE_ORIGIN?.trim().replace(/\/+$/, ""), ...(env.RAASTA_APP_ORIGINS ?? "").split(",")]
+    .map((o) => o ?? "")
     .map((o) => o.trim())
     .filter(Boolean);
   for (const o of [...APP_ORIGINS, ...extra]) {

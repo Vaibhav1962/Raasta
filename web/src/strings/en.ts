@@ -74,6 +74,8 @@ export const en = {
   },
   privacy: {
     title: "Privacy",
+    // Shown under "What can leave this device" only where the page has a weather lookup of its own (the development copy).
+    weatherLookup: "The weather lookup sends an airport code to the NOAA Aviation Weather Center, through this site, and nothing else.",
     intro: "What Raasta keeps, what can leave your device, and how to clear it. There is no account and no email address to give.",
     sections: [
       {
@@ -90,7 +92,6 @@ export const en = {
         items: [
           "Only where this copy of Raasta is set up with its AWS addresses: your confirmed flight details go to the function that works out the answer, which stores nothing; the card’s Hindi lines go to the function that speaks them when you press Play.",
           "When you say you sent the letter, an airline code and the step go to a follow-up record on AWS. It holds nothing you wrote, expires by itself after 180 days, and this page cannot delete it.",
-          "The weather lookup sends an airport code to the NOAA Aviation Weather Center, through this site, and nothing else.",
         ],
       },
     ],
@@ -578,6 +579,7 @@ export const en = {
       tooOld: "The weather service keeps 30 days of reports, and this flight is older.",
       noReport: "The weather service has no report for this airport at that time.",
       unavailable: "We couldn’t get the weather report just now. Nothing else on this page depends on it.",
+      hosted: "The weather lookup is not available in the hosted version of Raasta. The airport’s own report is at the source link below.",
     },
   },
   reason: {

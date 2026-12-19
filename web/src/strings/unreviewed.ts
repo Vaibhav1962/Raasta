@@ -10,6 +10,7 @@ export const UNREVIEWED_HI: string[] = [
   "limits",
   "result.rowsAnswer",
   "evidence.answer",
+  "evidence.weather.hosted",
   "claim.gmailNote",
   "claim.gmailTo",
   "claim.gmailSource",

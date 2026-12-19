@@ -12,6 +12,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { build, createServer as createVite, type ViteDevServer } from "vite";
 import { replayDayIds, routeFolders, routePaths } from "../web/spa-routes";
 
+// A route's copy differs from index.html in its canonical link and og:url only (web/site-origin.ts); everything else is the same.
+const ownLinks = (html: string) => html.replace(/<link rel="canonical" href="[^"]*" \/>/, "").replace(/<meta property="og:url" content="[^"]*" \/>/, "");
+
 const webRoot = resolve("web");
 const appSource = readFileSync("web/src/App.tsx", "utf8");
 const days = replayDayIds(readFileSync("data/replays.json", "utf8"));
@@ -43,12 +46,13 @@ describe("every route in the router has a copy of the page in the build", () => 
     expect(routeFolders(appSource, { id: days }).sort()).toEqual(concrete.map((p) => p.slice(1)).sort());
   });
 
-  it("each route, and each replay day, has <route>/index.html identical to index.html", () => {
-    const index = readFileSync(join(out, "index.html"));
+  it("each route, and each replay day, has <route>/index.html identical to index.html except its own canonical link and og:url", () => {
+    const index = readFileSync(join(out, "index.html"), "utf8");
+    const own = ownLinks;
     for (const p of concrete) {
       const f = join(out, p, "index.html");
       expect(existsSync(f), p).toBe(true);
-      expect(readFileSync(f).equals(index), p).toBe(true);
+      expect(own(readFileSync(f, "utf8")) === own(index), p).toBe(true);
     }
   });
 });
@@ -78,14 +82,14 @@ describe("a plain file server serves a direct link, and the page's files load fr
       const res = await fetch(`${base}${p}/`);
       expect(res.status, p).toBe(200);
       expect(res.headers.get("content-type"), p).toMatch(/text\/html/);
-      expect(await res.text(), p).toBe(index);
+      expect(ownLinks(await res.text()), p).toBe(ownLinks(index));
     }
     expect((await fetch(`${base}/nowhere/`)).status).toBe(404);
   });
 
   it("every script, style and font the page uses is an absolute path, so it is the same from any route", async () => {
     const html = readFileSync(join(out, "index.html"), "utf8");
-    const refs = [...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]!).filter((r) => !r.startsWith("data:"));
+    const refs = [...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]!).filter((r) => !r.startsWith("data:") && !/^https:\/\/[^/]+\/(?:og\.png)?$/.test(r)); // the canonical link and share image are absolute URLs on the site's own origin on purpose (web/site-origin.ts)
     expect(refs.length).toBeGreaterThanOrEqual(2);
     for (const r of refs) {
       expect(r, r).toMatch(/^\/(assets\/|favicon\.svg$)/); // absolute, whichever route the page is served from

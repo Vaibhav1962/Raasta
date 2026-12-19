@@ -18,6 +18,15 @@ export function fmtIstUtc(iso: string, lang: "en" | "hi"): { ist: string; utc: s
 
 export const WEATHER_SOURCE = { name: "NOAA Aviation Weather Center", url: (icao: string) => `https://aviationweather.gov/data/metar/?ids=${icao}` };
 
+/**
+ * Whether this build has a weather lookup. The lookup is the development server's own /api/metar (web/metar-proxy.ts):
+ * a static host has no such route, so on the hosted build the call would only fail. There the page says the lookup is not
+ * available instead of showing a failure. (A hosted lookup, if one is added, switches this on by being configured.)
+ */
+export function weatherLookupAvailable(env: { DEV?: boolean } | undefined = (import.meta as unknown as { env?: { DEV?: boolean } }).env): boolean {
+  return env?.DEV === true;
+}
+
 /** The service keeps 30 days of archive; one day of margin. */
 export const ARCHIVE_DAYS = 29;
 

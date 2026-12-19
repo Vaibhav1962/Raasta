@@ -5,10 +5,11 @@
 // (no rewrite rule), so it works on any static host. Every asset path in the page is absolute (/assets/...,
 // /tesseract/..., /tessdata/...), so the copies load them from the same place as the original.
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import { withCanonicalPath } from "./site-origin";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 
@@ -43,9 +44,13 @@ export function writeRouteCopies(outDir: string, appSource: string, params: Reco
   const index = resolve(outDir, "index.html");
   if (!existsSync(index)) throw new Error(`no index.html in ${outDir}`);
   const folders = routeFolders(appSource, params);
+  // Each copy is the page with its own canonical link and og:url (the home page's says "/"). The origin is the one already in the page.
+  const page = readFileSync(index, "utf8");
+  const origin = /<link rel="canonical" href="(https:\/\/[^"]+?)\/" \/>/.exec(page)?.[1];
   for (const f of folders) {
     mkdirSync(resolve(outDir, f), { recursive: true });
-    copyFileSync(index, resolve(outDir, f, "index.html"));
+    if (origin) writeFileSync(resolve(outDir, f, "index.html"), withCanonicalPath(page, origin, f));
+    else copyFileSync(index, resolve(outDir, f, "index.html"));
   }
   return folders;
 }

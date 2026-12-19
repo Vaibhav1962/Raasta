@@ -54,7 +54,8 @@ describe("page colour, icon and share card", () => {
   });
   it("has an Open Graph title, description and image, and the image is a real 1200 x 630 PNG", () => {
     for (const p of ["og:title", "og:description", "og:image", "og:image:alt"]) expect(html).toContain(`property="${p}"`);
-    expect(html).toContain('content="/og.png"');
+    // The address is filled in at build time (web/site-origin.ts, tests/site-origin.test.ts), so a link preview can load it.
+    expect(html).toContain('content="%RAASTA_SITE_ORIGIN%/og.png"');
     const png = readFileSync("web/public/og.png");
     expect(png.subarray(1, 4).toString()).toBe("PNG");
     expect(png.readUInt32BE(16)).toBe(1200);

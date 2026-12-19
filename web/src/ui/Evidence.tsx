@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { fill } from "../lib/format";
 import { sectorText, snapshot, type SnapshotCheck } from "../lib/cancelled";
 import { fmtDate } from "../lib/format";
-import { fetchWeather, fmtIstUtc, WEATHER_SOURCE, type WeatherResult } from "../lib/weather";
+import { fetchWeather, fmtIstUtc, WEATHER_SOURCE, weatherLookupAvailable, type WeatherResult } from "../lib/weather";
 import { useLang } from "../state/lang";
 
 interface Props {
@@ -10,26 +10,31 @@ interface Props {
   icao: string | undefined;
   /** Scheduled departure, local time "YYYY-MM-DDTHH:mm". */
   dep: string;
+  /** Whether this build can look the weather up. Defaults to the build's own answer (false on the hosted site). */
+  available?: boolean;
 }
 
 /**
  * The airport weather report as labelled facts. Nothing here is read by the rules engine or the letters:
  * this section takes an airport and a time, and no outcome, so it cannot change an amount.
  */
-export function WeatherEvidence({ icao, dep }: Props) {
+export function WeatherEvidence({ icao, dep, available = weatherLookupAvailable() }: Props) {
   const { s, lang } = useLang();
   const w = s.evidence.weather;
   const [result, setResult] = useState<WeatherResult | "loading">("loading");
 
   useEffect(() => {
+    // The hosted build has no /api/metar: it does not call it, so no visitor ever sees a failed lookup.
+    if (!available) return;
     let live = true;
     setResult("loading");
     void fetchWeather({ icao, dep }).then((r) => live && setResult(r));
     return () => {
       live = false;
     };
-  }, [icao, dep]);
+  }, [icao, dep, available]);
 
+  if (!available) return <p className="small evidence__hosted">{w.hosted}</p>;
   if (result === "loading") return <p className="small">{w.loading}</p>;
   if (!result.ok) return <p className="small">{w[result.why === "no_airport" ? "noAirport" : result.why === "too_old" ? "tooOld" : result.why === "no_report" ? "noReport" : "unavailable"]}</p>;
 

@@ -1,6 +1,7 @@
 import { metarProxy } from "./metar-proxy";
 import { pollyDev } from "./polly-dev";
 import { spaRoutes } from "./spa-routes";
+import { siteOrigin, siteOriginPlugin } from "./site-origin";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -50,7 +51,7 @@ export default defineConfig(({ command, mode }) => ({
   // for the dev server (command "serve"): a production build always gets "", so the address is not in the build
   // whatever the environment holds (tests/gmail-open.test.ts builds with it set and looks).
   define: { __DEV_GMAIL_TO__: JSON.stringify(command === "serve" ? (loadEnv(mode, here, "RAASTA_DEV_").RAASTA_DEV_GMAIL_TO ?? "") : "") },
-  plugins: [react(), ocrAssets(), metarProxy(), pollyDev(), spaRoutes()],
+  plugins: [react(), ocrAssets(), metarProxy(), pollyDev(), siteOriginPlugin(siteOrigin({ ...loadEnv(mode, here, "RAASTA_SITE_"), ...(process.env.RAASTA_SITE_ORIGIN ? { RAASTA_SITE_ORIGIN: process.env.RAASTA_SITE_ORIGIN } : {}) })), spaRoutes()],
   server: {
     // Listen on IPv4 loopback explicitly. Left alone, Vite on Windows can bind only to ::1, and then
     // http://127.0.0.1:5173 is refused. Both http://localhost:5173 and http://127.0.0.1:5173 work with
