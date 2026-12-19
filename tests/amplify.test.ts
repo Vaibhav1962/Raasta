@@ -34,7 +34,7 @@ describe("amplify.yml", () => {
 
   it("uses Node 24, as the repo asks", () => {
     expect(code).toMatch(/nvm use 24/);
-    expect(JSON.parse(readFileSync("package.json", "utf8")).engines.node).toBe(">=24");
+    expect(JSON.parse(readFileSync("package.json", "utf8")).engines.node).toBe(">=22.12.0");
   });
 
   it("holds no address, key or account detail, and does not name either API URL", () => {

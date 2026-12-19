@@ -43,6 +43,7 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 - The field test is 20 messages the author invented, so its hit rates are optimistic. It is not a test on real passengers.
 - Letter addresses are on file for IndiGo and Air India (checked by the owner on 2026-12-17) and, in part, Akasa Air (the Nodal Officer and Appellate Authority mailboxes, read from its own contact page on 2026-12-19; its page prints no customer-care email, so the first letter says "no address on file"). SpiceJet (site would not load, expired certificate) and Air India Express (no readable page text) have none.
 - The follow-up on AWS runs in demo timing (seconds, not 15 days) and its public addresses have size caps and a 200-run cap, but no per-caller rate limit.
+- **The AWS function addresses are public: anyone who finds them can call them.** What limits them: small input caps (a few hundred bytes to 4 KB a request), short timeouts on every function and on the upstream weather call, a CORS list so that only this site's pages can call them from a browser (a script outside a browser is not stopped by CORS), the 200-run cap on follow-ups, and an AWS Budget alert on the account that reports a cost spike (an account setting, not part of the stack, and an alarm, not a stop). There is no per-caller rate limit, API key or WAF. The stack is meant to be removed with `cdk destroy` once judging is over.
 - This is not legal advice.
 
 ## Legal and privacy
