@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { deviceToday } from "../lib/extract";
 import { fill } from "../lib/format";
+import { LIVE_FUNCTIONS, LIVE_FUNCTION_IDS } from "../lib/liveFunctions";
 import { walkthrough } from "../lib/howItDecides";
 import { fetchRuleCheck, fmtChecked, RULES_SHA256, RULE_STATUS_URL, type RuleCheck } from "../lib/ruleCheck";
 import { SAMPLES_ID } from "../lib/samples";
@@ -167,6 +168,31 @@ export function HowItDecides() {
           {h.aws.title}
         </h2>
         <p>{keepTogether(h.aws.intro)}</p>
+        <div className="hid__live" data-live={LIVE_FUNCTIONS.join(",")}>
+          <h3 className="hid__livetitle">{h.aws.live.title}</h3>
+          {LIVE_FUNCTIONS.length === 0 ? (
+            <p>{keepTogether(h.aws.live.none)}</p>
+          ) : (
+            <>
+              <p>{h.aws.live.some}</p>
+              <ul>
+                {LIVE_FUNCTIONS.map((id) => (
+                  <li key={id}>{h.aws.live.items[id]}</li>
+                ))}
+              </ul>
+              {LIVE_FUNCTION_IDS.some((id) => !LIVE_FUNCTIONS.includes(id)) && (
+                <>
+                  <p>{h.aws.live.notLive}</p>
+                  <ul>
+                    {LIVE_FUNCTION_IDS.filter((id) => !LIVE_FUNCTIONS.includes(id)).map((id) => (
+                      <li key={id}>{h.aws.live.items[id]}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </>
+          )}
+        </div>
         <dl className="hid__services">
           {h.aws.services.map((sv) => (
             <div key={sv.name} className="hid__service">

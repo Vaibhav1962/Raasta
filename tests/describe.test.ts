@@ -33,7 +33,7 @@ describe("the pass for a conditional cash entitlement", () => {
       "That is less than 24 hours.",
       "The rules don’t say whether “due to operational reasons” counts as extraordinary circumstances, so the cash is conditional.",
       "The flight is 2 hours 50 minutes long, so the limit is ₹10,000.",
-      "Add your base fare plus fuel on the previous screen to see the exact amount.",
+      "Type your base fare plus fuel in the box on this screen to see the exact amount.",
     ]);
     const withFare = view(cancellation({ noticeMin: 200, blockMin: 170, reason: "operational reasons", fare: 6850 }));
     expect(withFare.why).toContain("Cash is the lower of ₹10,000 and your base fare plus fuel.");

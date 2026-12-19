@@ -155,6 +155,19 @@ export const en = {
     aws: {
       title: "Built on AWS",
       intro: "The decision never needs AWS: the browser can work it out alone. These are the AWS services Raasta uses around it, and what each one does.",
+      live: {
+        title: "Live on this copy",
+        none: "None. This copy has no AWS addresses set, so everything on this page runs in your browser and nothing is sent to AWS.",
+        some: "Set up on this copy:",
+        notLive: "Not set up on this copy, so the page does not use it:",
+        items: {
+          decide: "the function that works out the answer",
+          audio: "the function that speaks the Hindi card",
+          weather: "the weather function",
+          followup: "the follow-up record and its state machine",
+          ruleStatus: "the daily rules check",
+        },
+      },
       services: [
         { name: "AWS Lambda", does: "Small programs behind eight public addresses: work out an answer with the same rules, speak the Hindi card, fetch an airport’s weather report as evidence, make and read a follow-up record, start and move the follow-up, and report the daily rules check." },
         { name: "Amazon DynamoDB", does: "Keeps the follow-up record: the airline’s code, the step, and when the next step is due. It is deleted after 180 days. It never holds your message, your name or your letter. A second small table holds the result of the daily rules check." },
@@ -477,7 +490,7 @@ export const en = {
       causeNoneFacilities: "The airline gave no reason, so meals and hotel are conditional.",
       block: "The flight is {block} long, so the limit is {amount}.",
       fareCap: "Cash is the lower of {amount} and your base fare plus fuel.",
-      fareAdd: "Add your base fare plus fuel on the previous screen to see the exact amount.",
+      fareAdd: "Type your base fare plus fuel in the box on this screen to see the exact amount.",
       delay: "Your flight is delayed by {delay}.",
       mealsFrom: "For a flight this long, meals start once the delay reaches {duration}.",
       altOffset: "Your alternate flight leaves {offset} after the original.",
