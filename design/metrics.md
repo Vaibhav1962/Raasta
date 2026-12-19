@@ -1,6 +1,6 @@
 # CloudWatch metrics
 
-Status: built 19 Dec 2026 as decided: the `Decisions` and `BadRequests` counters from one log line in `/decide`, and one dashboard. The deploy status is in the build report, not here. Not built, by decision: the browser `Beacon` endpoint, a `Sample` flag, the watcher's `RuleChanged` / `RuleCheckFailed` metrics and any alarm.
+Status: built 19 Dec 2026 as decided: the `Decisions` and `BadRequests` counters from one log line in `/decide`, and one dashboard. Deployed to `RaastaBackend` on 19 Dec 2026. Not built, by decision: the browser `Beacon` endpoint, a `Sample` flag, the watcher's `RuleChanged` / `RuleCheckFailed` metrics and any alarm.
 
 ## What was built, and where it differs from the design below
 - `backend/metrics.ts`: the two closed lists, `caseOf(decision)`, `emfLine()` (refuses any value not on a list) and `recordMetric()` (one `console.log` of that line). `backend/decide.ts` counts every 200 by case and every 400 or 413 by kind; a 405 (wrong method) is not a bad request and is not counted. What `/decide` returns is unchanged, and the existing tests that compare it with the browser engine still pass.
@@ -10,6 +10,9 @@ Status: built 19 Dec 2026 as decided: the `Decisions` and `BadRequests` counters
 - `infra/lib/dashboard.ts`: one dashboard named `Raasta`: traffic per function; `/decide` 4xx, 5xx and p95 latency; decisions per day by case (stacked); bad requests by kind; errors and throttles for all six functions. It has no panel for the watcher's metrics (there are none). A test keeps its lists equal to the code's.
 - **No new IAM.** The Decide role still has no policy statement beyond its log group; a test checks it.
 - Tests: `tests/metrics.test.ts` (each case reached by a real set of facts; every sample, replay and 1,500 random fact sets give a value on the list; 60 random runs through the handler find none of the typed text in the line; a non-JSON body gives one line with only `Kind`; nothing is logged for a 405 or when no counter is passed).
+
+## Checked live after the deploy (19 Dec 2026)
+One sample `/decide` request and one bad one each wrote one line to the Decide log group, and CloudWatch listed `Decisions` (`Case=cancel_cash_conditional`) and `BadRequests` (`Kind=bad_json`) in the `Raasta` namespace within about a minute. The dashboard `Raasta` exists. **Not looked at:** the dashboard's appearance, and any chart with real data. Those two requests were mine, so the first counts are test traffic. The hosted page is unconfirmed to call `/decide` at all (see the limits below).
 
 ---
 

@@ -1,6 +1,6 @@
 # Rule-change watcher
 
-Status: built 19 Dec 2026 (decisions below). The first sections are the 18 Dec design and test notes; "What was built" says where the build differs from them. The deploy status is in the build report, not here.
+Status: built 19 Dec 2026 (decisions below). The first sections are the 18 Dec design and test notes; "What was built" says where the build differs from them. Deployed to `RaastaBackend` on 19 Dec 2026.
 
 ## What was built (19 Dec 2026)
 - **Schedule**: EventBridge Scheduler, `cron(30 2 * * ? *)` UTC (08:00 IST), two retries, a role that may invoke the one function.
@@ -11,6 +11,11 @@ Status: built 19 Dec 2026 (decisions below). The first sections are the 18 Dec d
 - **The page**: one line in step 3 of "How it decides", English and Hindi. The page compares the recorded hash with the hash of the rules file it ships with. Wording: "the same file" or "not the same file", plus a failure line with the last good day. It never says the rules are correct, and a test checks the strings for such words. It is set through `VITE_RULE_STATUS_URL`; without it, or if the endpoint fails or answers something unexpected, no line is shown.
 - **Not built, by decision**: no email (SES), no alarm, no CloudWatch metric for the watcher. The record is read on the page or in the DynamoDB console.
 - **Tests**: `tests/rule-watch.test.ts` (same, changed, `changedAt` handling, 200 error pages, wrong type, too small, too large and not read to the end, 403/503, network error, timeout, failure carrying the last good result, one request to one address, a failed write throwing, the public view, the DynamoDB mapping, the role statements in the stack, the page's classification and wording).
+
+## Checked live after the deploy (19 Dec 2026)
+- One manual invoke of `RuleWatch`: fetched the PDF from the Lambda, 285,108 bytes, status `same`, hash equal to the rules file's. The record was written and the `RuleStatus` endpoint returned it (200), with CORS only for the allowed origins.
+- The schedule exists and is `ENABLED`. **Not yet seen: a run started by the schedule itself** (the first is due at 02:30 UTC on 20 Dec).
+- **Not done:** the hosted page's build needs `VITE_RULE_STATUS_URL` set to the `RuleStatusEndpoint` output; this account has no Amplify app that the CLI can see, so it was not set. Until it is, the hosted page shows no line. The line itself was tested as code, not looked at in a browser.
 
 ## Limits of what is built
 - **"The same file" is all a match says.** It does not say the rules are correct, complete or verified; most clauses are still marked unverified. A different hash does not say what changed or whether it matters, and a re-saved PDF with the same text also changes the hash.
@@ -39,7 +44,7 @@ Tell the owner when the DGCA CAR PDF that `data/car-m-iv.json` was built from ch
 - The PDF address answers with no `Content-Length`, `ETag` or `Last-Modified`, so a conditional request (`If-None-Match`) is not possible. The whole 285 KB is downloaded each time.
 - The home page cannot be hashed (it changes on every load). Only the PDF is watched.
 - Earlier note (17 Dec): requests from the build machine had timed out. Today they work. Reachability is therefore not guaranteed.
-- The probe left behind: Lambda `raasta-probe-tmp` and role `raasta-probe-tmp-role` (no permissions, no logs). Removal was authorised on 19 Dec; see the build report.
+- The probe left behind: Lambda `raasta-probe-tmp` and role `raasta-probe-tmp-role` (no permissions, no logs). Both were deleted on 19 Dec 2026 on the owner's instruction, and the deletion was confirmed (no such function, no such role).
 
 ## Pieces
 - **Schedule**: one recurring EventBridge schedule, daily at 02:30 UTC (08:00 IST). I would use EventBridge Scheduler (the service on book page 15) rather than a scheduled rule: same price, and it has retries and a dead-letter option. A rule also works; say which.
