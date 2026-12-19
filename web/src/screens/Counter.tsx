@@ -163,6 +163,14 @@ export function Counter() {
         <p className="card__where">{[card.flight, where].filter(Boolean).join(", ")}</p>
       </article>
 
+      {describeOutcome(decision, lang, s, defaultRules).passCap && (
+        <p className="card__note">
+          <button type="button" className="link-action" onClick={() => navigate("/check", { state: { focus: "fare" } })}>
+            {s.result.enterFare}
+          </button>
+        </p>
+      )}
+
       <div className="card__audio">
         {voice === "checking" ? (
           <p className="card__note" role="status">

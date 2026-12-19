@@ -61,6 +61,8 @@ export interface ResultView {
   passCite?: string;
   passTierId?: string;
   passAmount?: string;
+  /** The amount is a cap ("up to"): no fare was given, so the exact amount is not known. */
+  passCap?: boolean;
   passNote?: string;
   /** The honest-case sentence for a cancellation that pays no cash. */
   noCashNote?: string;
@@ -246,6 +248,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
         ? { passCondition: fill(r.owedIf, { conditions: conditionText(cash.conditions, s) }), passConditionShort: conditionShort(cash.conditions, s) }
         : {}),
       passAmount: fill(cash.amount.upTo ? r.pass.upTo : r.pass.exact, { amount: fmtRupees(cash.amount.inr) }),
+      ...(cash.amount.upTo ? { passCap: true } : {}),
       passCite: cite(cash, s),
       ...(cash.tierId ? { passTierId: cash.tierId } : {}),
       ...(cash.withFullRefund ? { passNote: r.pass.withRefund } : {}),

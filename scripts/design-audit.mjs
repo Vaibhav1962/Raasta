@@ -39,7 +39,7 @@
 // runs with reduced motion on, so it is deterministic); any browser other than Chromium.
 //
 // SCREENS: landing, paste, paste with a message that is not a flight, the Confirm screen, the result for each of
-// the three samples (every fold opened), the counter card, the claim letter, the reason request, the reply reader, follow-up (after
+// the Confirm screen a sample lands on, the result for each of the three samples (every fold opened), the counter card, the claim letter, the reason request, the reply reader, follow-up (after
 // a claim is recorded), a route that leaves India, how it decides, the days list and one replay day. Setup is done
 // through the real screens (the sample chips, the Paste box, the letter's name field).
 //
@@ -493,8 +493,22 @@ function screens(base) {
     await page.reload({ waitUntil: "load" });
     const chips = await page.$$(".pp__samples .chip");
     await chips[i].click();
+    // A sample lands on the Confirm screen, prefilled and editable; the result is one tap further.
+    await page.waitForFunction(() => location.pathname === "/check");
+    await page.waitForSelector(".confirm__side .btn:not([disabled])");
+    await page.click(".confirm__side .btn:not([disabled])");
     await page.waitForFunction(() => location.pathname === "/result");
     return "/result";
+  };
+  const sampleConfirm = (i) => async (page) => {
+    await page.goto(base + "/paste", { waitUntil: "load" });
+    await page.evaluate(() => localStorage.clear());
+    await page.reload({ waitUntil: "load" });
+    const chips = await page.$$(".pp__samples .chip");
+    await chips[i].click();
+    await page.waitForFunction(() => location.pathname === "/check");
+    await page.waitForSelector(".confirm__side .btn");
+    return "/check";
   };
   const go = (path) => async (page) => {
     await page.goto(base + path, { waitUntil: "load" });
@@ -517,6 +531,7 @@ function screens(base) {
         return "/paste";
       },
     ],
+    ["confirm, reached by a sample (sample 1)", sampleConfirm(0)],
     ["result, IndiGo cancelled (sample 1)", sampleResult(0)],
     ["confirm, sample 1 filled in", go("/check")],
     ["counter card", go("/card")],

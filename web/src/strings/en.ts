@@ -230,6 +230,7 @@ export const en = {
         button: "Open the message",
       },
     },
+    enterFare: "Enter your fare to see the exact amount",
     still: {
       title: "What you can still do",
       intro: "No cash is owed on the facts you gave. These are still open to you.",

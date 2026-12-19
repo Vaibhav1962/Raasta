@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { useEffect, useMemo } from "react";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import type { EventType } from "../../../rules";
 import { defaultRules } from "../../../rules";
 import { boardLines } from "../lib/boardLines";
@@ -25,7 +25,13 @@ export function Confirm() {
   const { s, lang } = useLang();
   const c = s.confirm;
   const navigate = useNavigate();
+  const location = useLocation();
   const { form, sources, parsed, message, setField } = useClaim();
+  // "Enter your fare" on another screen lands here with the fare box focused.
+  const focusFare = (location.state as { focus?: string } | null)?.focus === "fare";
+  useEffect(() => {
+    if (focusFare) document.getElementById("f-fare")?.focus();
+  }, [focusFare]);
   const { decision } = useEvaluation();
   const scope = scopeOf(form);
   const probs = useMemo(() => problems(decision, form), [decision, form]);
@@ -204,6 +210,11 @@ export function Confirm() {
           <>
             <Board variant="dark" size="card" lines={liveLines} flipKey={liveLines.join("|")} />
             {(live.passNote ?? live.noCashNote) && <p className="confirm__why">{live.passNote ?? live.noCashNote}</p>}
+            {live.passCap && (
+              <button type="button" className="link-action confirm__fare" onClick={() => document.getElementById("f-fare")?.focus()}>
+                {s.result.enterFare}
+              </button>
+            )}
           </>
         ) : (
           <p className="confirm__waiting">{c.liveWaiting}</p>

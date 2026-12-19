@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { deviceToday, extractFields } from "../lib/extract";
 import { formFromParsed } from "../lib/form";
@@ -38,9 +37,7 @@ export function Paste() {
   );
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [picked, setPicked] = useState<string | null>(null);
-  const [carry, setCarry] = useState<string | null>(null);
   const alive = useRef(true);
-  const busy = useRef(false);
   useEffect(() => {
     alive.current = true;
     return () => {
@@ -54,40 +51,32 @@ export function Paste() {
     return () => window.clearTimeout(t);
   }, [rows, reduced]);
 
-  // A sample fills the box and goes through the real parser and engine. Its row on the board flips to the
-  // status the engine gives it, then the row is carried to the result, where it opens into the pass.
+  // A sample always replaces whatever is in the box (typed, pasted or read from a screenshot) and goes through the real
+  // parser and engine. Its row on the board flips to the status the engine gives it, then the passenger lands on the
+  // Confirm screen with everything prefilled and editable, the fare box included, so "up to" can become an exact amount.
+  // The last sample tapped wins: a tap during an earlier sample's flip takes over from it.
+  const latest = useRef(0);
   async function useSample(sample: Sample) {
-    if (busy.current) return;
+    const mine = ++latest.current;
     const run = runSample(sample, today);
     setMessage(run.message);
     setNotFlight(false);
+    setOcr({ kind: "idle" });
     claim.begin(run.message, run.parsed, run.form, run.sources, { dayId: SAMPLES_ID, passengerId: sample.id });
+    const go = () => navigate("/check");
     const row = rowForSample(rows, sample);
     const status = statusOf(run.decision);
-    if (!row || !status || run.decision.status !== "ok") {
-      navigate("/result", { state: { from: "board" } });
+    if (!row || !status || run.decision.status !== "ok" || reduced) {
+      go();
       return;
     }
-    busy.current = true;
     const { nothingOwed } = summarize(run.form, run.decision, lang, s);
     const flips = (statuses[row.id] ?? row.status) !== status;
     setPicked(row.id);
     setStatuses((p) => ({ ...p, [row.id]: status }));
     setNotes((p) => ({ ...p, [row.id]: nothingOwed ? s.board.nothingOwed : "" }));
-    const go = () => navigate("/result", { state: { from: "board" } });
-    if (reduced) {
-      go();
-      return;
-    }
     await new Promise((r) => window.setTimeout(r, flips ? flipDuration(units(s.board.status[statuses[row.id] ?? row.status].toLocaleUpperCase("en")), units(s.board.status[status].toLocaleUpperCase("en"))) + 300 : 300));
-    if (!alive.current) return;
-    const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
-    if (!doc.startViewTransition) {
-      go();
-      return;
-    }
-    flushSync(() => setCarry(row.id));
-    doc.startViewTransition(() => flushSync(go));
+    if (alive.current && latest.current === mine) go();
   }
 
   async function check(text: string = message) {
@@ -212,7 +201,7 @@ export function Paste() {
             />
           </section>
           <div className="pp__side">
-            <DepartureBoard rows={rows} statuses={statuses} notes={notes} pickedId={picked} carryId={carry} />
+            <DepartureBoard rows={rows} statuses={statuses} notes={notes} pickedId={picked} carryId={null} />
             <p className="small">{s.board.sampleNote}</p>
           </div>
         </div>

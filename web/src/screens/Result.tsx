@@ -219,6 +219,13 @@ export function Result() {
           </div>
         </div>
       </div>
+      {view.passCap && (
+        <p className="small">
+          <button type="button" className="link-action" onClick={() => navigate("/check", { state: { focus: "fare" } })}>
+            {s.result.enterFare}
+          </button>
+        </p>
+      )}
       {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
       {view.passNote && view.tone === "none" && <p className="result-lead">{keepTogether(view.passNote)}</p>}
 
