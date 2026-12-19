@@ -12,7 +12,7 @@ const here = fileURLToPath(new URL(".", import.meta.url));
 
 /**
  * The screenshot reader (Tesseract.js) needs its worker script and its WebAssembly core. By default it
- * fetches them from a CDN; Raasta serves them itself. They are read from node_modules, so nothing
+ * fetches them from a CDN; Praapya serves them itself. They are read from node_modules, so nothing
  * generated is committed: the dev server answers /tesseract/* and the build emits the same files.
  * Only the "lstm" builds are needed (the language data is LSTM-only); the loader picks by CPU features.
  */
@@ -25,7 +25,7 @@ const OCR_FILES: Record<string, string> = {
 
 function ocrAssets(): Plugin {
   return {
-    name: "raasta-ocr-assets",
+    name: "praapya-ocr-assets",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const file = OCR_FILES[(req.url ?? "").split("?")[0]!.replace(/^\//, "")];
@@ -45,13 +45,13 @@ function ocrAssets(): Plugin {
 // The rules engine in ../rules has no AWS imports, so the app can run it directly
 // until the /decide endpoint exists. Vite must be allowed to read the repo root.
 export default defineConfig(({ command, mode }) => ({
-  // Development only. RAASTA_DEV_GMAIL_TO=<your inbox> in web/.env.local (not VITE_: Vite copies every VITE_ variable into
+  // Development only. PRAAPYA_DEV_GMAIL_TO=<your inbox> in web/.env.local (not VITE_: Vite copies every VITE_ variable into
   // the browser bundle, and this one must never be there) replaces the To address of "Open in Gmail" with
   // that inbox, so the button can be tried without a real airline address in the window. It is defined here, and only
   // for the dev server (command "serve"): a production build always gets "", so the address is not in the build
   // whatever the environment holds (tests/gmail-open.test.ts builds with it set and looks).
-  define: { __DEV_GMAIL_TO__: JSON.stringify(command === "serve" ? (loadEnv(mode, here, "RAASTA_DEV_").RAASTA_DEV_GMAIL_TO ?? "") : "") },
-  plugins: [react(), ocrAssets(), metarProxy(), pollyDev(), siteOriginPlugin(siteOrigin({ ...loadEnv(mode, here, "RAASTA_SITE_"), ...(process.env.RAASTA_SITE_ORIGIN ? { RAASTA_SITE_ORIGIN: process.env.RAASTA_SITE_ORIGIN } : {}) })), spaRoutes()],
+  define: { __DEV_GMAIL_TO__: JSON.stringify(command === "serve" ? (loadEnv(mode, here, "PRAAPYA_DEV_").PRAAPYA_DEV_GMAIL_TO ?? "") : "") },
+  plugins: [react(), ocrAssets(), metarProxy(), pollyDev(), siteOriginPlugin(siteOrigin({ ...loadEnv(mode, here, "PRAAPYA_SITE_"), ...(process.env.PRAAPYA_SITE_ORIGIN ? { PRAAPYA_SITE_ORIGIN: process.env.PRAAPYA_SITE_ORIGIN } : {}) })), spaRoutes()],
   server: {
     // Listen on IPv4 loopback explicitly. Left alone, Vite on Windows can bind only to ::1, and then
     // http://127.0.0.1:5173 is refused. Both http://localhost:5173 and http://127.0.0.1:5173 work with

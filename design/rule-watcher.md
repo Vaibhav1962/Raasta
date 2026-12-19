@@ -1,6 +1,6 @@
 # Rule-change watcher
 
-Status: built 19 Dec 2026 (decisions below). The first sections are the 18 Dec design and test notes; "What was built" says where the build differs from them. Deployed to `RaastaBackend` on 19 Dec 2026.
+Status: built 19 Dec 2026 (decisions below). The first sections are the 18 Dec design and test notes; "What was built" says where the build differs from them. Deployed to `PraapyaBackend` on 19 Dec 2026.
 
 ## What was built (19 Dec 2026)
 - **Schedule**: EventBridge Scheduler, `cron(30 2 * * ? *)` UTC (08:00 IST), two retries, a role that may invoke the one function.
@@ -44,7 +44,7 @@ Tell the owner when the DGCA CAR PDF that `data/car-m-iv.json` was built from ch
 - The PDF address answers with no `Content-Length`, `ETag` or `Last-Modified`, so a conditional request (`If-None-Match`) is not possible. The whole 285 KB is downloaded each time.
 - The home page cannot be hashed (it changes on every load). Only the PDF is watched.
 - Earlier note (17 Dec): requests from the build machine had timed out. Today they work. Reachability is therefore not guaranteed.
-- The probe left behind: Lambda `raasta-probe-tmp` and role `raasta-probe-tmp-role` (no permissions, no logs). Both were deleted on 19 Dec 2026 on the owner's instruction, and the deletion was confirmed (no such function, no such role).
+- The probe left behind: Lambda `praapya-probe-tmp` and role `praapya-probe-tmp-role` (no permissions, no logs). Both were deleted on 19 Dec 2026 on the owner's instruction, and the deletion was confirmed (no such function, no such role).
 
 ## Pieces
 - **Schedule**: one recurring EventBridge schedule, daily at 02:30 UTC (08:00 IST). I would use EventBridge Scheduler (the service on book page 15) rather than a scheduled rule: same price, and it has retries and a dead-letter option. A rule also works; say which.

@@ -1,4 +1,4 @@
-// What Raasta covers, as Raasta reads CAR paragraphs 1.1, 1.2 and 1.7 (all three are in the rules file, checked against the
+// What Praapya covers, as Praapya reads CAR paragraphs 1.1, 1.2 and 1.7 (all three are in the rules file, checked against the
 // PDF): a flight with at least one end in India is in scope on any airline, international ones included; a flight with
 // neither end in India is not. 3.4.2 is for domestic flights only. Foreign carriers may pay under their own country's rules
 // (3.6.1). No rule or amount changes: the same facts give the same amounts as before.
@@ -73,7 +73,7 @@ describe("what is in scope", () => {
     }
   });
 
-  it("an airport Raasta does not know is not guessed at: it keeps a flight in scope", () => {
+  it("an airport Praapya does not know is not guessed at: it keeps a flight in scope", () => {
     expect(scopeOf(form({ from: "Dubai", to: "Somewhere" })).inScope).toBe(true);
     expect(scopeOf(form({ from: "", to: "" })).inScope).toBe(true);
     expect(scopeOf(form({ from: "", to: "", domestic: "no" })).inScope).toBe(true);
@@ -100,7 +100,7 @@ describe("what is in scope", () => {
 });
 
 describe("the notes: foreign carriers (3.6.1) and the EU or UK", () => {
-  it("a carrier that is not an Indian one Raasta knows, on an international flight, gets the 3.6.1 note; an Indian carrier, or a domestic flight, does not", () => {
+  it("a carrier that is not an Indian one Praapya knows, on an international flight, gets the 3.6.1 note; an Indian carrier, or a domestic flight, does not", () => {
     expect(scopeOf(form({ to: "LHR", airline: "British Airways" })).foreignCarrier).toBe(true);
     expect(scopeOf(form({ to: "LHR", airline: "Emirates" })).foreignCarrier).toBe(true);
     expect(scopeOf(form({ to: "LHR", airline: "IndiGo" })).foreignCarrier).toBe(false);
@@ -200,10 +200,10 @@ describe("the wording", () => {
   const eng = en.scope;
   const hin = hi.scope;
 
-  it("says what Raasta applies, as its own reading of 1.1, 1.2 and 1.7", () => {
+  it("says what Praapya applies, as its own reading of 1.1, 1.2 and 1.7", () => {
     expect(eng.notice).toMatch(/at least one end in India/);
-    expect(eng.notice).toMatch(/Raasta’s reading of CAR paragraphs 1\.1, 1\.2 and 1\.7, not legal advice/);
-    expect(eng.international).toMatch(/Raasta’s reading, not legal advice/);
+    expect(eng.notice).toMatch(/Praapya’s reading of CAR paragraphs 1\.1, 1\.2 and 1\.7, not legal advice/);
+    expect(eng.international).toMatch(/Praapya’s reading, not legal advice/);
     expect(hin.notice).toMatch(/1\.1, 1\.2 और 1\.7/);
   });
 

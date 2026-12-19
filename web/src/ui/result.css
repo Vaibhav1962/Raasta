@@ -765,7 +765,7 @@ html[lang="hi"] .kind {
   margin-bottom: var(--s-2);
 }
 
-/* ---- A quiet label: no pill; only "Raasta's reading" and "Not in the rules" are shown, as plain text ---- */
+/* ---- A quiet label: no pill; only "Praapya's reading" and "Not in the rules" are shown, as plain text ---- */
 .kind--quiet {
   border: 0;
   background: none;

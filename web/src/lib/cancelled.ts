@@ -19,7 +19,7 @@ export interface Snapshot {
   source: { name: string; url: string; url_verified: boolean };
   list_date: string;
   list_date_text: string;
-  given_to_raasta_on: string;
+  given_to_praapya_on: string;
   /** When the owner copied the list, if known. */
   fetched_at: string | null;
   /** The owner copied the list on or before this time (ISO with offset). */

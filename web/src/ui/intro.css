@@ -1,5 +1,5 @@
 /*
-  The landing-page intro, ported unchanged from raasta-landing-intro.html (the finished animation): every rule and
+  The landing-page intro, ported unchanged from praapya-landing-intro.html (the finished animation): every rule and
   every @keyframes below is the file's own, in its own order and with its own names and timings (6.6 s, percentage
   timeline). Pure CSS on an inline SVG. Do not retime, rename or redraw it.
 
@@ -10,7 +10,7 @@
   The standalone page's own body rule is left out. The block at the end is this app's, to make the overlay render as it
   does standalone (the app's base styles would otherwise change a digit width).
 */
-/* ===== Raasta landing intro: copy this <style>, the .intro markup and the <script> into your page ===== */
+/* ===== Praapya landing intro: copy this <style>, the .intro markup and the <script> into your page ===== */
 .intro{position:fixed;z-index:9999;inset:0;background:#1C1B18;color:#F6F2EA;overflow:hidden;animation:iout 6.6s linear forwards;contain:layout paint}
 .istage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 @keyframes iout{0%,83%{transform:none;visibility:visible}99%{transform:translateY(-100%)}100%{transform:translateY(-100%);visibility:hidden}}

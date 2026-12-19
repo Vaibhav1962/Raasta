@@ -1,5 +1,5 @@
 // The escalation ladder: customer care, nodal officer, appellate authority, AirSewa,
-// consumer commission. Pure state and dates, no screen. The 15-day gaps are Raasta's
+// consumer commission. Pure state and dates, no screen. The 15-day gaps are Praapya's
 // reminders, not legal deadlines.
 
 import type { AirlineEntry } from "./directory";

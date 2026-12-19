@@ -36,7 +36,7 @@ describe("the standard letter for the book's flight", () => {
         "Please also give me the reason in writing (para 3.10.3) and pay any compensation in cash or by bank transfer (para 3.7.1).",
         "Please reply within 15 days.",
         "Regards,\nPriya S",
-        "Raasta checks Indian airline rules. It isn't legal advice.",
+        "Praapya checks Indian airline rules. It isn't legal advice.",
       ].join("\n\n"),
     );
   });

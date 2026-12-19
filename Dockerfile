@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Isolated, repeatable environment for Raasta: Node 24, dependencies installed from the lockfiles.
+# Isolated, repeatable environment for Praapya: Node 24, dependencies installed from the lockfiles.
 
 FROM node:24-slim AS base
 WORKDIR /app

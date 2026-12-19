@@ -6,7 +6,7 @@ import { useLang } from "../state/lang";
 const POLL_MS = 4000;
 
 /**
- * One line from Raasta's own record of the claim: which step it is on and when the next is due. It is read when the
+ * One line from Praapya's own record of the claim: which step it is on and when the next is due. It is read when the
  * page opens, and again every few seconds only while the server says it is in demo timing (so a moving claim can be
  * watched). It never blocks the page and shows nothing without a server record. The demo badge shows whenever the
  * server reports demo timing.

@@ -69,7 +69,7 @@ export function write404Copy(outDir: string): void {
 export function spaRoutes(): Plugin {
   let outDir = resolve(here, "dist");
   return {
-    name: "raasta-spa-routes",
+    name: "praapya-spa-routes",
     apply: "build",
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir);

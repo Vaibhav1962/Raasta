@@ -1,9 +1,9 @@
 {
-  "name": "raasta",
+  "name": "praapya",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Raasta: what you're owed when your flight doesn't fly, and a claim that goes out the moment you say so.",
+  "description": "Praapya: what you're owed when your flight doesn't fly, and a claim that goes out the moment you say so.",
   "scripts": {
     "setup": "npm ci && npm ci --prefix web && npm ci --prefix infra",
     "dev": "npm run dev --prefix web",

@@ -9,5 +9,5 @@ const app = new App();
 // does not allow cross-Region calls. Neither is written down in the repo.
 const env = { account: process.env.CDK_DEFAULT_ACCOUNT, region: "us-east-1" };
 
-new SmokeStack(app, "RaastaSmoke", { env });
-new BackendStack(app, "RaastaBackend", { env });
+new SmokeStack(app, "PraapyaSmoke", { env });
+new BackendStack(app, "PraapyaBackend", { env });

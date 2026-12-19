@@ -47,5 +47,5 @@ export function pollyDev(): Plugin {
   const use = (server: { middlewares: { use(fn: (req: Req, res: Res, next: Next) => void): unknown } }): void => {
     server.middlewares.use((req: Req, res: Res, next: Next) => void handleAudio(req, res, next, synth, cache));
   };
-  return { name: "raasta-polly-dev", configureServer: use, configurePreviewServer: use };
+  return { name: "praapya-polly-dev", configureServer: use, configurePreviewServer: use };
 }

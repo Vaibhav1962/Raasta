@@ -1,4 +1,4 @@
-// What Raasta keeps in the browser for a claim being followed (60 days): exactly these fields, and no name, phone number,
+// What Praapya keeps in the browser for a claim being followed (60 days): exactly these fields, and no name, phone number,
 // email address or booking reference (PNR). README "What is kept on the device" lists the same fields, and a test below
 // holds the list to what is really written.
 
@@ -103,7 +103,7 @@ describe("the other things the page keeps", () => {
     };
     walk("web/src");
     expect(uses.sort()).toEqual(["web/src/lib/store.ts", "web/src/state/claim.tsx", "web/src/state/lang.tsx", "web/src/ui/Intro.tsx"]); // store.ts holds the claim's own rewrite on load; claim.tsx the write
-    expect(readFileSync("web/src/state/lang.tsx", "utf8")).toContain('const KEY = "raasta.lang"');
+    expect(readFileSync("web/src/state/lang.tsx", "utf8")).toContain('const KEY = "praapya.lang"');
     expect(readFileSync("web/src/ui/Intro.tsx", "utf8")).toContain("sessionStorage");
     expect(readFileSync("web/src/lib/store.ts", "utf8")).not.toMatch(/cookie|indexedDB/i);
   });

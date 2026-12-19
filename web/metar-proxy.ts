@@ -38,7 +38,7 @@ export async function handleMetar(req: Req, res: Res, next: Next, fetchImpl: typ
   const target = upstreamFor(url.includes("?") ? url.slice(url.indexOf("?") + 1) : "");
   if (!target) return fail(400, "bad request");
   try {
-    const up = await fetchImpl(target, { signal: AbortSignal.timeout(10_000), headers: { "User-Agent": "raasta-weather-evidence" } });
+    const up = await fetchImpl(target, { signal: AbortSignal.timeout(10_000), headers: { "User-Agent": "praapya-weather-evidence" } });
     const body = await up.text();
     if (!up.ok) return fail(502, "the weather service did not return a report");
     res.statusCode = 200;
@@ -55,5 +55,5 @@ export function metarProxy(): Plugin {
   const use = (server: { middlewares: { use(fn: (req: Req, res: Res, next: Next) => void): unknown } }): void => {
     server.middlewares.use((req, res, next) => void handleMetar(req, res, next));
   };
-  return { name: "raasta-metar-proxy", configureServer: use, configurePreviewServer: use };
+  return { name: "praapya-metar-proxy", configureServer: use, configurePreviewServer: use };
 }

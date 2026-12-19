@@ -1,5 +1,5 @@
 {
-  "_note": "A snapshot of IndiGo's published list of cancelled flights, NOT live data and NOT fetched by Raasta's code. The owner copied the whole list from IndiGo's page by hand and gave it to the builder on 17 Dec 2026; the rows are stored exactly as given, including airport codes that were not checked. It covers 14 Dec 2026 only. A flight on another date is not checked against it, and a flight missing from it does not show that the flight ran. Raasta never scrapes the page.",
+  "_note": "A snapshot of IndiGo's published list of cancelled flights, NOT live data and NOT fetched by Praapya's code. The owner copied the whole list from IndiGo's page by hand and gave it to the builder on 17 Dec 2026; the rows are stored exactly as given, including airport codes that were not checked. It covers 14 Dec 2026 only. A flight on another date is not checked against it, and a flight missing from it does not show that the flight ran. Praapya never scrapes the page.",
   "list_title": "List of Cancelled Flights",
   "airline": "IndiGo",
   "source": {
@@ -16,7 +16,7 @@
   ],
   "copied_by_person": true,
   "copied_no_later_than": "2026-12-17T18:02:00+05:30",
-  "given_to_raasta_on": "2026-12-17",
+  "given_to_praapya_on": "2026-12-17",
   "fetched_at": null,
   "fetched_at_note": "Unknown. The owner copied the list by hand on or before copied_no_later_than. Set this to an ISO time with an offset if the exact time becomes known, and the screen will show it instead.",
   "complete": true,

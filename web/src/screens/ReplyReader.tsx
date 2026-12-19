@@ -189,7 +189,7 @@ export function ReplyReader() {
               >
                 {copied ? claim.copied : claim.copy}
               </Button>
-              <Button type="button" variant="secondary" onClick={() => downloadText(`raasta-reply-${form.flightNumber.replace(/\s+/g, "-")}.txt`, followUp.text)}>
+              <Button type="button" variant="secondary" onClick={() => downloadText(`praapya-reply-${form.flightNumber.replace(/\s+/g, "-")}.txt`, followUp.text)}>
                 {claim.download}
               </Button>
             </div>

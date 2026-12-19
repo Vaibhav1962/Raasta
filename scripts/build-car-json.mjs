@@ -180,7 +180,7 @@ const sha256 = crypto.createHash("sha256").update(fs.readFileSync(pdfPath)).dige
 
 const file = {
   _meta: {
-    title: "DGCA CAR Section 3, Series M, Part IV: rules used by Raasta",
+    title: "DGCA CAR Section 3, Series M, Part IV: rules used by Praapya",
     document:
       "Civil Aviation Requirements, Section 3 - Air Transport, Series M Part IV, Issue I dated 6 August 2010, Rev. 4 dated 25 January 2023, effective 15 February 2023 (File No. 23-15/2016-AED)",
     source_url: SOURCE_URL,
@@ -190,8 +190,8 @@ const file = {
     verified: verifiedCount === Object.keys(clauses).length,
     verification_note:
       verifiedCount === 0
-        ? "Nothing in this file is verified yet. The owner checks each clause against the PDF and sets verified to true per clause. The rules and cause_phrases sections are Raasta's reading of the clauses, not DGCA text."
-        : `${verifiedCount} of ${Object.keys(clauses).length} clauses are marked verified by the owner; the verified flag on each clause is the record. The rules and cause_phrases sections are Raasta's reading of the clauses, not DGCA text.`,
+        ? "Nothing in this file is verified yet. The owner checks each clause against the PDF and sets verified to true per clause. The rules and cause_phrases sections are Praapya's reading of the clauses, not DGCA text."
+        : `${verifiedCount} of ${Object.keys(clauses).length} clauses are marked verified by the owner; the verified flag on each clause is the record. The rules and cause_phrases sections are Praapya's reading of the clauses, not DGCA text.`,
     text_normalisation:
       'Clause text is copied from the PDF text layer. Line wraps are joined with one space (a hyphen at a line end is joined without a space). Each list item (a), (b), (c) and a paragraph that follows a list starts a new line ("\\n"). Page headers, footers and page numbers are removed. Nothing is reworded.',
     not_included:

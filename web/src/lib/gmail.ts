@@ -1,5 +1,5 @@
 // "Open in Gmail": which address goes in To, the link itself, and what happens when the letter is too long for a link.
-// Raasta never sends anything. This builds an address that opens a Gmail compose window; the passenger reads the draft
+// Praapya never sends anything. This builds an address that opens a Gmail compose window; the passenger reads the draft
 // and presses Send herself. Nothing in this file fetches, submits or navigates.
 
 import { airlineEntry } from "./directory";

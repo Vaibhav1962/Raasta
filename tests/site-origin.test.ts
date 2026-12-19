@@ -1,4 +1,4 @@
-// The hosted site's address (RAASTA_SITE_ORIGIN, one value): an absolute share image and canonical link in the
+// The hosted site's address (PRAAPYA_SITE_ORIGIN, one value): an absolute share image and canonical link in the
 // build, the same address allowed by the backend's CORS list, and a weather block that says so on the hosted build.
 
 import { execSync } from "node:child_process";
@@ -18,24 +18,24 @@ import { en } from "../web/src/strings/en";
 import { hi } from "../web/src/strings/hi";
 
 describe("the one site-origin value", () => {
-  it("defaults to https://raasta.amplify.app, the origin the backend's CORS list allows by default", () => {
-    expect(DEFAULT_SITE_ORIGIN).toBe("https://raasta.amplify.app");
+  it("defaults to https://praapya.amplify.app, the origin the backend's CORS list allows by default", () => {
+    expect(DEFAULT_SITE_ORIGIN).toBe("https://praapya.amplify.app");
     expect(siteOrigin({})).toBe(DEFAULT_SITE_ORIGIN);
     expect(APP_ORIGINS).toEqual([DEFAULT_SITE_ORIGIN]);
     expect(allowedOrigins({})).toContain(DEFAULT_SITE_ORIGIN);
   });
-  it("RAASTA_SITE_ORIGIN replaces it in the page and is added to the CORS list: one setting moves both", () => {
-    expect(siteOrigin({ RAASTA_SITE_ORIGIN: "https://raasta.example.org/" })).toBe("https://raasta.example.org");
-    expect(allowedOrigins({ RAASTA_SITE_ORIGIN: "https://raasta.example.org/" })).toContain("https://raasta.example.org");
+  it("PRAAPYA_SITE_ORIGIN replaces it in the page and is added to the CORS list: one setting moves both", () => {
+    expect(siteOrigin({ PRAAPYA_SITE_ORIGIN: "https://praapya.example.org/" })).toBe("https://praapya.example.org");
+    expect(allowedOrigins({ PRAAPYA_SITE_ORIGIN: "https://praapya.example.org/" })).toContain("https://praapya.example.org");
   });
   it("refuses a value that is not an https origin without a path, in the build and in the backend", () => {
-    for (const bad of ["http://raasta.example.org", "https://raasta.example.org/app", "https://*.example.org", "raasta.example.org", "https://x.org:8443"]) {
-      expect(() => siteOrigin({ RAASTA_SITE_ORIGIN: bad }), bad).toThrow(/not an https origin/);
-      expect(() => allowedOrigins({ RAASTA_SITE_ORIGIN: bad }), bad).toThrow(/not an https origin/);
+    for (const bad of ["http://praapya.example.org", "https://praapya.example.org/app", "https://*.example.org", "praapya.example.org", "https://x.org:8443"]) {
+      expect(() => siteOrigin({ PRAAPYA_SITE_ORIGIN: bad }), bad).toThrow(/not an https origin/);
+      expect(() => allowedOrigins({ PRAAPYA_SITE_ORIGIN: bad }), bad).toThrow(/not an https origin/);
     }
   });
   it("fills the placeholder and gives each route its own canonical link", () => {
-    const page = `<link rel="canonical" href="%RAASTA_SITE_ORIGIN%/" />\n<meta property="og:url" content="%RAASTA_SITE_ORIGIN%/" />\n<meta property="og:image" content="%RAASTA_SITE_ORIGIN%/og.png" />`;
+    const page = `<link rel="canonical" href="%PRAAPYA_SITE_ORIGIN%/" />\n<meta property="og:url" content="%PRAAPYA_SITE_ORIGIN%/" />\n<meta property="og:image" content="%PRAAPYA_SITE_ORIGIN%/og.png" />`;
     const filled = withSiteOrigin(page, "https://a.example.org");
     expect(filled).not.toContain("%");
     expect(filled).toContain('content="https://a.example.org/og.png"');
@@ -50,39 +50,39 @@ describe("the build", () => {
   const dirs: string[] = [];
   afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
   async function built(env: string | undefined) {
-    const out = mkdtempSync(join(tmpdir(), "raasta-site-"));
+    const out = mkdtempSync(join(tmpdir(), "praapya-site-"));
     dirs.push(out);
-    const before = process.env.RAASTA_SITE_ORIGIN;
-    if (env === undefined) delete process.env.RAASTA_SITE_ORIGIN;
-    else process.env.RAASTA_SITE_ORIGIN = env;
+    const before = process.env.PRAAPYA_SITE_ORIGIN;
+    if (env === undefined) delete process.env.PRAAPYA_SITE_ORIGIN;
+    else process.env.PRAAPYA_SITE_ORIGIN = env;
     try {
       await build({ root: resolve("web"), configFile: resolve("web/vite.config.ts"), logLevel: "silent", build: { outDir: out, emptyOutDir: true } });
     } finally {
-      if (before === undefined) delete process.env.RAASTA_SITE_ORIGIN;
-      else process.env.RAASTA_SITE_ORIGIN = before;
+      if (before === undefined) delete process.env.PRAAPYA_SITE_ORIGIN;
+      else process.env.PRAAPYA_SITE_ORIGIN = before;
     }
     return out;
   }
   const tag = (html: string, re: RegExp) => re.exec(html)?.[1];
 
-  it("by default the share image, twitter image and canonical link are absolute URLs on https://raasta.amplify.app", async () => {
+  it("by default the share image, twitter image and canonical link are absolute URLs on https://praapya.amplify.app", async () => {
     const out = await built(undefined);
     const html = readFileSync(join(out, "index.html"), "utf8");
-    expect(html).not.toContain("%RAASTA_SITE_ORIGIN%");
-    expect(tag(html, /property="og:image" content="([^"]+)"/)).toBe("https://raasta.amplify.app/og.png");
-    expect(tag(html, /name="twitter:image" content="([^"]+)"/)).toBe("https://raasta.amplify.app/og.png");
-    expect(tag(html, /rel="canonical" href="([^"]+)"/)).toBe("https://raasta.amplify.app/");
-    expect(tag(readFileSync(join(out, "how/index.html"), "utf8"), /rel="canonical" href="([^"]+)"/)).toBe("https://raasta.amplify.app/how/");
-    expect(tag(readFileSync(join(out, "how/index.html"), "utf8"), /property="og:url" content="([^"]+)"/)).toBe("https://raasta.amplify.app/how/");
-    expect(tag(readFileSync(join(out, "404.html"), "utf8"), /rel="canonical" href="([^"]+)"/)).toBe("https://raasta.amplify.app/");
+    expect(html).not.toContain("%PRAAPYA_SITE_ORIGIN%");
+    expect(tag(html, /property="og:image" content="([^"]+)"/)).toBe("https://praapya.amplify.app/og.png");
+    expect(tag(html, /name="twitter:image" content="([^"]+)"/)).toBe("https://praapya.amplify.app/og.png");
+    expect(tag(html, /rel="canonical" href="([^"]+)"/)).toBe("https://praapya.amplify.app/");
+    expect(tag(readFileSync(join(out, "how/index.html"), "utf8"), /rel="canonical" href="([^"]+)"/)).toBe("https://praapya.amplify.app/how/");
+    expect(tag(readFileSync(join(out, "how/index.html"), "utf8"), /property="og:url" content="([^"]+)"/)).toBe("https://praapya.amplify.app/how/");
+    expect(tag(readFileSync(join(out, "404.html"), "utf8"), /rel="canonical" href="([^"]+)"/)).toBe("https://praapya.amplify.app/");
   }, 180_000);
 
-  it("with RAASTA_SITE_ORIGIN set, only that address is in the page's links, and the address is not in the scripts", async () => {
-    const out = await built("https://raasta.example.org");
+  it("with PRAAPYA_SITE_ORIGIN set, only that address is in the page's links, and the address is not in the scripts", async () => {
+    const out = await built("https://praapya.example.org");
     const html = readFileSync(join(out, "index.html"), "utf8");
-    expect(tag(html, /property="og:image" content="([^"]+)"/)).toBe("https://raasta.example.org/og.png");
-    expect(tag(html, /rel="canonical" href="([^"]+)"/)).toBe("https://raasta.example.org/");
-    expect(html).not.toContain("raasta.amplify.app");
+    expect(tag(html, /property="og:image" content="([^"]+)"/)).toBe("https://praapya.example.org/og.png");
+    expect(tag(html, /rel="canonical" href="([^"]+)"/)).toBe("https://praapya.example.org/");
+    expect(html).not.toContain("praapya.amplify.app");
   }, 180_000);
 });
 

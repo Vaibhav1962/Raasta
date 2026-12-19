@@ -67,8 +67,8 @@ describe("footer, privacy and feedback", () => {
     expect(DGCA_SOURCE_URL).toMatch(/^https:\/\/www\.dgca\.gov\.in\//);
   });
   it("feedback goes to the repository's Issues page, and there is no email address anywhere in the footer or privacy text", () => {
-    expect(FEEDBACK_URL).toBe("https://github.com/Vaibhav1962/Raasta/issues");
-    expect(read("README.md")).toContain("github.com/Vaibhav1962/Raasta");
+    expect(FEEDBACK_URL).toBe("https://github.com/Vaibhav1962/Praapya/issues");
+    expect(read("README.md")).toContain("github.com/Vaibhav1962/Praapya");
     const text = JSON.stringify([en.foot, hi.foot, en.privacy, hi.privacy]) + read("web/src/ui/Shell.tsx") + read("web/src/screens/Privacy.tsx");
     expect(text).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
     expect(text).not.toMatch(/mailto:/);
@@ -111,13 +111,13 @@ describe("the write-up and the README", () => {
     };
     walk(defaultRules);
     const verified = clauses.filter((c) => c.verified).length;
-    // Every clause text is checked against the PDF by `npm run verify-clauses`; the write-up says so, and says the application of them is Raasta's own reading.
+    // Every clause text is checked against the PDF by `npm run verify-clauses`; the write-up says so, and says the application of them is Praapya's own reading.
     expect(verified, "the write-up says all clause texts are verified").toBe(clauses.length);
     expect(writeup).toContain(`(${clauses.length} of them)`);
     expect(writeup).toContain("npm run verify-clauses");
     expect(writeup).toMatch(/not legal advice/);
     expect(writeup).toMatch(/at least one end in India, on any airline/);
-    expect(writeup).toMatch(/Raasta.s reading of CAR 1\.1, 1\.2 and 1\.7, not legal advice/);
+    expect(writeup).toMatch(/Praapya.s reading of CAR 1\.1, 1\.2 and 1\.7, not legal advice/);
     expect(writeup).toMatch(/No AI model is in the decision path/);
   });
   it("the README has a Mermaid diagram that names each AWS service in the stack", () => {

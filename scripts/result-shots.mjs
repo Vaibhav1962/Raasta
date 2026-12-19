@@ -19,7 +19,7 @@ const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${S
 
 async function sample(page, base, i) {
   await page.goto(base + "/paste", { waitUntil: "load" });
-  await page.evaluate(() => localStorage.removeItem("raasta.claim.v2"));
+  await page.evaluate(() => localStorage.removeItem("praapya.claim.v2"));
   await page.reload({ waitUntil: "load" });
   const chips = await page.$$(".pp__samples .chip");
   await chips[i].click();
@@ -34,7 +34,7 @@ const cases = {
   "nothing-owed-delay": (page, base) => sample(page, base, 2),
   refusal: async (page, base) => {
     await page.goto(base + "/paste", { waitUntil: "load" });
-    await page.evaluate(() => localStorage.removeItem("raasta.claim.v2"));
+    await page.evaluate(() => localStorage.removeItem("praapya.claim.v2"));
     await page.reload({ waitUntil: "load" });
     await setText(page, "#message", `Dear Customer, due to bad weather your flight 6E 2134 DEL–BLR on ${day}, scheduled 06:00, stands cancelled. Please visit goindigo.in to rebook or request a refund.`);
     await page.click(".pp__go:not([disabled])");

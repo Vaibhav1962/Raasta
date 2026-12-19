@@ -70,11 +70,11 @@ export function Followup() {
     if (!due) return;
     const stamp = nowLocal();
     downloadText(
-      "raasta-reminders.ics",
+      "praapya-reminders.ics",
       buildIcs(
         [
           {
-            uid: `${next!.key}-${form.flightNumber.replace(/\s+/g, "")}-${due.slice(0, 10)}@raasta`,
+            uid: `${next!.key}-${form.flightNumber.replace(/\s+/g, "")}-${due.slice(0, 10)}@praapya`,
             date: due.slice(0, 10),
             summary: fill(f.calendarSummary, { airline }),
             description: fill(f.calendarBody, { days: GAP_DAYS }),

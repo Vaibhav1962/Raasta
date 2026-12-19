@@ -140,7 +140,7 @@ describe("airlines", () => {
   it("a Devanagari name typed on the confirm screen is the same airline for the scope check", () => {
     expect(canonicalAirline("इंडिगो")).toBe("IndiGo");
     expect(scopeOf({ from: "Delhi", to: "Mumbai", domestic: "", airline: "इंडिगो" }).inScope).toBe(true);
-    // any airline is in scope; a Devanagari name is not an Indian carrier Raasta knows, so on an international flight it gets the 3.6.1 note
+    // any airline is in scope; a Devanagari name is not an Indian carrier Praapya knows, so on an international flight it gets the 3.6.1 note
     expect(scopeOf({ from: "Delhi", to: "London", domestic: "", airline: "ब्रिटिश एयरवेज़" })).toMatchObject({ inScope: true, foreignCarrier: true });
     expect(scopeOf({ from: "Delhi", to: "London", domestic: "", airline: "इंडिगो" }).foreignCarrier).toBe(false);
   });

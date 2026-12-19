@@ -90,8 +90,8 @@ describe("the either/or block", () => {
     expect(quote).toContain("compensation in addition to the full refund");
   });
 
-  it("is labelled Raasta's reading and is an option, not advice", () => {
-    expect(en.result.either.reading).toBe("Raasta’s reading of 3.3.2");
+  it("is labelled Praapya's reading and is an option, not advice", () => {
+    expect(en.result.either.reading).toBe("Praapya’s reading of 3.3.2");
     expect(en.result.either.title).toBe("Before you say yes to a new flight");
     expect(en.result.either.body).toMatch(/may not follow/);
     expect(en.result.either.body).not.toMatch(/\byou should\b|\bmust\b|\bdon’t accept\b/i);
@@ -202,11 +202,11 @@ describe("each fact once", () => {
     const top = src.slice(0, src.indexOf('<Fold id="details"'));
     expect(top).not.toMatch(/rules_version|source\[source\]|rowsAnswer/);
   });
-  it("the labels: only the clause chip is shown on a line; 'Raasta’s reading' and 'Not in the rules' appear as plain text", () => {
+  it("the labels: only the clause chip is shown on a line; 'Praapya’s reading' and 'Not in the rules' appear as plain text", () => {
     const tag = read("web/src/ui/KindTag.tsx");
     expect(tag).toContain("kind--plain");
     expect(tag).toMatch(/kind === "suggestion" \|\| kind === "not_covered"/);
-    expect(en.kinds.quiet).toEqual({ suggestion: "Raasta’s reading", not_covered: "Not in the rules" });
+    expect(en.kinds.quiet).toEqual({ suggestion: "Praapya’s reading", not_covered: "Not in the rules" });
   });
   it("the fixed phrases of the brief are exact", () => {
     expect(en.result.tiers.certainTitle).toBe("Certain");

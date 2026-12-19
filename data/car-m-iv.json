@@ -1,13 +1,13 @@
 {
   "_meta": {
-    "title": "DGCA CAR Section 3, Series M, Part IV: rules used by Raasta",
+    "title": "DGCA CAR Section 3, Series M, Part IV: rules used by Praapya",
     "document": "Civil Aviation Requirements, Section 3 - Air Transport, Series M Part IV, Issue I dated 6 August 2010, Rev. 4 dated 25 January 2023, effective 15 February 2023 (File No. 23-15/2016-AED)",
     "source_url": "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D",
     "source_pdf_sha256": "3b4b50844edc6a46099cce3b94626d29b03f90ccc61318aa1aa2db6d0fa3ff4a",
     "checked_date": "2026-12-19",
     "rules_version": "car-m-iv/rev4-2023-01-25/v1",
     "verified": true,
-    "verification_note": "Every clause text was checked against the DGCA PDF word for word by scripts/verify-clauses.mjs (PDF SHA-256 matched) on 2026-12-19; rerun with npm run verify-clauses. The rules and cause_phrases sections are Raasta's reading of the clauses, not DGCA text.",
+    "verification_note": "Every clause text was checked against the DGCA PDF word for word by scripts/verify-clauses.mjs (PDF SHA-256 matched) on 2026-12-19; rerun with npm run verify-clauses. The rules and cause_phrases sections are Praapya's reading of the clauses, not DGCA text.",
     "text_normalisation": "Clause text is copied from the PDF text layer. Line wraps are joined with one space (a hyphen at a line end is joined without a space). Each list item (a), (b), (c) and a paragraph that follows a list starts a new line (\"\\n\"). Page headers, footers and page numbers are removed. Nothing is reworded.",
     "not_included": "CAR Section 3, Series M, Part II (refunds) is not in this file. Paragraph 3.3.5 sends refunds to Part II."
   },
@@ -254,7 +254,7 @@
     ]
   },
   "rules": {
-    "_note": "Thresholds are in minutes and amounts in INR. Each rule lists the clauses it rests on; 'interpretation' says how Raasta reads them, for the owner to confirm.",
+    "_note": "Thresholds are in minutes and amounts in INR. Each rule lists the clauses it rests on; 'interpretation' says how Praapya reads them, for the owner to confirm.",
     "cancel.notice": {
       "clauses": [
         "3.3.1",
@@ -295,7 +295,7 @@
       ],
       "cap": "lower_of_tier_amount_and_booked_one_way_basic_fare_plus_airline_fuel_charge",
       "paid_with_full_refund": true,
-      "interpretation": "3.3.2 says the airline provides an alternate flight as acceptable to the passenger, or compensation in addition to the full refund. Raasta reports the cash as owed with the full refund, and does not say it is owed on top of an alternate flight."
+      "interpretation": "3.3.2 says the airline provides an alternate flight as acceptable to the passenger, or compensation in addition to the full refund. Praapya reports the cash as owed with the full refund, and does not say it is owed on top of an alternate flight."
     },
     "cancel.no_cash.outside_control": {
       "clauses": [
@@ -418,7 +418,7 @@
           "with_full_refund": true
         }
       ],
-      "interpretation": "Compensation is a percentage of the booked one-way basic fare plus airline fuel charge, up to the maximum. With the fare unknown, Raasta reports 'up to' the maximum. 3.2.2 applies when boarding is denied due to the oversold condition in 3.2.1."
+      "interpretation": "Compensation is a percentage of the booked one-way basic fare plus airline fuel charge, up to the maximum. With the fare unknown, Praapya reports 'up to' the maximum. 3.2.2 applies when boarding is denied due to the oversold condition in 3.2.1."
     },
     "compensation.mode": {
       "clauses": [
@@ -434,7 +434,7 @@
         "3.10.4",
         "3.10.5"
       ],
-      "interpretation": "Complain to the airline first (3.9.1), with its nodal officer and appellate authority (3.10.4); the Air Sewa app or portal (3.9.2); then any statutory body or court (3.9.3). The 15-day gaps in the app are Raasta's reminders, not CAR deadlines."
+      "interpretation": "Complain to the airline first (3.9.1), with its nodal officer and appellate authority (3.10.4); the Air Sewa app or portal (3.9.2); then any statutory body or court (3.9.3). The 15-day gaps in the app are Praapya's reminders, not CAR deadlines."
     }
   },
   "clauses": {

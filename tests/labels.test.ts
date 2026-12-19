@@ -1,4 +1,4 @@
-// Part 2 of the 19 Dec brief: every claim line carries a label (rule, from your message, Raasta's suggestion, evidence, not
+// Part 2 of the 19 Dec brief: every claim line carries a label (rule, from your message, Praapya's suggestion, evidence, not
 // covered), the result has a legend, "What decides it" and "Limits", the counter card says each thing once, and the new
 // Hindi is flagged as unreviewed. The same rule is enforced on the rendered screens by `npm run audit` (claim-label).
 
@@ -31,7 +31,7 @@ describe("every displayed claim line has a label", () => {
     for (const s of [en, hi]) for (const k of CLAIM_KINDS) { expect(s.kinds[k].label.length).toBeGreaterThan(2); expect(s.kinds[k].means.length).toBeGreaterThan(10); }
     expect(en.kinds.rule.label).toBe("Rule");
     expect(en.kinds.message.label).toBe("From your message");
-    expect(en.kinds.suggestion.label).toBe("Raasta’s suggestion");
+    expect(en.kinds.suggestion.label).toBe("Praapya’s suggestion");
     expect(en.kinds.evidence.label).toBe("Evidence");
     expect(en.kinds.not_covered.label).toBe("Not covered");
     expect(en.kinds.suggestion.means).toMatch(/not a rule/);
@@ -63,7 +63,7 @@ describe("every displayed claim line has a label", () => {
   });
   it("the result, the counter card and How it decides put a label on every kind of line they show", () => {
     const result = read("web/src/screens/Result.tsx");
-    // On the result page the label is quiet: a clause chip shows, and only "Raasta's reading" and "Not in the rules" are written out.
+    // On the result page the label is quiet: a clause chip shows, and only "Praapya's reading" and "Not in the rules" are written out.
     expect(result).toMatch(/owed-row__status[\s\S]{0,120}<KindTag kind="rule" quiet \/>/);
     expect(result).toContain("<KindTag kind={STEP_KIND[st.id]} quiet />");
     expect((result.match(/<KindTag kind="evidence" quiet \/>/g) ?? []).length).toBe(2);
@@ -94,7 +94,7 @@ describe("legend, What decides it, Limits", () => {
     const result = read("web/src/screens/Result.tsx");
     expect(result).not.toContain("CLAIM_KINDS.map");
     expect(hi.kinds.unreviewed.length).toBeGreaterThan(10);
-    expect(en.kinds.quiet).toEqual({ suggestion: "Raasta’s reading", not_covered: "Not in the rules" });
+    expect(en.kinds.quiet).toEqual({ suggestion: "Praapya’s reading", not_covered: "Not in the rules" });
     expect(hi.kinds.quiet.suggestion).toMatch(/[\u0900-\u097F]/);
     expect(hi.kinds.quiet.not_covered).toMatch(/[\u0900-\u097F]/);
   });

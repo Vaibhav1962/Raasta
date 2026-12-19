@@ -24,7 +24,7 @@ function fold(line: string): string {
 
 export function buildIcs(events: IcsEvent[], stamp: string): string {
   const day = (d: string) => d.replace(/-/g, "");
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Raasta//Claim reminders//EN", "CALSCALE:GREGORIAN"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Praapya//Claim reminders//EN", "CALSCALE:GREGORIAN"];
   for (const e of events) {
     lines.push(
       "BEGIN:VEVENT",

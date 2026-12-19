@@ -22,13 +22,13 @@ export function stepOf(path: string): number {
   return ({ "/paste": 1, "/check": 2, "/result": 3, "/claim": 4, "/follow-up": 5 } as Record<string, number>)[path] ?? 0;
 }
 
-/** The mark: an orange rounded square with an R, and a ticket notch on each side. */
+/** The mark: an orange rounded square with a P, and a ticket notch on each side. */
 function LogoMark() {
   return (
     <svg className="logo__mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false">
       <path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="var(--sodium)" />
       <text x="18" y="25.5" textAnchor="middle" fontSize="21" fontWeight="800" fill="var(--night)" fontFamily="var(--font-heading)">
-        R
+        P
       </text>
     </svg>
   );

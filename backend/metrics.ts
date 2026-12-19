@@ -8,7 +8,7 @@
 
 import type { Decision } from "../rules";
 
-export const NAMESPACE = "Raasta";
+export const NAMESPACE = "Praapya";
 
 /** What the engine said, in twelve words. Mapped from the decision by caseOf() and by nothing else. */
 export const DECISION_CASES = [

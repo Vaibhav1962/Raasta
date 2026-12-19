@@ -1,7 +1,7 @@
 // npm run verify-clauses [-- --pdf <file>] [-- --write]
 //
 // Checks every clause in data/car-m-iv.json against the DGCA PDF itself:
-//   1. gets the PDF (--pdf <file>, or RAASTA_CAR_PDF, or downloads _meta.source_url) and checks its SHA-256 equals _meta.source_pdf_sha256;
+//   1. gets the PDF (--pdf <file>, or PRAAPYA_CAR_PDF, or downloads _meta.source_url) and checks its SHA-256 equals _meta.source_pdf_sha256;
 //   2. extracts its text with `pdftotext -raw` (poppler), its own extraction, not the two the file was built from;
 //   3. normalises ONLY whitespace, typographic quotes and page headers/footers/page numbers, on both sides;
 //   4. fails unless every clause's text is found, word for word, in that text. A line-end hyphen is allowed to be a hyphen the
@@ -79,7 +79,7 @@ export function checkClauses(clauses, normalisedPdf) {
 export const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
 
 async function getPdf(meta, argPdf) {
-  const path = argPdf ?? process.env.RAASTA_CAR_PDF;
+  const path = argPdf ?? process.env.PRAAPYA_CAR_PDF;
   if (path) return readFileSync(path);
   const res = await fetch(meta.source_url, { headers: { "user-agent": "Mozilla/5.0" } });
   if (!res.ok) throw new Error(`could not download the PDF: HTTP ${res.status}. Give a local copy with --pdf <file>.`);
@@ -87,7 +87,7 @@ async function getPdf(meta, argPdf) {
 }
 
 function pdfText(buf) {
-  const dir = mkdtempSync(join(tmpdir(), "raasta-car-"));
+  const dir = mkdtempSync(join(tmpdir(), "praapya-car-"));
   const pdf = join(dir, "car.pdf");
   writeFileSync(pdf, buf);
   try {
@@ -127,7 +127,7 @@ async function main() {
     data._meta.verified = true;
     data._meta.checked_date = CHECKED_DATE;
     data._meta.rules_version = VERIFIED_VERSION;
-    data._meta.verification_note = `Every clause text was checked against the DGCA PDF word for word by scripts/verify-clauses.mjs (PDF SHA-256 matched) on ${CHECKED_DATE}; rerun with npm run verify-clauses. The rules and cause_phrases sections are Raasta's reading of the clauses, not DGCA text.`;
+    data._meta.verification_note = `Every clause text was checked against the DGCA PDF word for word by scripts/verify-clauses.mjs (PDF SHA-256 matched) on ${CHECKED_DATE}; rerun with npm run verify-clauses. The rules and cause_phrases sections are Praapya's reading of the clauses, not DGCA text.`;
     writeFileSync(file, JSON.stringify(data, null, 2) + "\n", "utf8");
     console.log(`wrote ${file}`);
   }

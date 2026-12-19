@@ -1,6 +1,6 @@
 /**
  * Hindi that has been written but not yet read by a Hindi speaker: paths into the `hi` strings. The Hindi of every
- * string added on 19 and 20 December 2026 was written by Raasta's builder (an AI model), not a translator. tests/labels.test.ts
+ * string added on 19 and 20 December 2026 was written by Praapya's builder (an AI model), not a translator. tests/labels.test.ts
  * checks that each path exists; the legend on the result page says so on screen when Hindi is chosen. Remove a path
  * when a Hindi speaker has reviewed that string.
  */

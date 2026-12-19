@@ -160,7 +160,7 @@ export const SCOPE_FIELD = "scope";
 
 /**
  * Facts and the engine's decision for a form. A route with neither end in India never reaches the engine: the answer is a
- * refusal that names the scope, so no screen can show an amount for it. Any airline is in scope (Raasta's reading of CAR 1.1, 1.2, 1.7).
+ * refusal that names the scope, so no screen can show an amount for it. Any airline is in scope (Praapya's reading of CAR 1.1, 1.2, 1.7).
  */
 export function evaluate(form: Form): { facts: Facts; decision: Decision } {
   const facts = formToFacts(form);

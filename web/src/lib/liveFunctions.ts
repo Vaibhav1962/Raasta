@@ -1,5 +1,5 @@
 /**
- * Which of Raasta's AWS functions this copy of the page can actually call. Read from the addresses the build was given
+ * Which of Praapya's AWS functions this copy of the page can actually call. Read from the addresses the build was given
  * (the VITE_* variables), the same ones the page uses to make the calls, so the "Built on AWS" panel never says a
  * function is live when the page has no address for it. A static copy with none set lists none.
  *

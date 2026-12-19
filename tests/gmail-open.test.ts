@@ -230,14 +230,14 @@ describe("nothing is ever sent or submitted by the app", () => {
   it("the only network address the Gmail code knows is mail.google.com, and it is a link, not a request", () => {
     expect(read("web/src/lib/letter.ts")).toContain("https://mail.google.com/mail/?view=cm&fs=1");
   });
-  it("the note says Raasta sends nothing, in both languages", () => {
-    expect(en.claim.gmailNote).toMatch(/Raasta sends nothing/);
-    expect(hi.claim.gmailNote).toMatch(/Raasta कुछ नहीं भेजता/);
+  it("the note says Praapya sends nothing, in both languages", () => {
+    expect(en.claim.gmailNote).toMatch(/Praapya sends nothing/);
+    expect(hi.claim.gmailNote).toMatch(/Praapya कुछ नहीं भेजता/);
   });
 });
 
 describe("the development switch", () => {
-  it("is off by default: nothing replaces To unless a developer set RAASTA_DEV_GMAIL_TO for the dev server", () => {
+  it("is off by default: nothing replaces To unless a developer set PRAAPYA_DEV_GMAIL_TO for the dev server", () => {
     expect(DEV_GMAIL_TO).toBe("");
     const p = planGmail({ airline: "IndiGo", stage: "customer_care", subject: "s", body: "b", sample: false });
     expect(p.devOverride).toBe(false);
@@ -255,19 +255,19 @@ describe("the development switch", () => {
   it("is defined by the vite config for the dev server only: a build gets an empty string", async () => {
     const mod = await import("../web/vite.config");
     const make = mod.default as unknown as (env: { command: string; mode: string }) => { define: Record<string, string> };
-    process.env.RAASTA_DEV_GMAIL_TO = "dev-inbox@example.invalid";
+    process.env.PRAAPYA_DEV_GMAIL_TO = "dev-inbox@example.invalid";
     try {
       expect(make({ command: "build", mode: "production" }).define.__DEV_GMAIL_TO__).toBe('""');
       expect(make({ command: "build", mode: "development" }).define.__DEV_GMAIL_TO__).toBe('""');
       expect(make({ command: "serve", mode: "development" }).define.__DEV_GMAIL_TO__).toBe('"dev-inbox@example.invalid"');
     } finally {
-      delete process.env.RAASTA_DEV_GMAIL_TO;
+      delete process.env.PRAAPYA_DEV_GMAIL_TO;
     }
     expect(make({ command: "serve", mode: "development" }).define.__DEV_GMAIL_TO__).toBeDefined();
   });
   it("is not in a production build, even when the variable is set while building", async () => {
-    const out = mkdtempSync(join(tmpdir(), "raasta-devmail-"));
-    process.env.RAASTA_DEV_GMAIL_TO = "dev-inbox-must-not-ship@example.invalid";
+    const out = mkdtempSync(join(tmpdir(), "praapya-devmail-"));
+    process.env.PRAAPYA_DEV_GMAIL_TO = "dev-inbox-must-not-ship@example.invalid";
     try {
       await build({ root: resolve("web"), configFile: resolve("web/vite.config.ts"), logLevel: "silent", build: { outDir: out, emptyOutDir: true } });
       const all: string[] = [];
@@ -282,16 +282,16 @@ describe("the development switch", () => {
       const text = all.join("\n");
       expect(text.length).toBeGreaterThan(100_000);
       expect(text).not.toContain("dev-inbox-must-not-ship");
-      expect(text).not.toContain("RAASTA_DEV_GMAIL_TO");
+      expect(text).not.toContain("PRAAPYA_DEV_GMAIL_TO");
       expect(text).not.toContain("__DEV_GMAIL_TO__");
     } finally {
-      delete process.env.RAASTA_DEV_GMAIL_TO;
+      delete process.env.PRAAPYA_DEV_GMAIL_TO;
       rmSync(out, { recursive: true, force: true });
     }
   }, 180_000);
   it("is documented in .env.example, commented out, so it is off unless someone turns it on", () => {
     const ex = read("web/.env.example");
-    expect(ex).toMatch(/^# RAASTA_DEV_GMAIL_TO=/m);
-    expect(ex).not.toMatch(/^RAASTA_DEV_GMAIL_TO=/m);
+    expect(ex).toMatch(/^# PRAAPYA_DEV_GMAIL_TO=/m);
+    expect(ex).not.toMatch(/^PRAAPYA_DEV_GMAIL_TO=/m);
   });
 });

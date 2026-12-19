@@ -276,10 +276,10 @@ describe("deploy settings", () => {
 
   it("the cap defaults to 200, can be set from 1 to 1000, and nothing else", () => {
     expect(ladderCap({})).toBe(200);
-    expect(ladderCap({ RAASTA_LADDER_MAX_RUNNING: "50" })).toBe(50);
-    for (const bad of ["0", "1001", "x", "1.5"]) expect(() => ladderCap({ RAASTA_LADDER_MAX_RUNNING: bad })).toThrow();
+    expect(ladderCap({ PRAAPYA_LADDER_MAX_RUNNING: "50" })).toBe(50);
+    for (const bad of ["0", "1001", "x", "1.5"]) expect(() => ladderCap({ PRAAPYA_LADDER_MAX_RUNNING: bad })).toThrow();
     expect(ladderTiming({}).executionTimeoutSeconds).toBe(200 * 86_400);
-    expect(ladderTiming({ RAASTA_LADDER_DEMO: "1" }).executionTimeoutSeconds).toBe(3600);
+    expect(ladderTiming({ PRAAPYA_LADDER_DEMO: "1" }).executionTimeoutSeconds).toBe(3600);
   });
 
   it("the roles are as designed: Start reads claims and starts and lists this machine; Event reads claims and resumes a task", () => {

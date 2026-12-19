@@ -6,16 +6,16 @@ design (anyone with one can call that function), but they are not kept in this r
 
 ## 1. One-time setup (about 10 minutes)
 
-1. **Deploy the backend** from `infra/` (`npx cdk deploy`). If the Amplify app's address is not `https://raasta.amplify.app`, set
-   `RAASTA_SITE_ORIGIN=https://<the address>` first: the same one value then goes into the backend's CORS list (so the browser
+1. **Deploy the backend** from `infra/` (`npx cdk deploy`). If the Amplify app's address is not `https://praapya.amplify.app`, set
+   `PRAAPYA_SITE_ORIGIN=https://<the address>` first: the same one value then goes into the backend's CORS list (so the browser
    may call it) and, at build time, into the page's share image and canonical link. A wrong address here is the usual reason
    the browser blocks the calls. It must be `https`, with no path and no port.
 2. **Read the four outputs**: `ClaimCreateEndpoint`, `ClaimReadEndpoint`, `LadderStartEndpoint` and `LadderEventEndpoint`
-   (CloudFormation console, stack `RaastaBackend`, Outputs tab; or `aws cloudformation describe-stacks --stack-name RaastaBackend`).
+   (CloudFormation console, stack `PraapyaBackend`, Outputs tab; or `aws cloudformation describe-stacks --stack-name PraapyaBackend`).
    Also note `LadderTiming`: it says `DEMO` (waits of seconds) or `real` (15 days).
 3. **Set them in Amplify** (App settings, Environment variables), exactly these four names, all four needed:
    `VITE_CLAIM_CREATE_URL`, `VITE_CLAIM_READ_URL`, `VITE_LADDER_START_URL`, `VITE_LADDER_EVENT_URL`.
-   Optionally `VITE_METAR_URL` (the `MetarEndpoint` output) to turn on the hosted weather block, and `RAASTA_SITE_ORIGIN` (same value as in step 1). If any of the four is missing, the page makes no server record and
+   Optionally `VITE_METAR_URL` (the `MetarEndpoint` output) to turn on the hosted weather block, and `PRAAPYA_SITE_ORIGIN` (same value as in step 1). If any of the four is missing, the page makes no server record and
    works as before; nothing breaks.
 4. **Redeploy the Amplify app** (a build reads the variables, so changing one needs a new build).
 
@@ -38,13 +38,13 @@ developer tools open on the Network tab.
        the ClaimCreate address (status 201; its body holds only an airline code, a step name, a date and five
        true/false flags, nothing you wrote), then one to LadderStart (status 202). Nothing is sent to the airline: "Open in Gmail"
        only opens your own mail window.
-2. [ ] The follow-up screen shows a line like "Raasta's record: step 1 of 5, ... The next step is due ...". If `LadderTiming` is
+2. [ ] The follow-up screen shows a line like "Praapya's record: step 1 of 5, ... The next step is due ...". If `LadderTiming` is
        `DEMO`, it also shows "Demo timing: waits are 10 seconds".
 3. [ ] Reload the page: a GET to ClaimRead (status 200) returns the claim at its first step, with a due time. The stage only
        moves when you press a button (the ladder waits for your word), not by itself.
 4. [ ] On the follow-up screen press "I got a reply", then "They refused" (or "They paid or refunded me"): one POST to LadderEvent (status 202), and the
        record line changes to the next step. A word the claim is not waiting for answers 409, and the page shows nothing alarming.
-5. [ ] In the AWS console, Step Functions, state machine `RaastaLadder`: the execution for that claim is Running or Succeeded,
+5. [ ] In the AWS console, Step Functions, state machine `PraapyaLadder`: the execution for that claim is Running or Succeeded,
        and the DynamoDB `Claims` item has the same stage as the page.
 6. [ ] Privacy screen, "Clear my data": the claim is gone from the device. The server record is **not** (the page cannot delete
        it); it expires by itself after 180 days.
@@ -53,7 +53,7 @@ developer tools open on the Network tab.
 
 | What you see | Most likely cause |
 |---|---|
-| The browser console says a request was blocked by CORS | The site's address is not in the backend's CORS list: redeploy the backend with `RAASTA_SITE_ORIGIN` set to it |
+| The browser console says a request was blocked by CORS | The site's address is not in the backend's CORS list: redeploy the backend with `PRAAPYA_SITE_ORIGIN` set to it |
 | No requests to any function address at all | One of the four variables is missing or empty, or the app was not rebuilt after setting them |
 | Status 503 from LadderStart | The cap of 200 running ladders is reached |
 | Status 413 or 400 from ClaimCreate | A field the function does not accept: report it, the page sends only the five allowed ones |

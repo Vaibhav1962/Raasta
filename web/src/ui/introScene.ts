@@ -1,4 +1,4 @@
-// The intro's scene, copied unchanged from raasta-landing-intro.html: the runway, the plane and the boom barrier as inline
+// The intro's scene, copied unchanged from praapya-landing-intro.html: the runway, the plane and the boom barrier as inline
 // SVG, animated only by the CSS in ui/intro.css. It holds no text. It is set as markup, not rebuilt as JSX, so it stays
 // exactly the file's own and nothing can drift from it.
 export const INTRO_SCENE = `<svg class="iscene" viewBox="0 0 1200 380" aria-hidden="true">

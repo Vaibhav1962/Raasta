@@ -9,9 +9,9 @@ import { limitsFrom } from "./describe";
 import { fmtDuration, fmtLongDate, fmtRs, fmtTime } from "./format";
 import { quoteFor } from "./quotes";
 
-/** Raasta's reminder gap, not a legal deadline. */
+/** Praapya's reminder gap, not a legal deadline. */
 export const REPLY_DAYS = 15;
-export const FOOTER = "Raasta checks Indian airline rules. It isn't legal advice.";
+export const FOOTER = "Praapya checks Indian airline rules. It isn't legal advice.";
 
 export interface LetterInput {
   outcome: Outcome;

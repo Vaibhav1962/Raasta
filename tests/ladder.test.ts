@@ -48,7 +48,7 @@ describe("the ladder: customer care, nodal officer, appellate authority, AirSewa
     expect(v2.consumer_commission).toMatchObject({ status: "last", dueAt: "2027-02-01T11:00" });
   });
 
-  it("the consumer commission is always the last step and never something Raasta sends", () => {
+  it("the consumer commission is always the last step and never something Praapya sends", () => {
     const v = view(indigo, state1, "2026-12-19T00:00");
     expect(v.consumer_commission).toMatchObject({ status: "last", channel: "info" });
     expect(v.consumer_commission!.address).toBeUndefined();
@@ -155,7 +155,7 @@ describe("escalation letters", () => {
         "The CAR also says: “Each Airline shall appoint a Nodal officer and Appellate Authority to settle passenger grievances in a stipulated time frame.” (para 3.10.4).",
         "Please reply within 15 days.",
         "Regards,\nPriya S",
-        "Raasta checks Indian airline rules. It isn't legal advice.",
+        "Praapya checks Indian airline rules. It isn't legal advice.",
       ].join("\n\n"),
     );
   });
@@ -221,11 +221,11 @@ describe("escalation letters", () => {
 
 describe("calendar reminders", () => {
   it("an all-day event per reminder, with CRLF lines and escaped text", () => {
-    const ics = buildIcs([{ uid: "a@raasta", date: "2027-01-02", summary: "Raasta: next step, IndiGo claim", description: "Open Raasta; review the letter." }], "2026-12-18T03:12");
+    const ics = buildIcs([{ uid: "a@praapya", date: "2027-01-02", summary: "Praapya: next step, IndiGo claim", description: "Open Praapya; review the letter." }], "2026-12-18T03:12");
     expect(ics).toContain("BEGIN:VCALENDAR\r\nVERSION:2.0");
     expect(ics).toContain("DTSTART;VALUE=DATE:20270102");
-    expect(ics).toContain("SUMMARY:Raasta: next step\\, IndiGo claim");
-    expect(ics).toContain("DESCRIPTION:Open Raasta\; review the letter.");
+    expect(ics).toContain("SUMMARY:Praapya: next step\\, IndiGo claim");
+    expect(ics).toContain("DESCRIPTION:Open Praapya\; review the letter.");
     expect(ics).toContain("DTSTAMP:20261218T031200Z");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
     expect(ics.split("\r\n").every((l) => l.length <= 75)).toBe(true);

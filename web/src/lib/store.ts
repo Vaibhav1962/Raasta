@@ -1,7 +1,7 @@
-// What Raasta keeps on the passenger's device, and for how long. Pure functions, so a test can hold them to this.
+// What Praapya keeps on the passenger's device, and for how long. Pure functions, so a test can hold them to this.
 //
 //   Never kept: the pasted message, the screenshot, the text of a reply. The message lives in memory while the page is
-//   open and is gone when it is closed. (An earlier version kept it, under "raasta.claim.v2": that key is deleted the
+//   open and is gone when it is closed. (An earlier version kept it, under "praapya.claim.v2": that key is deleted the
 //   first time the page loads, so a message stored before is erased.)
 //   Never kept either: the name typed for the letter, a phone number, an email address or a booking reference (PNR). No
 //   field of the stored claim is for them, the name lives in memory only (typed again after the page is closed), and the
@@ -12,16 +12,16 @@
 //   For how long: 7 days after the last change. The one exception is a claim being followed (the first letter was marked
 //   sent): its follow-up steps are 15 days apart, so it is kept 60 days after the last change, or the screen that shows
 //   the next step would be empty before the next step is due. "Clear my data" removes everything at any time.
-//   A record on Raasta's server (the claim ladder) holds an airline code and a step, nothing she wrote, and expires by
+//   A record on Praapya's server (the claim ladder) holds an airline code and a step, nothing she wrote, and expires by
 //   itself after 180 days; this page cannot delete it.
 
 import type { Form, Sources } from "./form";
 import type { LadderState } from "./ladder";
 import type { ParsedMessage } from "./parseMessage";
 
-export const KEY = "raasta.claim.v3";
+export const KEY = "praapya.claim.v3";
 /** Keys an earlier version wrote. They held the pasted message, so they are removed on load. */
-export const OLD_KEYS = ["raasta.claim.v2"];
+export const OLD_KEYS = ["praapya.claim.v2"];
 
 export const DRAFT_DAYS = 7;
 export const FOLLOWED_DAYS = 60;
@@ -40,7 +40,7 @@ export interface ClaimState {
   sources: Sources;
   name: string;
   ladder: LadderState;
-  /** The id of this claim's record on Raasta's server (the ladder), or "" if there is none. Not personal: a random key. */
+  /** The id of this claim's record on Praapya's server (the ladder), or "" if there is none. Not personal: a random key. */
   serverClaimId: string;
   sample: SampleRef | null;
   savedAt: string;

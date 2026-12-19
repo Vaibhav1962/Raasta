@@ -21,12 +21,12 @@ describe("a title per screen", () => {
     }
   });
   it("names the screen and the app, and follows the language", () => {
-    expect(pageTitle("/how", en)).toBe("How Raasta decides · Raasta");
-    expect(pageTitle("/how", hi)).toBe(`${hi.how.title} · Raasta`);
+    expect(pageTitle("/how", en)).toBe("How Praapya decides · Praapya");
+    expect(pageTitle("/how", hi)).toBe(`${hi.how.title} · Praapya`);
     expect(pageTitle("/result", en)).not.toBe(pageTitle("/result", hi));
-    expect(pageTitle("/days/delhi-fog-2025-12-31", en)).toBe(`${en.days.title} · Raasta`);
+    expect(pageTitle("/days/delhi-fog-2025-12-31", en)).toBe(`${en.days.title} · Praapya`);
     expect(pageTitle("/how/", en)).toBe(pageTitle("/how", en));
-    expect(pageTitle("/nowhere", en)).toBe(`${en.pageTitle.notFound} · Raasta`);
+    expect(pageTitle("/nowhere", en)).toBe(`${en.pageTitle.notFound} · Praapya`);
   });
   it("the shell sets document.title when the path or the language changes", () => {
     const shell = read("web/src/ui/Shell.tsx");
@@ -55,7 +55,7 @@ describe("page colour, icon and share card", () => {
   it("has an Open Graph title, description and image, and the image is a real 1200 x 630 PNG", () => {
     for (const p of ["og:title", "og:description", "og:image", "og:image:alt"]) expect(html).toContain(`property="${p}"`);
     // The address is filled in at build time (web/site-origin.ts, tests/site-origin.test.ts), so a link preview can load it.
-    expect(html).toContain('content="%RAASTA_SITE_ORIGIN%/og.png"');
+    expect(html).toContain('content="%PRAAPYA_SITE_ORIGIN%/og.png"');
     const png = readFileSync("web/public/og.png");
     expect(png.subarray(1, 4).toString()).toBe("PNG");
     expect(png.readUInt32BE(16)).toBe(1200);

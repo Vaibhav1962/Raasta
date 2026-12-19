@@ -6,7 +6,7 @@ import { en } from "../web/src/strings/en";
 import { hi } from "../web/src/strings/hi";
 
 const DISCLAIMER =
-  "Raasta is free and is not a law firm. It shows what DGCA's published rules say and helps you write your own letter. It does not represent you or send anything for you. For advice on your case, ask an advocate.";
+  "Praapya is free and is not a law firm. It shows what DGCA's published rules say and helps you write your own letter. It does not represent you or send anything for you. For advice on your case, ask an advocate.";
 
 function strings(o: unknown, path = ""): [string, string][] {
   if (typeof o === "string") return [[path, o]];
@@ -23,7 +23,7 @@ describe("user-facing strings promise nothing", () => {
       for (const [path, text] of strings(tree)) for (const re of PROMISES) expect(text, `${name}.${path} matches ${re}`).not.toMatch(re);
     });
   }
-  it("'legal advice' appears only as a statement that Raasta is not that", () => {
+  it("'legal advice' appears only as a statement that Praapya is not that", () => {
     for (const [path, text] of strings(en)) {
       if (!/legal advice/i.test(text)) continue;
       expect(text, path).toMatch(/not legal advice|isn[’']t legal advice|not a law firm/i);

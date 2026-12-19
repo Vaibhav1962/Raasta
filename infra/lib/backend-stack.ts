@@ -1,4 +1,4 @@
-// Raasta's backend: one Lambda per job, each behind its own function URL (except the scheduled watcher), each
+// Praapya's backend: one Lambda per job, each behind its own function URL (except the scheduled watcher), each
 // with its own role. Node 24, async handlers. Request bodies are never logged. The only log lines are the
 // /decide counter line (backend/metrics.ts: closed-list values only) and the watcher's one status line.
 
@@ -34,12 +34,12 @@ function nodeFunction(scope: Construct, id: string, file: string, extra: { memor
   });
 }
 
-/** Reserved concurrency for the weather function, on the same terms as the audio function's (see below): unset unless RAASTA_METAR_RESERVED is a whole number. */
+/** Reserved concurrency for the weather function, on the same terms as the audio function's (see below): unset unless PRAAPYA_METAR_RESERVED is a whole number. */
 function metarReserved(): number | undefined {
-  const v = process.env.RAASTA_METAR_RESERVED;
+  const v = process.env.PRAAPYA_METAR_RESERVED;
   if (v === undefined || v === "" || v === "off") return undefined;
   const n = Number(v);
-  if (!Number.isInteger(n) || n < 1) throw new Error('RAASTA_METAR_RESERVED must be a whole number or "off"');
+  if (!Number.isInteger(n) || n < 1) throw new Error('PRAAPYA_METAR_RESERVED must be a whole number or "off"');
   return n;
 }
 
@@ -47,14 +47,14 @@ function metarReserved(): number | undefined {
  * How many copies of the audio function may run at once. Reserved concurrency takes from the account's
  * shared pool, and AWS keeps at least 10 of it unreserved, so a new account with the default quota of 10
  * cannot reserve any (AWS answered: "decreases account's UnreservedConcurrentExecution below its minimum
- * value of [10]"). So it is left out unless RAASTA_AUDIO_RESERVED is set to a whole number, which works
+ * value of [10]"). So it is left out unless PRAAPYA_AUDIO_RESERVED is set to a whole number, which works
  * once the account's concurrency quota has been raised.
  */
 function audioReserved(): number | undefined {
-  const v = process.env.RAASTA_AUDIO_RESERVED;
+  const v = process.env.PRAAPYA_AUDIO_RESERVED;
   if (v === undefined || v === "" || v === "off") return undefined;
   const n = Number(v);
-  if (!Number.isInteger(n) || n < 1) throw new Error('RAASTA_AUDIO_RESERVED must be a whole number or "off"');
+  if (!Number.isInteger(n) || n < 1) throw new Error('PRAAPYA_AUDIO_RESERVED must be a whole number or "off"');
   return n;
 }
 
@@ -134,13 +134,13 @@ export class BackendStack extends Stack {
 
     // The claim ladder (design/ladder.md): one Standard execution per claim. The only task is LadderStep, whose role can
     // call dynamodb:UpdateItem on the claims table and nothing else. The machine can invoke LadderStep and nothing else.
-    // Nothing in it sends anything. Demo timing (10-second waits) only when deployed with RAASTA_LADDER_DEMO=1.
+    // Nothing in it sends anything. Demo timing (10-second waits) only when deployed with PRAAPYA_LADDER_DEMO=1.
     const timing = ladderTiming();
     const ladderStep = nodeFunction(this, "LadderStep", "ladder-step.ts", { environment: { TABLE_NAME: claims.tableName } });
     ladderStep.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:UpdateItem"], resources: [claims.tableArn] }));
     const ladderLogs = new LogGroup(this, "LadderMachineLogs", { retention: RetentionDays.TWO_WEEKS, removalPolicy: RemovalPolicy.DESTROY });
     const ladder = new StateMachine(this, "Ladder", {
-      stateMachineName: "RaastaLadder",
+      stateMachineName: "PraapyaLadder",
       stateMachineType: StateMachineType.STANDARD,
       definitionBody: DefinitionBody.fromString(JSON.stringify(ladderDefinition("${StepArn}"))),
       definitionSubstitutions: { StepArn: ladderStep.functionArn },
@@ -167,7 +167,7 @@ export class BackendStack extends Stack {
     const ladderParts = { machine: ladder, step: ladderStep, start: ladderStart, event: ladderEvent };
     new CfnOutput(this, "LadderTiming", { value: timing.demo ? `DEMO: gap ${timing.gapSeconds}s, send-wait ${timing.waitSentSeconds}s` : `real: gap ${timing.gapSeconds}s (15 days), send-wait ${timing.waitSentSeconds}s` });
 
-    // One dashboard, "Raasta": built-in Lambda metrics plus the two counters /decide writes. No new function or permission.
+    // One dashboard, "Praapya": built-in Lambda metrics plus the two counters /decide writes. No new function or permission.
     addDashboard(this, { decide, audio, create, read, watch, status, ladder: ladderParts });
   }
 }

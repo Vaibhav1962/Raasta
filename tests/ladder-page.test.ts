@@ -173,7 +173,7 @@ describe("the page", () => {
 
   it("uses square corners and existing tokens only", () => {
     const css = read("web/src/screens/claim.css");
-    const mine = css.slice(css.indexOf("/* Raasta's own record of the claim"));
+    const mine = css.slice(css.indexOf("/* Praapya's own record of the claim"));
     expect(mine.length).toBeGreaterThan(100);
     expect(mine).not.toMatch(/border-radius|box-shadow|#[0-9a-f]{3,6}\b/i);
   });

@@ -1,6 +1,6 @@
 // The engine's condition for cash after a cancellation is worded as "unless the reason is one of the extraordinary
 // circumstances (CAR 1.4, 1.5)". Nothing on screen, in a claim letter or in a follow-up letter may say the airline
-// must show, prove or justify anything: the rules file does not say that, so Raasta does not either.
+// must show, prove or justify anything: the rules file does not say that, so Praapya does not either.
 
 import { describe, expect, it } from "vitest";
 import { defaultRules } from "../rules";

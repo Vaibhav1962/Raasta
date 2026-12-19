@@ -24,7 +24,7 @@ export const MIN_PDF_BYTES = 50_000;
 export const MAX_PDF_BYTES = 5_000_000;
 export const FETCH_TIMEOUT_MS = 40_000;
 /** A plain name for what this is. It does not pretend to be a browser or a person. */
-export const USER_AGENT = "raasta-rule-watch/1 (one request a day for one public PDF)";
+export const USER_AGENT = "praapya-rule-watch/1 (one request a day for one public PDF)";
 
 export interface WatchRecord {
   docId: string;

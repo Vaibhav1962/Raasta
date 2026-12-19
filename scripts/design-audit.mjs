@@ -32,7 +32,7 @@
 //  tile-fit           Every tile lies inside its board, its text fits inside the tile, and no tile overlaps another.
 //  claim-label        Every claim line (a row of "What applies", a "Why" line, a "Do this now" step, a "What you can still do"
 //                     item, a counter-card block or quote, a "How it decides" step, a "What decides it" fact or change) has a
-//                     label: rule, from your message, Raasta's suggestion, evidence or not covered (.kind[data-kind]).
+//                     label: rule, from your message, Praapya's suggestion, evidence or not covered (.kind[data-kind]).
 //  tile-text          A board tile's text is at least 11 px (CONFIG.minTileText).
 //  board              A board's tiles are the board's own colours (Night board, Sodium tiles on Night raised; or
 //                     the light board's Night on White), the tiles are hidden from screen readers (aria-hidden), and the
@@ -40,7 +40,7 @@
 //  page-error         The page threw an error, logged a console error or a request failed while the audit was on it.
 //
 // WHAT IT DOES NOT CHECK: anything that needs a person (is the wording right, is the amount right, does a Deadline-red
-// date really mean a deadline); the opening scene (design/raasta-landing-intro.html, held identical by a test);
+// date really mean a deadline); the opening scene (design/praapya-landing-intro.html, held identical by a test);
 // text drawn by ::before/::after; text over a background image or gradient (listed as a note); motion (the audit
 // runs with reduced motion on, so it is deterministic); any browser other than Chromium.
 //
@@ -365,7 +365,7 @@ function auditPage(cfg) {
     if (!words.trim()) add("board", b, "the board has no aria-label or plain-text version of its words for screen readers");
   }
   // ---- labels on claim lines: every line that states what she is owed, what a fact is or what to do carries a .kind
-  // label (rule, from your message, Raasta's suggestion, evidence, not covered): see web/src/lib/claimKind.ts.
+  // label (rule, from your message, Praapya's suggestion, evidence, not covered): see web/src/lib/claimKind.ts.
   const CLAIM_LINES = ".owed-row, .why-list > li, .donow__step, .still__item, .card__block, .card__quote, .hid__step, .decides__fact, .decides__change";
   for (const el of vis.filter((e) => e.matches(CLAIM_LINES))) {
     if (!el.querySelector(".kind[data-kind]")) add("claim-label", el, "a claim line has no label (rule, from your message, suggestion, evidence or not covered)");
@@ -383,7 +383,7 @@ export async function buildAndServe() {
   ensureWebDeps();
   // The audit uses the engine in the browser and talks to nothing: blank every VITE_ address, even if web/.env.local sets them.
   for (const m of readFileSync(join(repo, "web/.env.example"), "utf8").matchAll(/^(VITE_[A-Z_]+)=/gm)) process.env[m[1]] = "";
-  const out = mkdtempSync(join(tmpdir(), "raasta-audit-"));
+  const out = mkdtempSync(join(tmpdir(), "praapya-audit-"));
   const web = join(repo, "web");
   await build({ root: web, configFile: join(web, "vite.config.ts"), logLevel: "silent", build: { outDir: out, emptyOutDir: true } });
   const server = createServer((req, res) => {
@@ -444,7 +444,7 @@ export async function openPage(browser, base, lang, width, problems) {
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   await page.evaluateOnNewDocument((l) => {
     try {
-      localStorage.setItem("raasta.lang", l);
+      localStorage.setItem("praapya.lang", l);
     } catch {}
   }, lang);
   const tag = `${lang}/${width}`;
@@ -489,7 +489,7 @@ async function pastedClaim(page, base) {
   const iso = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const day = `${d.getDate()} ${["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getMonth()]}`;
   await page.goto(base + "/paste", { waitUntil: "load" });
-  await page.evaluate(() => localStorage.removeItem("raasta.claim.v2"));
+  await page.evaluate(() => localStorage.removeItem("praapya.claim.v2"));
   await page.reload({ waitUntil: "load" });
   await setText(page, "#message", `Dear Customer, due to operational reasons your flight 6E 2134 DEL–BLR on ${day}, scheduled 06:00, stands cancelled. Please visit goindigo.in to rebook or request a refund.`);
   await page.click(".pp__go:not([disabled])");
@@ -596,7 +596,7 @@ function screens(base) {
       "confirm, a route that leaves India",
       async (page) => {
         await page.goto(base + "/paste", { waitUntil: "load" });
-        await page.evaluate(() => localStorage.removeItem("raasta.claim.v2"));
+        await page.evaluate(() => localStorage.removeItem("praapya.claim.v2"));
         await page.reload({ waitUntil: "load" });
         await setText(page, "#message", `IndiGo: Flight 6E 1234 DEL-LHR on ${tomorrow}, scheduled 06:00, stands cancelled due to operational reasons.`);
         await page.click(".pp__go:not([disabled])");
@@ -604,7 +604,7 @@ function screens(base) {
         return "/check";
       },
     ],
-    ["how Raasta decides", go("/how")],
+    ["how Praapya decides", go("/how")],
     ["days list", go("/days")],
     ["privacy", go("/privacy")],
     ["not found (an address the router does not know)", go("/no-such-page")],
@@ -693,7 +693,7 @@ const SHOTS = {
   "confirm, sample 1 filled in": "confirm",
   "result, IndiGo cancelled (sample 1)": "result",
   "counter card": "counter-card",
-  "how Raasta decides": "how",
+  "how Praapya decides": "how",
 };
 
 async function main() {

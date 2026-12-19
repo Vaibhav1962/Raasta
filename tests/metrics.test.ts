@@ -216,7 +216,7 @@ describe("the dashboard", () => {
     expect(list("CASES")).toEqual([...DECISION_CASES]);
     expect(list("KINDS")).toEqual([...BAD_REQUEST_KINDS]);
     expect(src).toContain(`NAMESPACE = "${NAMESPACE}"`);
-    expect(src).toContain('DASHBOARD_NAME = "Raasta"');
+    expect(src).toContain('DASHBOARD_NAME = "Praapya"');
   });
 
   it("is one dashboard, and the function gets no new permission for the counters", () => {

@@ -80,7 +80,7 @@ export function metarHandler(fetchImpl: typeof fetch = fetch, clock: () => Date 
     if (!target) return json(400, { error: "bad request" });
     const icao = event.queryStringParameters!.ids!;
     try {
-      const up = await fetchImpl(target, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS), headers: { "user-agent": "raasta-weather-evidence" } });
+      const up = await fetchImpl(target, { signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS), headers: { "user-agent": "praapya-weather-evidence" } });
       if (!up.ok) return json(502, { error: "the weather service did not return a report" });
       const at = event.queryStringParameters!.at;
       const out = json(200, slim(await up.text(), icao, at ? Date.parse(at) : null));

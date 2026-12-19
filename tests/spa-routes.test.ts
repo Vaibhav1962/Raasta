@@ -25,7 +25,7 @@ const concrete = routerPaths.flatMap((p) => (p.includes(":id") ? days.map((d) =>
 
 let out = "";
 beforeAll(async () => {
-  out = mkdtempSync(join(tmpdir(), "raasta-build-"));
+  out = mkdtempSync(join(tmpdir(), "praapya-build-"));
   await build({ root: webRoot, configFile: join(webRoot, "vite.config.ts"), logLevel: "silent", build: { outDir: out, emptyOutDir: true } });
 }, 180_000);
 afterAll(() => rmSync(out, { recursive: true, force: true }));

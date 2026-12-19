@@ -1,10 +1,10 @@
-# Raasta
+# Praapya
 
 What you're owed when your flight doesn't fly, and a claim that goes out the moment you say so. Built for Winter Hacks 2026 (17 to 20 December).
 
-**[Read the one-page write-up: WRITEUP.md](WRITEUP.md)** (the problem, what is built, each AWS service and why, what is not built, the limits). Feedback and problems: [GitHub Issues](https://github.com/Vaibhav1962/Raasta/issues).
+**[Read the one-page write-up: WRITEUP.md](WRITEUP.md)** (the problem, what is built, each AWS service and why, what is not built, the limits). Feedback and problems: [GitHub Issues](https://github.com/Vaibhav1962/Praapya/issues).
 
-Raasta checks Indian airline rules. It isn't legal advice.
+Praapya checks Indian airline rules. It isn't legal advice.
 
 ## Architecture
 
@@ -19,7 +19,7 @@ flowchart LR
   E -. "confirmed facts" .-> D["Lambda: Decide"]
   R -. "Hindi card lines, on Play" .-> A["Lambda: Audio"] --> PO["Amazon Polly"]
   R -. "airline code and step,<br/>when she says she sent it" .-> CL["Lambda: ClaimCreate,<br/>ClaimRead"] --> DB[("DynamoDB<br/>Claims, 180 days")]
-  R -. "start and replies" .-> LS["Lambda: LadderStart,<br/>LadderEvent"] --> SF["Step Functions<br/>RaastaLadder"] --> DB
+  R -. "start and replies" .-> LS["Lambda: LadderStart,<br/>LadderEvent"] --> SF["Step Functions<br/>PraapyaLadder"] --> DB
   EB["EventBridge Scheduler<br/>daily"] --> W["Lambda: rule watch"] --> WT[("DynamoDB<br/>rule check")]
   RS["Lambda: RuleStatus"] --> WT
   R -. "How it decides page" .-> RS
@@ -29,22 +29,22 @@ flowchart LR
 
 ## Open in Gmail
 
-On the claim screen, the follow-up letters and the sample's letter preview, **Open in Gmail** is a link to `https://mail.google.com/mail/?view=cm&fs=1&to=…&su=…&body=…`, opened in a new tab (`rel="noopener noreferrer"`). Raasta sends nothing: the passenger reads the draft and presses Send in Gmail.
+On the claim screen, the follow-up letters and the sample's letter preview, **Open in Gmail** is a link to `https://mail.google.com/mail/?view=cm&fs=1&to=…&su=…&body=…`, opened in a new tab (`rel="noopener noreferrer"`). Praapya sends nothing: the passenger reads the draft and presses Send in Gmail.
 
 - **To** is the airline's address for the rung she is at (customer care, then nodal officer, then appellate authority) from `data/airlines.json`, and only if the file holds an address with a source. The address and its source link are shown beside the button. With no sourced address (Air India's customer care is a portal, and other airlines are not in the file) To is empty and the page says "No address on file, use the airline's website". An address is never guessed.
 - **A sample** gets an empty To and a subject starting `[SAMPLE, do not send]`.
 - **Length.** The whole letter goes in the link up to 6,000 characters. Measured (`node scripts/gmail-limit-probe.mjs`, signed out, filler text only): Gmail's front end answers up to about 8,190 characters and refuses longer links with HTTP 400; through the sign-in page it breaks from about 7,000. Above 6,000 the click also copies the letter, and Gmail opens with only To and the subject ("Letter copied, paste it into the message").
-- **Trying it without a real airline address:** put `RAASTA_DEV_GMAIL_TO=you@example.com` in `web/.env.local` (see `web/.env.example`) and restart `npm run dev`. To becomes your inbox, and the page says so. It is read by the dev server only; a production build never contains it, and tests build with it set to check.
+- **Trying it without a real airline address:** put `PRAAPYA_DEV_GMAIL_TO=you@example.com` in `web/.env.local` (see `web/.env.example`) and restart `npm run dev`. To becomes your inbox, and the page says so. It is read by the dev server only; a production build never contains it, and tests build with it set to check.
 - **Check it in a real browser:** `node scripts/gmail-e2e.mjs` builds the app, pastes an IndiGo and an Air India message and opens a sample, clicks the button in headless Chrome and prints the exact URL each opens. Gmail itself is never reached (its address is blocked in that browser).
 
 ## Scope
 
-Raasta applies India’s DGCA rules (CAR Section 3, Series M, Part IV) to a flight with **at least one end in India, on any airline**. That is Raasta’s reading of paragraphs 1.1 ("international routes to/from India"), 1.2 ("foreign carriers operating to/from India") and 1.7 ("all scheduled and non-scheduled operators"), all three in the rules file and checked against the PDF. It is a reading, not legal advice.
+Praapya applies India’s DGCA rules (CAR Section 3, Series M, Part IV) to a flight with **at least one end in India, on any airline**. That is Praapya’s reading of paragraphs 1.1 ("international routes to/from India"), 1.2 ("foreign carriers operating to/from India") and 1.7 ("all scheduled and non-scheduled operators"), all three in the rules file and checked against the PDF. It is a reading, not legal advice.
 
 - **International flights to or from India** get the CAR amounts, on any airline. For a foreign carrier the result adds "Foreign airlines may pay under their own country’s rules instead (CAR 3.6.1)." Paragraph 3.4.2 (another flight or a refund after a delay of over 6 hours) is for domestic flights only, so it is never offered on an international flight: the engine is told a flight is not domestic whenever its route says so.
 - **A flight with neither end in India** is out of scope: a notice (English and Hindi) and no amount, pass, letter or claim.
-- **A flight leaving an EU or UK airport** also shows "You may also have rights under EU or UK rules" with a link to the Regulation 261/2004 text on EUR-Lex. Raasta says nothing about what that Regulation gives.
-- **An airport Raasta does not know** is not guessed at: it neither puts a flight in scope nor out.
+- **A flight leaving an EU or UK airport** also shows "You may also have rights under EU or UK rules" with a link to the Regulation 261/2004 text on EUR-Lex. Praapya says nothing about what that Regulation gives.
+- **An airport Praapya does not know** is not guessed at: it neither puts a flight in scope nor out.
 - **An airline with no sourced address** (`data/airlines.json` holds IndiGo, Air India and, in part, Akasa Air) gets the full answer and letter; the To line is empty and the page says "no address on file, use the airline’s website".
 - Paragraph 3.4.5 (who must prove that, and when, the passenger was told of a delay) may be cited in a delay letter only about when the passenger was told, never about the cause.
 
@@ -52,9 +52,9 @@ Raasta applies India’s DGCA rules (CAR Section 3, Series M, Part IV) to a flig
 
 ## Rules file
 
-**Verifying the clause texts: `npm run verify-clauses`.** It downloads the DGCA PDF (or reads `--pdf <file>`, or `RAASTA_CAR_PDF`), checks its SHA-256 against `source_pdf_sha256`, extracts the PDF's text itself with `pdftotext -raw` (poppler), normalises only whitespace, typographic quotes and page headers, and fails unless every clause in `data/car-m-iv.json` is found in it word for word (a line-end hyphen the typesetter added is the only allowed difference). `--write` marks the clauses verified only after a pass. All 34 clauses passed on 19 Dec 2026 (rules version `car-m-iv/rev4-2023-01-25/v1`). That checks the *text*; the `rules` and `cause_phrases` sections are Raasta's own reading of it, not legal advice.
+**Verifying the clause texts: `npm run verify-clauses`.** It downloads the DGCA PDF (or reads `--pdf <file>`, or `PRAAPYA_CAR_PDF`), checks its SHA-256 against `source_pdf_sha256`, extracts the PDF's text itself with `pdftotext -raw` (poppler), normalises only whitespace, typographic quotes and page headers, and fails unless every clause in `data/car-m-iv.json` is found in it word for word (a line-end hyphen the typesetter added is the only allowed difference). `--write` marks the clauses verified only after a pass. All 34 clauses passed on 19 Dec 2026 (rules version `car-m-iv/rev4-2023-01-25/v1`). That checks the *text*; the `rules` and `cause_phrases` sections are Praapya's own reading of it, not legal advice.
 
-`data/car-m-iv.json` holds the DGCA rules the engine uses: the exact clause text of CAR Section 3, Series M, Part IV (Rev. 4, 25 January 2023) with its source URL and the date checked, plus Raasta's structured reading of those clauses. Every clause carries `verified`, which is `false` until the owner has checked it against the PDF.
+`data/car-m-iv.json` holds the DGCA rules the engine uses: the exact clause text of CAR Section 3, Series M, Part IV (Rev. 4, 25 January 2023) with its source URL and the date checked, plus Praapya's structured reading of those clauses. Every clause carries `verified`, which is `false` until the owner has checked it against the PDF.
 
 The clause text is generated, not typed. To rerun it, work in a scratch folder outside the repo (the PDF is untrusted input) and pass paths as arguments:
 
@@ -98,7 +98,7 @@ Nothing is fetched from a CDN. The worker script and WebAssembly core are served
 
 ## What is kept on the device
 
-One entry in the browser's `localStorage`, key `raasta.claim.v3`, written by `web/src/lib/store.ts` (`tests/stored-data.test.ts` holds this list to what is really written). It is kept 7 days after the last change; **a claim being followed** (the customer-care letter was marked sent, and it is not a sample) is kept **60 days** after the last change, because its steps are 15 days apart. "Clear my data" removes it at any time.
+One entry in the browser's `localStorage`, key `praapya.claim.v3`, written by `web/src/lib/store.ts` (`tests/stored-data.test.ts` holds this list to what is really written). It is kept 7 days after the last change; **a claim being followed** (the customer-care letter was marked sent, and it is not a sample) is kept **60 days** after the last change, because its steps are 15 days apart. "Clear my data" removes it at any time.
 
 | Field | What it holds |
 |---|---|
@@ -112,14 +112,14 @@ One entry in the browser's `localStorage`, key `raasta.claim.v3`, written by `we
 
 **There is no name, phone number, email address or PNR in it.** No field is for them; the name typed for a letter is held in memory while the page is open and is not written (it was, before 19 Dec 2026; entries written then are cleaned on load); and the free-text fields that are kept (`reason`, `flightNumber`, `fare`, `caseId`) are emptied when they hold something that looks like an email address or a phone number. A booking reference has no fixed shape, so it cannot be detected by pattern: nothing in the page asks for one, the message parser does not read one, and the pasted message itself is never stored. If a passenger types a PNR into the Case ID or the reason box, it would be kept.
 
-Also kept: the language choice (`raasta.lang`, until cleared) and, for the visit only (`sessionStorage`), whether the opening animation has played.
+Also kept: the language choice (`praapya.lang`, until cleared) and, for the visit only (`sessionStorage`), whether the opening animation has played.
 
 ## Hosted site
 
 The hosted app is built by Amplify from `amplify.yml`. `design/hosted-checklist.md` is the checklist for setting the four ladder variables in the Amplify console and checking the whole ladder end to end, with no address or key in it.
 
-- **Site address, one value:** `RAASTA_SITE_ORIGIN` (default `https://raasta.amplify.app`, `web/site-origin.ts`) becomes the absolute `og:image`, `twitter:image`, `og:url` and canonical link at build time, a separate canonical for each route's copy. The backend reads the same variable when it is deployed and adds that origin to its CORS list; the default CORS list is the dev origins plus `https://raasta.amplify.app` and nothing else (`tests/cors-origins.test.ts`).
-- **Weather on the hosted build** (see Weather evidence below): off, with a plain "not available in the hosted version" line and no failure message, unless `VITE_METAR_URL` is set to the backend's `MetarEndpoint`. The function (`backend/metar.ts`) takes one airport from the closed list in `data/iata.json`, answers GET only with a 6-second timeout, passes on only an airport code, an hour count and a date, returns four fields a report, and has a role that can only write its own log. Its reserved-concurrency cap is off in this account (AWS keeps the account's last 10 unreserved; set `RAASTA_METAR_RESERVED` once the quota is raised). It is evidence only: `tests/metar-lambda.test.ts` shows nothing that decides an amount imports it.
+- **Site address, one value:** `PRAAPYA_SITE_ORIGIN` (default `https://praapya.amplify.app`, `web/site-origin.ts`) becomes the absolute `og:image`, `twitter:image`, `og:url` and canonical link at build time, a separate canonical for each route's copy. The backend reads the same variable when it is deployed and adds that origin to its CORS list; the default CORS list is the dev origins plus `https://praapya.amplify.app` and nothing else (`tests/cors-origins.test.ts`).
+- **Weather on the hosted build** (see Weather evidence below): off, with a plain "not available in the hosted version" line and no failure message, unless `VITE_METAR_URL` is set to the backend's `MetarEndpoint`. The function (`backend/metar.ts`) takes one airport from the closed list in `data/iata.json`, answers GET only with a 6-second timeout, passes on only an airport code, an hour count and a date, returns four fields a report, and has a role that can only write its own log. Its reserved-concurrency cap is off in this account (AWS keeps the account's last 10 unreserved; set `PRAAPYA_METAR_RESERVED` once the quota is raised). It is evidence only: `tests/metar-lambda.test.ts` shows nothing that decides an amount imports it.
 
 ## Weather evidence
 

@@ -1,18 +1,18 @@
 # CloudWatch metrics
 
-Status: built 19 Dec 2026 as decided: the `Decisions` and `BadRequests` counters from one log line in `/decide`, and one dashboard. Deployed to `RaastaBackend` on 19 Dec 2026. Not built, by decision: the browser `Beacon` endpoint, a `Sample` flag, the watcher's `RuleChanged` / `RuleCheckFailed` metrics and any alarm.
+Status: built 19 Dec 2026 as decided: the `Decisions` and `BadRequests` counters from one log line in `/decide`, and one dashboard. Deployed to `PraapyaBackend` on 19 Dec 2026. Not built, by decision: the browser `Beacon` endpoint, a `Sample` flag, the watcher's `RuleChanged` / `RuleCheckFailed` metrics and any alarm.
 
 ## What was built, and where it differs from the design below
 - `backend/metrics.ts`: the two closed lists, `caseOf(decision)`, `emfLine()` (refuses any value not on a list) and `recordMetric()` (one `console.log` of that line). `backend/decide.ts` counts every 200 by case and every 400 or 413 by kind; a 405 (wrong method) is not a bad request and is not counted. What `/decide` returns is unchanged, and the existing tests that compare it with the browser engine still pass.
 - **`Case` has twelve values, not eleven.** The design had no value for a late cancellation where cash is plainly owed, so `cancel_cash_owed` was added. With the shipped rules file it **cannot occur**: `cause_phrases.airline_caused` is empty, so a late cancellation is either outside the airline's control or unclear. It is on the list so `caseOf` stays total if a phrase is ever added; the tests reach it with a copy of the rules that has one phrase.
 - Delay: `delay_excused` if any line is the excused rule; otherwise `delay_open` if something is owed or conditional; otherwise `delay_not_yet` (which also covers "not checked in on time", where nothing is owed).
 - `BadRequests.Kind` has the six values in the design. Every refusal in `decide.ts` names its kind in the code, and a test fails if one names something not on the list or if a list value is never produced. A number that JSON turns into infinity (`1e999`) is `wrong_type`.
-- `infra/lib/dashboard.ts`: one dashboard named `Raasta`: traffic per function; `/decide` 4xx, 5xx and p95 latency; decisions per day by case (stacked); bad requests by kind; errors and throttles for all six functions. It has no panel for the watcher's metrics (there are none). A test keeps its lists equal to the code's.
+- `infra/lib/dashboard.ts`: one dashboard named `Praapya`: traffic per function; `/decide` 4xx, 5xx and p95 latency; decisions per day by case (stacked); bad requests by kind; errors and throttles for all six functions. It has no panel for the watcher's metrics (there are none). A test keeps its lists equal to the code's.
 - **No new IAM.** The Decide role still has no policy statement beyond its log group; a test checks it.
 - Tests: `tests/metrics.test.ts` (each case reached by a real set of facts; every sample, replay and 1,500 random fact sets give a value on the list; 60 random runs through the handler find none of the typed text in the line; a non-JSON body gives one line with only `Kind`; nothing is logged for a 405 or when no counter is passed).
 
 ## Checked live after the deploy (19 Dec 2026)
-One sample `/decide` request and one bad one each wrote one line to the Decide log group, and CloudWatch listed `Decisions` (`Case=cancel_cash_conditional`) and `BadRequests` (`Kind=bad_json`) in the `Raasta` namespace within about a minute. The dashboard `Raasta` exists. **Not looked at:** the dashboard's appearance, and any chart with real data. Those two requests were mine, so the first counts are test traffic. The hosted page is unconfirmed to call `/decide` at all (see the limits below).
+One sample `/decide` request and one bad one each wrote one line to the Decide log group, and CloudWatch listed `Decisions` (`Case=cancel_cash_conditional`) and `BadRequests` (`Kind=bad_json`) in the `Praapya` namespace within about a minute. The dashboard `Praapya` exists. **Not looked at:** the dashboard's appearance, and any chart with real data. Those two requests were mine, so the first counts are test traffic. The hosted page is unconfirmed to call `/decide` at all (see the limits below).
 
 ---
 
@@ -48,7 +48,7 @@ Failures of Polly (Audio) and DynamoDB (ClaimCreate, ClaimRead) show up here as 
 - **Fallbacks** (the page deciding in the browser because `/decide` failed): the server **never sees these**, so it cannot count them. A timeout or being offline sends nothing. Counting them needs a new public endpoint, a tiny `Beacon` function that accepts one word from a closed list (`timeout`, `http_error`, `offline`, `bad_answer`). It is unauthenticated, so anyone can inflate it; the numbers would be indicative only. **Not proposed unless you want it.** Today the result screen already says which engine answered.
 - **Checker fallbacks** (a letter replaced by the standard one): not worth counting. The checker runs in the browser and no model writes letters in this version, so it would be zero forever.
 
-## Dashboard (one, "Raasta")
+## Dashboard (one, "Praapya")
 1. **Traffic**: `/decide` requests per hour, 4xx and 5xx, latency (p95); ClaimCreate and ClaimRead requests.
 2. **What the engine says**: decisions per day by `Case` (stacked bars), and the share that are conditional. That is the honest measure of how often the cause of a cancellation is unclear.
 3. **Bad input**: `BadRequests` by `Kind`, and rejected decisions.
@@ -68,7 +68,7 @@ Failures of Polly (Audio) and DynamoDB (ClaimCreate, ClaimRead) show up here as 
 ## Limits and risks
 - **Small numbers are nearly individual events.** With a handful of visitors, a count of 1 in one case bucket is close to one person's visit. There is still no identifier, and metrics are minute-stamped; use hourly periods on the dashboard to blur it.
 - **Testing and real use cannot be told apart.** `/decide` took 530 requests on 18 Dec, almost all from my own testing (the dev server and audit runs use the same endpoint). The server cannot know, and a `Sample` flag would need the page to send one more field. Counters will mix them unless that is added.
-- **It may count nothing on the hosted page.** The page uses `/decide` only where its build has the address. I cannot see Amplify's settings, so I do not know whether `raasta.amplify.app` does. If it does not, the server counts nothing for real visitors.
+- **It may count nothing on the hosted page.** The page uses `/decide` only where its build has the address. I cannot see Amplify's settings, so I do not know whether `praapya.amplify.app` does. If it does not, the server counts nothing for real visitors.
 - **Not testable before deploying**: that CloudWatch extracts the metrics from the line as expected (I can test the line's format, not CloudWatch's reading of it), and the dashboard's appearance.
 
 ## Needs approval before building

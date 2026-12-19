@@ -1,4 +1,4 @@
-// One CloudWatch dashboard, "Raasta". It reads the built-in Lambda metrics and the two counters /decide writes
+// One CloudWatch dashboard, "Praapya". It reads the built-in Lambda metrics and the two counters /decide writes
 // (backend/metrics.ts). It holds no personal data because none is ever recorded. The case and kind lists are
 // duplicated here, with no import from backend/, and a test keeps them equal to the code's.
 
@@ -7,8 +7,8 @@ import { Dashboard, GraphWidget, Metric, TextWidget, type IMetric } from "aws-cd
 import type { IFunction } from "aws-cdk-lib/aws-lambda";
 import type { IStateMachine } from "aws-cdk-lib/aws-stepfunctions";
 
-export const DASHBOARD_NAME = "Raasta";
-export const NAMESPACE = "Raasta";
+export const DASHBOARD_NAME = "Praapya";
+export const NAMESPACE = "Praapya";
 export const CASES = [
   "cancel_informed", "cancel_cash_owed", "cancel_cash_conditional", "cancel_no_cash_outside_control", "cancel_no_cash_no_contact",
   "delay_open", "delay_not_yet", "delay_excused", "denied_cash", "denied_no_liability", "denied_not_overbooked", "rejected",
@@ -39,7 +39,7 @@ export function addDashboard(stack: Stack, f: Fns): Dashboard {
       width: 24,
       height: 2,
       markdown:
-        "**Raasta.** Counts only: requests, errors, and what the engine said, by a fixed list of cases. " +
+        "**Praapya.** Counts only: requests, errors, and what the engine said, by a fixed list of cases. " +
         "No message text, flight, airline, date, amount, name, email or claim id is ever recorded. " +
         "Hourly periods, so a count of 1 is not one identifiable visit. Testing and real use are not told apart.",
     }),

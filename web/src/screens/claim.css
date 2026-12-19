@@ -123,7 +123,7 @@
   color: var(--haze);
 }
 
-/* "Ready on <date> if there is no reply": the day the next step opens, a reminder Raasta set. The page itself says the
+/* "Ready on <date> if there is no reply": the day the next step opens, a reminder Praapya set. The page itself says the
    gaps are not legal deadlines, so this is not Deadline red; that colour is for a real deadline only. */
 .ladder__step--waiting .ladder__status {
   color: var(--night);
@@ -233,7 +233,7 @@
   }
 }
 
-/* Raasta's own record of the claim, and the badge shown whenever the server is in demo timing. */
+/* Praapya's own record of the claim, and the badge shown whenever the server is in demo timing. */
 .ladder__record {
   display: grid;
   gap: var(--s-2);

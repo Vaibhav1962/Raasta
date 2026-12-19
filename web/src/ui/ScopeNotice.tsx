@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * Said when neither end of the route is in India: what Raasta checks, why this flight is outside it, that no amount is shown,
+ * Said when neither end of the route is in India: what Praapya checks, why this flight is outside it, that no amount is shown,
  * and for a flight leaving the EU or the UK a link to the Regulation's own text. It states no amount and no claim about
  * what that Regulation gives.
  */
@@ -53,8 +53,8 @@ export function ScopeNotice({ scope, from, to, airline, page }: Props) {
 }
 
 /**
- * Notes on a flight that is in scope: it is international (Raasta's reading of CAR 1.1, 1.2 and 1.7), the airline is not
- * an Indian one Raasta knows (CAR 3.6.1), 3.4.2 is not offered, and, for a flight leaving the EU or the UK, a link to the
+ * Notes on a flight that is in scope: it is international (Praapya's reading of CAR 1.1, 1.2 and 1.7), the airline is not
+ * an Indian one Praapya knows (CAR 3.6.1), 3.4.2 is not offered, and, for a flight leaving the EU or the UK, a link to the
  * Regulation's text. Nothing here states an amount or what another regime gives.
  */
 export function ScopeNotes({ scope, delay }: { scope: Scope; delay: boolean }) {

@@ -390,9 +390,9 @@ describe("deploy settings", () => {
 
   it("real timing by default (15 days), demo only when asked, and nothing else is accepted", () => {
     expect(ladderTiming({})).toEqual(REAL);
-    expect(ladderTiming({ RAASTA_LADDER_DEMO: "" })).toEqual(REAL);
-    expect(ladderTiming({ RAASTA_LADDER_DEMO: "1" })).toEqual(DEMO);
-    expect(() => ladderTiming({ RAASTA_LADDER_DEMO: "yes" })).toThrow();
+    expect(ladderTiming({ PRAAPYA_LADDER_DEMO: "" })).toEqual(REAL);
+    expect(ladderTiming({ PRAAPYA_LADDER_DEMO: "1" })).toEqual(DEMO);
+    expect(() => ladderTiming({ PRAAPYA_LADDER_DEMO: "yes" })).toThrow();
     expect(REAL.gapSeconds).toBe(15 * DAY);
     expect(DEMO.gapSeconds).toBe(10);
     expect(REAL.executionTimeoutSeconds).toBeGreaterThan(4 * (REAL.gapSeconds + REAL.waitSentSeconds));

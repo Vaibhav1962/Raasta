@@ -4,7 +4,7 @@ Status: a design only, written 19 Dec 2026. Nothing here is built, and **no clau
 
 ## What was and was not read
 
-Raasta's rules file is India's DGCA CAR Section 3, Series M, Part IV, and nothing else. This note proposes how to add other regimes.
+Praapya's rules file is India's DGCA CAR Section 3, Series M, Part IV, and nothing else. This note proposes how to add other regimes.
 The brief was to base it on the official text. **I could not read it**: on 19 Dec 2026 both official sources answered a plain request and a
 second, separate fetch with HTTP 202 and an empty body, so no article of Regulation (EC) No 261/2004 was read:
 
@@ -20,7 +20,7 @@ India clauses are today).
 
 ## The three outcomes
 
-| Route | Regime | What Raasta does |
+| Route | Regime | What Praapya does |
 |---|---|---|
 | Domestic India, an Indian-rules airline | `in-car-m-iv` (today's engine) | decides, as now |
 | Departs from, or (with a Union or UK carrier) arrives in, the EU or the UK | `eu261` or `uk261`, one engine with two parameter sets | would decide, once its clauses are read and verified |
@@ -36,7 +36,7 @@ A pure function, `regimeFor(route, airline) -> regime id | null`, in front of th
 `data/iata.json`), the airline's home state (new, one field per airline, from the airline's own page or the regulator), and, for an inbound
 flight, whether the carrier is a Union or UK carrier. It never reads the reason or any amount. Its answer is one of a closed list of ids; an
 unknown airport or airline gives `null` (the notice), never a guess. A flight that two regimes could claim (for example UK to EU) is listed
-in the regime file's own "which regime applies" clause, and where the text does not settle it for a passenger, Raasta shows both notices
+in the regime file's own "which regime applies" clause, and where the text does not settle it for a passenger, Praapya shows both notices
 and no amount rather than choose.
 
 ## One parameterised engine for EU261 and UK261
@@ -55,7 +55,7 @@ threshold and its history in the courts, and in which authority and courts apply
   new one is a second implementation behind the same interface, and a shared set of test cases (the same facts through both) keeps the
   `Outcome` contract honest.
 - **The "extraordinary circumstances" question**: the India rules file has a closed list (`cause_phrases`). For the Union and UK regimes
-  the Regulation's own wording is a general test, applied by courts case by case. Raasta must **not** turn it into a phrase list that
+  the Regulation's own wording is a general test, applied by courts case by case. Praapya must **not** turn it into a phrase list that
   decides it. It would say what the text says and that the airline must show it, and leave the amount "conditional", the same way an
   unrecognised reason is today. The design question of how far to go beyond that needs a lawyer, not a developer.
 - **Letters and counter card**: new templates per regime, written from the clause text, run through the same checker (every sentence
@@ -86,4 +86,4 @@ estimates, not measured.
 | **Total for EU261 and UK261 together** | **about 6 to 8 working days** |
 
 What would move it most: the "extraordinary circumstances" decision (above), and whether a lawyer reviews the clause files before they are
-marked verified. The estimate does not include that review, and Raasta should not mark a clause verified without it.
+marked verified. The estimate does not include that review, and Praapya should not mark a clause verified without it.

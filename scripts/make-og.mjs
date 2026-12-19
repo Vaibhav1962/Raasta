@@ -39,10 +39,10 @@ h1{font-size:68px;line-height:1.1;font-weight:800;max-width:900px}
 i{font-style:normal;background:${raised};color:${sodium};font-weight:700;font-size:40px;width:44px;height:62px;display:grid;place-items:center;border-radius:5px}
 p{font-size:26px;color:${haze}}
 </style>
-<div class="brand"><svg viewBox="0 0 36 36"><path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="${sodium}"/><text x="18" y="25.5" text-anchor="middle" font-size="21" font-weight="800" fill="${night}" font-family="Inter">R</text></svg>Raasta</div>
+<div class="brand"><svg viewBox="0 0 36 36"><path d="M10 0h16a10 10 0 0 1 10 10v5.5a2.5 2.5 0 0 0 0 5V26a10 10 0 0 1-10 10H10A10 10 0 0 1 0 26v-5.5a2.5 2.5 0 0 0 0-5V10A10 10 0 0 1 10 0Z" fill="${sodium}"/><text x="18" y="25.5" text-anchor="middle" font-size="21" font-weight="800" fill="${night}" font-family="Inter">P</text></svg>Praapya</div>
 <h1>Flight cancelled or delayed? Check it against India's DGCA rules.</h1>
 <div><div class="board"><b>${tiles("CANCELLED")}</b><b>${tiles("DELAYED")}</b></div></div>
-<p>Rules decide, not AI. Domestic flights and supported airlines only.</p>`;
+<p>Rules decide, not AI. Flights to, from or within India.</p>`;
 
 const browser = await puppeteer.launch({ executablePath, headless: true });
 try {

@@ -6,23 +6,23 @@ import { describe, expect, it } from "vitest";
 import { allowedOrigins, APP_ORIGINS, DEV_ORIGINS } from "../infra/lib/origins";
 
 describe("allowed origins", () => {
-  it("a plain deploy (no RAASTA_APP_ORIGINS) allows the dev origins and https://raasta.amplify.app, and nothing else", () => {
-    expect(allowedOrigins({})).toEqual([...DEV_ORIGINS, "https://raasta.amplify.app"]);
-    expect(APP_ORIGINS).toEqual(["https://raasta.amplify.app"]);
-    expect(allowedOrigins({ RAASTA_APP_ORIGINS: "" })).toEqual(allowedOrigins({}));
+  it("a plain deploy (no PRAAPYA_APP_ORIGINS) allows the dev origins and https://praapya.amplify.app, and nothing else", () => {
+    expect(allowedOrigins({})).toEqual([...DEV_ORIGINS, "https://praapya.amplify.app"]);
+    expect(APP_ORIGINS).toEqual(["https://praapya.amplify.app"]);
+    expect(allowedOrigins({ PRAAPYA_APP_ORIGINS: "" })).toEqual(allowedOrigins({}));
   });
 
-  it("RAASTA_APP_ORIGINS is an optional extra, added after the defaults and never duplicated", () => {
-    expect(allowedOrigins({ RAASTA_APP_ORIGINS: "https://preview.example.com, https://raasta.amplify.app" })).toEqual([
+  it("PRAAPYA_APP_ORIGINS is an optional extra, added after the defaults and never duplicated", () => {
+    expect(allowedOrigins({ PRAAPYA_APP_ORIGINS: "https://preview.example.com, https://praapya.amplify.app" })).toEqual([
       ...DEV_ORIGINS,
-      "https://raasta.amplify.app",
+      "https://praapya.amplify.app",
       "https://preview.example.com",
     ]);
   });
 
   it("refuses wildcards, http, paths, ports and empty hosts in the extras", () => {
     for (const bad of ["*", "https://*.amplify.app", "http://example.com", "https://example.com/app", "https://example.com:8443", "https://", "example.com", "null"]) {
-      expect(() => allowedOrigins({ RAASTA_APP_ORIGINS: bad }), bad).toThrow(/not an https origin/);
+      expect(() => allowedOrigins({ PRAAPYA_APP_ORIGINS: bad }), bad).toThrow(/not an https origin/);
     }
   });
 

@@ -8,6 +8,6 @@ export type Template = { Resources: Record<string, { Type: string; Properties?: 
 
 export function synthBackend(): Template {
   const app = new App();
-  const stack = new BackendStack(app, "RaastaBackend");
+  const stack = new BackendStack(app, "PraapyaBackend");
   return app.synth().getStackByName(stack.stackName).template as Template;
 }

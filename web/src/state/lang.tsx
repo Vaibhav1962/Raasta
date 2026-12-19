@@ -13,7 +13,7 @@ interface LangValue {
 }
 
 const LangContext = createContext<LangValue | null>(null);
-const KEY = "raasta.lang";
+const KEY = "praapya.lang";
 
 function initial(): Lang {
   try {

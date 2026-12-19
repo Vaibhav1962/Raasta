@@ -15,7 +15,7 @@ export class SmokeStack extends Stack {
       runtime: Runtime.NODEJS_24_X,
       handler: "index.handler",
       code: Code.fromInline(
-        'exports.handler = async () => ({ statusCode: 200, headers: { "content-type": "application/json" }, body: JSON.stringify({ ok: true, service: "raasta-smoke", node: process.version }) });',
+        'exports.handler = async () => ({ statusCode: 200, headers: { "content-type": "application/json" }, body: JSON.stringify({ ok: true, service: "praapya-smoke", node: process.version }) });',
       ),
     });
 
@@ -26,7 +26,7 @@ export class SmokeStack extends Stack {
       cors: { allowedOrigins: ["http://localhost:5173", "http://127.0.0.1:5173"], allowedMethods: [UrlHttpMethod.GET], maxAge: Duration.hours(1) },
     });
 
-    const api = new HttpApi(this, "Api", { apiName: "raasta-smoke" });
+    const api = new HttpApi(this, "Api", { apiName: "praapya-smoke" });
     api.addRoutes({ path: "/ping", methods: [HttpMethod.GET], integration: new HttpLambdaIntegration("PingIntegration", ping) });
 
     new CfnOutput(this, "ApiUrl", { value: `${api.apiEndpoint}/ping` });

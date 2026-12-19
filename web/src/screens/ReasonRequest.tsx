@@ -101,7 +101,7 @@ export function ReasonRequest() {
         >
           {copied ? claim.copied : c.copy}
         </Button>
-        <Button type="button" variant="secondary" onClick={() => downloadText(`raasta-reason-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
+        <Button type="button" variant="secondary" onClick={() => downloadText(`praapya-reason-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
           {c.download}
         </Button>
       </div>

@@ -4,7 +4,7 @@
 // opens at the exact address and fails to load it. Nothing is sent to anyone. The letters are invented.
 //
 //   node scripts/gmail-e2e.mjs            builds the app and checks the production build (no dev switch)
-//   node scripts/gmail-e2e.mjs --dev you@example.com    runs the dev server with RAASTA_DEV_GMAIL_TO set
+//   node scripts/gmail-e2e.mjs --dev you@example.com    runs the dev server with PRAAPYA_DEV_GMAIL_TO set
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -23,11 +23,11 @@ if (!chrome) throw new Error("No Chrome found; set CHROME_PATH");
 let out = "";
 let server;
 if (devTo) {
-  process.env.RAASTA_DEV_GMAIL_TO = devTo;
+  process.env.PRAAPYA_DEV_GMAIL_TO = devTo;
   server = await createServer({ root: web, configFile: join(web, "vite.config.ts"), logLevel: "silent", server: { port: 5191, strictPort: true } });
   await server.listen();
 } else {
-  out = mkdtempSync(join(tmpdir(), "raasta-gmail-"));
+  out = mkdtempSync(join(tmpdir(), "praapya-gmail-"));
   await build({ root: web, configFile: join(web, "vite.config.ts"), logLevel: "silent", build: { outDir: out, emptyOutDir: true } });
   server = await preview({ root: web, configFile: join(web, "vite.config.ts"), logLevel: "silent", build: { outDir: out }, preview: { port: 5192, strictPort: true } });
 }

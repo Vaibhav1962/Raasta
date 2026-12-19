@@ -1,4 +1,4 @@
-// The page's side of the claim ladder (design/ladder.md). Four small calls to Raasta's own server, each started by
+// The page's side of the claim ladder (design/ladder.md). Four small calls to Praapya's own server, each started by
 // something the passenger did, and none of them carries anything she wrote:
 //   start   the airline's two-letter code and the ladder rung ("6E", "customer_care"), then the claim's id
 //   event   the claim's id and one word: sent, paid, refused or more_info
@@ -115,7 +115,7 @@ export const LADDER_API: LadderApi | undefined = LADDER_URLS ? ladderApi(LADDER_
 /** The page's own word for what a reply was, as the server's. */
 export const WORD_FOR_REPLY = { paid: "paid", refused: "refused", more_info: "more_info" } as const satisfies Record<string, LadderWord>;
 
-/** "Raasta's record" line, in words. `demo` shows the time to the second, since the waits are seconds. */
+/** "Praapya's record" line, in words. `demo` shows the time to the second, since the waits are seconds. */
 export function dueText(iso: string, lang: "en" | "hi", demo: boolean): string {
   const locale = lang === "hi" ? "hi-IN" : "en-IN";
   const d = new Date(iso);

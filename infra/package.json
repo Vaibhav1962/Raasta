@@ -1,9 +1,9 @@
 {
-  "name": "raasta-infra",
+  "name": "praapya-infra",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Raasta's AWS backend, defined with the CDK. Deploy from a machine signed in with `aws login`; nothing secret lives in this folder.",
+  "description": "Praapya's AWS backend, defined with the CDK. Deploy from a machine signed in with `aws login`; nothing secret lives in this folder.",
   "scripts": {
     "synth": "cdk synth",
     "diff": "cdk diff",

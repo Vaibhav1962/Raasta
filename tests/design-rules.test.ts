@@ -12,7 +12,7 @@ const SRC = "web/src";
 const cssFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? cssFiles(join(dir, e.name)) : e.name.endsWith(".css") ? [join(dir, e.name)] : []));
 const css = (f: string) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-// The landing intro's stylesheet is the finished animation, copied unchanged from design/raasta-landing-intro.html
+// The landing intro's stylesheet is the finished animation, copied unchanged from design/praapya-landing-intro.html
 // (see "the landing intro" below), so it keeps the file's own shadow and corners.
 const files = cssFiles(SRC).filter((f) => !f.endsWith("intro.css"));
 
@@ -79,7 +79,7 @@ describe("the landing intro", () => {
   const intro = readFileSync(join(SRC, "ui/Intro.tsx"), "utf8");
   const scene = readFileSync(join(SRC, "ui/introScene.ts"), "utf8").replace(/\r\n/g, "\n");
   const mine = readFileSync(join(SRC, "ui/intro.css"), "utf8");
-  const reference = readFileSync("design/raasta-landing-intro.html", "utf8").replace(/\r\n/g, "\n");
+  const reference = readFileSync("design/praapya-landing-intro.html", "utf8").replace(/\r\n/g, "\n");
   const squash = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 
   it("its CSS is the reference file's own, apart from the two named edits", () => {

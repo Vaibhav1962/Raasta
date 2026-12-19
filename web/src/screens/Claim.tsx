@@ -109,7 +109,7 @@ export function Claim() {
           >
             {copied ? c.copied : c.copy}
           </Button>
-          <Button type="button" variant="secondary" onClick={() => downloadText(`raasta-claim-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
+          <Button type="button" variant="secondary" onClick={() => downloadText(`praapya-claim-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
             {c.download}
           </Button>
         </GmailOpen>

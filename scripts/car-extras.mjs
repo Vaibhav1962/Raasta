@@ -1,5 +1,5 @@
 // Structured rules and cause phrases merged into data/car-m-iv.json.
-// These are Raasta's reading of the clauses, not DGCA text. Every figure must also
+// These are Praapya's reading of the clauses, not DGCA text. Every figure must also
 // appear in the clause it cites (tests/rules-file.test.ts checks that).
 
 const q = (phrase, clauses, basis) => ({ phrase, clauses, basis, mapping: "quoted" });
@@ -54,7 +54,7 @@ export const cause_phrases = {
 
 export const rules = {
   _note:
-    "Thresholds are in minutes and amounts in INR. Each rule lists the clauses it rests on; 'interpretation' says how Raasta reads them, for the owner to confirm.",
+    "Thresholds are in minutes and amounts in INR. Each rule lists the clauses it rests on; 'interpretation' says how Praapya reads them, for the owner to confirm.",
   "cancel.notice": {
     clauses: ["3.3.1", "3.3.2"],
     informed_at_least_minutes: 20160,
@@ -77,7 +77,7 @@ export const rules = {
     cap: "lower_of_tier_amount_and_booked_one_way_basic_fare_plus_airline_fuel_charge",
     paid_with_full_refund: true,
     interpretation:
-      "3.3.2 says the airline provides an alternate flight as acceptable to the passenger, or compensation in addition to the full refund. Raasta reports the cash as owed with the full refund, and does not say it is owed on top of an alternate flight.",
+      "3.3.2 says the airline provides an alternate flight as acceptable to the passenger, or compensation in addition to the full refund. Praapya reports the cash as owed with the full refund, and does not say it is owed on top of an alternate flight.",
   },
   "cancel.no_cash.outside_control": {
     clauses: ["3.3.4", "1.4", "1.5"],
@@ -141,7 +141,7 @@ export const rules = {
       { id: "3.2.2(c)", no_alternate: true, percent_of_fare_plus_fuel: 400, max_inr: 20000, with_full_refund: true },
     ],
     interpretation:
-      "Compensation is a percentage of the booked one-way basic fare plus airline fuel charge, up to the maximum. With the fare unknown, Raasta reports 'up to' the maximum. 3.2.2 applies when boarding is denied due to the oversold condition in 3.2.1.",
+      "Compensation is a percentage of the booked one-way basic fare plus airline fuel charge, up to the maximum. With the fare unknown, Praapya reports 'up to' the maximum. 3.2.2 applies when boarding is denied due to the oversold condition in 3.2.1.",
   },
   "compensation.mode": {
     clauses: ["3.7.1"],
@@ -150,6 +150,6 @@ export const rules = {
   "redress.ladder": {
     clauses: ["3.9.1", "3.9.2", "3.9.3", "3.10.4", "3.10.5"],
     interpretation:
-      "Complain to the airline first (3.9.1), with its nodal officer and appellate authority (3.10.4); the Air Sewa app or portal (3.9.2); then any statutory body or court (3.9.3). The 15-day gaps in the app are Raasta's reminders, not CAR deadlines.",
+      "Complain to the airline first (3.9.1), with its nodal officer and appellate authority (3.10.4); the Air Sewa app or portal (3.9.2); then any statutory body or court (3.9.3). The 15-day gaps in the app are Praapya's reminders, not CAR deadlines.",
   },
 };

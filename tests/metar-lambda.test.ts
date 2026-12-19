@@ -117,7 +117,7 @@ describe("the deployed function", () => {
     expect(p.AuthType).toBe("NONE");
     expect(p.Cors.AllowMethods).toEqual(["GET"]);
     expect(p.Cors.AllowOrigins).toEqual(allowedOrigins());
-    expect(p.Cors.AllowOrigins).toContain("https://raasta.amplify.app");
+    expect(p.Cors.AllowOrigins).toContain("https://praapya.amplify.app");
     expect(p.Cors.AllowOrigins).not.toContain("*");
   });
   it("its role can write its own log group and nothing else", () => {
@@ -127,9 +127,9 @@ describe("the deployed function", () => {
     const actions = policies.flatMap(([, r]) => ((r.Properties as { PolicyDocument: { Statement: { Action: string | string[] }[] } }).PolicyDocument.Statement.flatMap((s) => s.Action)));
     expect(actions.sort()).toEqual(["logs:CreateLogStream", "logs:PutLogEvents"]);
   });
-  it("has a reserved-concurrency cap only where the account allows one (this account's quota does not): off unless RAASTA_METAR_RESERVED is set", () => {
+  it("has a reserved-concurrency cap only where the account allows one (this account's quota does not): off unless PRAAPYA_METAR_RESERVED is set", () => {
     expect(fn!.Properties).not.toHaveProperty("ReservedConcurrentExecutions");
-    expect(readFileSync("infra/lib/backend-stack.ts", "utf8")).toContain("RAASTA_METAR_RESERVED");
+    expect(readFileSync("infra/lib/backend-stack.ts", "utf8")).toContain("PRAAPYA_METAR_RESERVED");
   });
 });
 

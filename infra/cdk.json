@@ -1,5 +1,5 @@
 {
-  "app": "npx tsx bin/raasta.ts",
+  "app": "npx tsx bin/praapya.ts",
   "context": {
     "@aws-cdk/core:newStyleStackSynthesis": true
   }

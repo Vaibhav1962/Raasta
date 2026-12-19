@@ -1,4 +1,4 @@
-# Amplify Hosting build for Raasta. The repo is a monorepo and the site is in web/, hence appRoot.
+# Amplify Hosting build for Praapya. The repo is a monorepo and the site is in web/, hence appRoot.
 # The API addresses are not here: VITE_AUDIO_URL and VITE_DECIDE_URL are set as environment variables in
 # the Amplify console, which exposes them to this build. Nothing private or account-specific belongs in this file.
 version: 1

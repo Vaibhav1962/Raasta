@@ -86,7 +86,7 @@ describe("loading", () => {
   it("the older key, which held the pasted message, is erased the first time", () => {
     const mem = new Mem();
     for (const k of OLD_KEYS) mem.setItem(k, JSON.stringify({ message: SECRET, savedAt: "2026-12-18T10:00:00Z" }));
-    expect(OLD_KEYS).toContain("raasta.claim.v2");
+    expect(OLD_KEYS).toContain("praapya.claim.v2");
     loadClaim(mem, blank, at("2026-12-18T11:00:00Z"));
     for (const k of OLD_KEYS) expect(mem.getItem(k)).toBeNull();
   });
@@ -107,12 +107,12 @@ describe("clearing", () => {
   it("'Clear my data' removes the claim and the older key", () => {
     const mem = new Mem();
     mem.setItem(KEY, "x");
-    mem.setItem("raasta.claim.v2", "y");
-    mem.setItem("raasta.lang", "hi");
+    mem.setItem("praapya.claim.v2", "y");
+    mem.setItem("praapya.lang", "hi");
     clearClaim(mem);
     expect(mem.getItem(KEY)).toBeNull();
-    expect(mem.getItem("raasta.claim.v2")).toBeNull();
-    expect(mem.getItem("raasta.lang")).toBe("hi"); // the language choice is not about a claim
+    expect(mem.getItem("praapya.claim.v2")).toBeNull();
+    expect(mem.getItem("praapya.lang")).toBe("hi"); // the language choice is not about a claim
   });
   it("is a visible control in the footer, in both languages, and clears memory too", () => {
     const shell = readFileSync("web/src/ui/Shell.tsx", "utf8");

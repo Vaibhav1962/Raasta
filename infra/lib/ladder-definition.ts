@@ -68,5 +68,5 @@ export function ladderDefinition(stepArn: string): { Comment: string; StartAt: s
   // If clearing fails too (the claim is gone, say), go straight to Failed.
   States.Cleanup = { ...step({ op: "lapsed" }, { Next: "Failed" }), Catch: [{ ErrorEquals: ["States.ALL"], Next: "Failed" }] };
   States.Failed = { Type: "Fail", Error: "LadderError", Cause: "a step failed, or an event arrived that this step does not take" };
-  return { Comment: "Raasta claim ladder: one execution per claim. Sends nothing; see design/ladder.md.", StartAt: `Sent_${RUNGS[0]}`, States };
+  return { Comment: "Praapya claim ladder: one execution per claim. Sends nothing; see design/ladder.md.", StartAt: `Sent_${RUNGS[0]}`, States };
 }
