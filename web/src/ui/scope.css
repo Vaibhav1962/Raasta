@@ -1,0 +1,50 @@
+/* The scope notice: what Raasta checks, and why this flight is outside it. Quiet, on the page, with an amber rule. */
+.scope {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  padding: var(--s-4) var(--s-5);
+  background: var(--white);
+  color: var(--night);
+  border: 1px solid var(--hairline);
+  border-left: 6px solid var(--sodium);
+  border-radius: var(--radius-lg);
+}
+
+.scope .small {
+  color: var(--haze);
+}
+
+.scope__title {
+  font-size: var(--t-section);
+  font-weight: 800;
+}
+
+.scope__notice {
+  font-weight: 700;
+}
+
+.scope__why {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding-left: var(--s-5);
+}
+
+.scope__eu {
+  display: grid;
+  gap: 0;
+}
+
+.scope__eu a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--target);
+  font-weight: 700;
+}
+
+.scope--page {
+  width: min(100%, 720px);
+  padding: var(--s-5);
+}

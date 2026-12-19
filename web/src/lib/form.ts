@@ -4,6 +4,7 @@
 
 import { decide, defaultRules, type Decision, type EventType, type Facts } from "../../../rules";
 import { isDomesticRoute, airportForCode } from "./iata";
+import { scopeOf } from "./scope";
 import { localToIso } from "./format";
 import type { ParsedMessage } from "./parseMessage";
 
@@ -150,8 +151,18 @@ export function formToFacts(f: Form): Facts {
   return facts;
 }
 
+/** The field name a refusal for scope carries (see lib/scope.ts). It is not a form field. */
+export const SCOPE_FIELD = "scope";
+
+/**
+ * Facts and the engine's decision for a form. A route that leaves India, or an airline Raasta does not cover, never
+ * reaches the engine: the answer is a refusal that names the scope, so no screen can show an amount for it.
+ */
 export function evaluate(form: Form): { facts: Facts; decision: Decision } {
   const facts = formToFacts(form);
+  if (!scopeOf(form).inScope) {
+    return { facts, decision: { status: "rejected", rulesVersion: defaultRules._meta.rules_version, missing: [], invalid: [{ field: SCOPE_FIELD, reason: "outside what the rules file covers" }] } };
+  }
   return { facts, decision: decide(facts, defaultRules) };
 }
 
@@ -178,6 +189,6 @@ export function problems(decision: Decision, form: Form): { missing: Set<FormKey
     return ENGINE_TO_FORM[field] ?? "event";
   };
   for (const field of decision.missing) missing.add(keyFor(field));
-  for (const inv of decision.invalid) invalid.set(keyFor(inv.field), inv.field);
+  for (const inv of decision.invalid) if (inv.field !== SCOPE_FIELD) invalid.set(keyFor(inv.field), inv.field);
   return { missing, invalid };
 }

@@ -14,6 +14,8 @@ import { Choice } from "../ui/Choice";
 import { FieldRow } from "../ui/FieldRow";
 import { MessageWithSources } from "../ui/MessageWithSources";
 import { TrustLine } from "../ui/TrustLine";
+import { ScopeNotice } from "../ui/ScopeNotice";
+import { scopeOf } from "../lib/scope";
 
 type YesNo = "yes" | "no";
 type YesNoUnsure = "yes" | "no" | "unsure";
@@ -24,6 +26,7 @@ export function Confirm() {
   const navigate = useNavigate();
   const { form, sources, parsed, message, setField } = useClaim();
   const { decision } = useEvaluation();
+  const scope = scopeOf(form);
   const probs = useMemo(() => problems(decision, form), [decision, form]);
 
   if (!parsed) return <Navigate to="/paste" replace />;
@@ -171,10 +174,12 @@ export function Confirm() {
       </div>
 
       <aside className="confirm__side" aria-labelledby="live-title">
-        <h2 id="live-title" className="confirm__live-title">
+        <h2 id="live-title" className={scope.inScope ? "confirm__live-title" : "visually-hidden"}>
           {c.liveTitle}
         </h2>
-        {live ? (
+        {!scope.inScope ? (
+          <ScopeNotice scope={scope} from={form.from} to={form.to} airline={form.airline} />
+        ) : live ? (
           <>
             <Board variant="dark" size="card" lines={liveLines} flipKey={liveLines.join("|")} />
             {(live.passNote ?? live.noCashNote) && <p className="confirm__why">{live.passNote ?? live.noCashNote}</p>}
@@ -182,10 +187,10 @@ export function Confirm() {
         ) : (
           <p className="confirm__waiting">{c.liveWaiting}</p>
         )}
-        <Button type="button" disabled={decision.status !== "ok"} onClick={() => navigate("/result", { state: { from: "flip" } })}>
-          {c.submit}
+        <Button type="button" disabled={decision.status !== "ok" && scope.inScope} onClick={() => navigate("/result", { state: { from: "flip" } })}>
+          {scope.inScope ? c.submit : s.scope.seeNotice}
         </Button>
-        {decision.status !== "ok" && <p className="small submit-note">{c.missingCount}</p>}
+        {decision.status !== "ok" && scope.inScope && <p className="small submit-note">{c.missingCount}</p>}
       </aside>
       </div>
       <p className="small">{s.disclaimer}</p>

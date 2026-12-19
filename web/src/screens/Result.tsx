@@ -23,6 +23,8 @@ import { Fold } from "../ui/Fold";
 import { ClaimPreview } from "../ui/ClaimPreview";
 import { CancelledEvidence, WeatherEvidence } from "../ui/Evidence";
 import { TrustLine } from "../ui/TrustLine";
+import { ScopeNotice } from "../ui/ScopeNotice";
+import { scopeOf } from "../lib/scope";
 
 export function Result() {
   const { s, lang } = useLang();
@@ -84,6 +86,15 @@ export function Result() {
   }
 
   if (!parsed) return <Navigate to="/paste" replace />;
+  // A route that leaves India, or an airline Raasta does not cover: the notice, and no amount.
+  const scope = scopeOf(form);
+  if (!scope.inScope) {
+    return (
+      <main className="sheet">
+        <ScopeNotice page scope={scope} from={form.from} to={form.to} airline={form.airline} />
+      </main>
+    );
+  }
   if (decision.status !== "ok") return <Navigate to="/check" replace />;
 
   const { view, steps, nothingOwed } = summarize(form, decision, lang, s);

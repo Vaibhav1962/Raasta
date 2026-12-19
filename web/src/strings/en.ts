@@ -2,6 +2,19 @@
 export const en = {
   appName: "Raasta",
   back: "Back",
+  scope: {
+    title: "This flight is outside what Raasta checks",
+    notice: "Raasta checks India’s DGCA rules only. Rules for flights to or from other countries can be different.",
+    international: "Your route, {from} to {to}, goes to or from another country.",
+    internationalNoRoute: "You said this is not a domestic flight.",
+    airline: "Raasta does not cover {airline}.",
+    noAmount: "So Raasta shows no amount for this flight, and no letter.",
+    eu: "For a flight to or from the EU or the UK, the official text of EU Regulation 261/2004 is on EUR-Lex.",
+    euLink: "Read Regulation 261/2004 on EUR-Lex",
+    seeNotice: "See what Raasta covers",
+    change: "Change my answers",
+    another: "Check another message",
+  },
   stepper: { label: "Your progress", steps: ["Paste", "Confirm", "Your pass", "Letter", "Track"] },
   nav: { replay: "Replay a real day", track: "Track a claim" },
   how: {

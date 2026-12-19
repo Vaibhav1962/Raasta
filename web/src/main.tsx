@@ -13,6 +13,7 @@ import "./ui/rows.css";
 import "./ui/pass.css";
 import "./ui/result.css";
 import "./ui/intro.css";
+import "./ui/scope.css";
 import "./screens/start.css";
 import "./screens/confirm.css";
 import "./screens/reply.css";
