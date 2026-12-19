@@ -386,6 +386,8 @@ export const en = {
     hotel: "Please give me a hotel and transfers, when necessary.",
     facilities: "Please give me meals and refreshments while I wait at the airport for the alternate flight.",
     applies: "This applies {conditions}.",
+    conditionFor: "{items}: {applies}",
+    items: { refund: "Refund", cash: "Compensation", meals: "Meals", hotel: "Hotel", facilities: "Airport meals" },
     quoteFrom: "DGCA CAR Section 3, Series M, Part IV, para {id}",
   },
   claim: {

@@ -51,6 +51,9 @@ export function Shell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
   const step = stepOf(pathname);
+  // Only the stages this claim has. A sample has no letter to send and no follow-up (three stages); a real claim has a
+  // letter (four) and gets a fifth, following it, once the letter is marked sent.
+  const stages = s.stepper.steps.slice(0, sample ? 3 : tracking ? 5 : 4);
   const bare = pathname === "/card"; // the counter card fills the screen and has no header
   // "Track a claim" only when there is a claim to track (see `tracking` above); otherwise the link would bounce back.
 
@@ -85,10 +88,10 @@ export function Shell() {
                 </div>
               </div>
             </div>
-            {step > 0 && (
+            {step > 0 && step <= stages.length && (
               <nav className="stepper" aria-label={s.stepper.label}>
                 <ol>
-                  {s.stepper.steps.map((name, i) => {
+                  {stages.map((name, i) => {
                     const n = i + 1;
                     const state = n < step ? "done" : n === step ? "now" : "next";
                     return (

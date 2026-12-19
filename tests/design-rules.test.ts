@@ -112,11 +112,16 @@ describe("the landing intro", () => {
     expect(intro).toMatch(/id="intro-skip" onClick=\{onDone\}/);
   });
 
-  it("plays on the landing route only, and each load", () => {
+  it("plays on the landing route only, once per session (sessionStorage, never localStorage), and at twice the file's speed", () => {
     const start = readFileSync(join(SRC, "screens/Start.tsx"), "utf8");
     expect(start).toMatch(/useLocation\(\)\.pathname === "\/"/);
     expect(start).toMatch(/\{intro && onLanding && <Intro/);
-    expect(intro).not.toMatch(/sessionStorage|localStorage/);
+    expect(intro).toMatch(/sessionStorage\.getItem\(SEEN_KEY\) === "1"/);
+    expect(intro).toMatch(/sessionStorage\.setItem\(SEEN_KEY, "1"\)/);
+    expect(intro).not.toMatch(/localStorage/);
+    expect(intro).toMatch(/INTRO_RATE = 2/);
+    expect(intro).toMatch(/a\.playbackRate = INTRO_RATE/);
+    expect(mine).toContain("6.6s"); // the file's own timings are untouched: the speed-up is in the browser's animation API
   });
 
   it("its only text is the app's strings, in both languages, and the scene has none", () => {

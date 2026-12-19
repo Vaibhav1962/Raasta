@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Navigate, useNavigate } from "react-router-dom";
 import { prefersReducedMotion } from "../lib/flap";
@@ -109,6 +109,32 @@ export function Counter() {
               English
             </button>
           </div>
+          {/* Sticky with the bar, so it is in reach however far the card is scrolled. It never plays by itself. */}
+          {voice !== "checking" && (
+            <Button
+              type="button"
+              className="btn--auto counter__play"
+              disabled={!voice.available}
+              onClick={async () => {
+                if (playing) {
+                  speech.stop();
+                  setPlaying(false);
+                  return;
+                }
+                setPlayFailed(false);
+                setPlaying(true);
+                try {
+                  await speech.speak(speechLines(card));
+                } catch {
+                  setPlayFailed(true);
+                } finally {
+                  setPlaying(false);
+                }
+              }}
+            >
+              {playing ? s.card.stop : s.card.playHindi}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -120,34 +146,41 @@ export function Counter() {
         </p>
 
         {card.blocks.map((b, i) => (
-          <section className="card__block" key={i}>
-            <p className="card__main" lang={main}>
-              {b.text[main]}
-            </p>
-            <p className="card__sub" lang={sub}>
-              {b.text[sub]}
-            </p>
-            {b.big && (
-              <div className="card__amount">
-                <p className="card__big" lang={main}>
-                  {b.big[main]}
-                </p>
-                <p className="card__big-sub" lang={sub}>
-                  {b.big[sub]}
-                </p>
-              </div>
+          <Fragment key={i}>
+            <section className="card__block">
+              <p className="card__main" lang={main}>
+                {b.text[main]}
+              </p>
+              <p className="card__sub" lang={sub}>
+                {b.text[sub]}
+              </p>
+              {b.big && (
+                <div className="card__amount">
+                  <p className="card__big" lang={main}>
+                    {b.big[main]}
+                  </p>
+                  <p className="card__big-sub" lang={sub}>
+                    {b.big[sub]}
+                  </p>
+                </div>
+              )}
+            </section>
+            {/* Each condition once, straight after what happened, and naming what it covers. */}
+            {i === 0 && card.conditions.length > 0 && (
+              <section className="card__block card__conditions">
+                {card.conditions.map((c, j) => (
+                  <div className="card__tail" key={j}>
+                    <p className="card__tail-main" lang={main}>
+                      {c.text[main]}
+                    </p>
+                    <p className="card__tail-sub" lang={sub}>
+                      {c.text[sub]}
+                    </p>
+                  </div>
+                ))}
+              </section>
             )}
-            {b.tails?.map((t, j) => (
-              <div className="card__tail" key={j}>
-                <p className="card__tail-main" lang={main}>
-                  {t[main]}
-                </p>
-                <p className="card__tail-sub" lang={sub}>
-                  {t[sub]}
-                </p>
-              </div>
-            ))}
-          </section>
+          </Fragment>
         ))}
 
         {card.quote && (
@@ -178,28 +211,6 @@ export function Counter() {
           </p>
         ) : (
           <>
-            <Button
-              type="button"
-              disabled={!voice.available}
-              onClick={async () => {
-                if (playing) {
-                  speech.stop();
-                  setPlaying(false);
-                  return;
-                }
-                setPlayFailed(false);
-                setPlaying(true);
-                try {
-                  await speech.speak(speechLines(card));
-                } catch {
-                  setPlayFailed(true);
-                } finally {
-                  setPlaying(false);
-                }
-              }}
-            >
-              {playing ? s.card.stop : s.card.playHindi}
-            </Button>
             {!voice.available && (
               <p className="card__note" role="status">
                 {voice.reason === "unsupported" ? s.card.speechUnsupported : s.card.noHindiVoice}

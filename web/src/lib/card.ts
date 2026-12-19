@@ -16,16 +16,26 @@ export interface Bi {
 }
 export interface CardBlock {
   text: Bi;
-  /** The amount, large. Its conditions, when there are any, are in `tails`. */
+  /** The amount, large. Its conditions are in the card's `conditions`, once. */
   big?: Bi;
-  /** One short line per open condition, never chained into one sentence. */
-  tails?: Bi[];
+}
+/** One condition, stated once, with the things it covers: "Compensation, meals: This applies unless ...". */
+export interface CardCondition {
+  /** The whole line: "Compensation, meals: This applies unless ...". */
+  text: Bi;
+  /** The things it covers, "Compensation, meals", and the sentence alone. Spoken as two short lines. */
+  items: Bi;
+  applies: Bi;
 }
 export interface CardModel {
   flight: string;
   blocks: CardBlock[];
+  /** Every condition that applies to anything asked for, each once, in a fixed order. Shown after what happened. */
+  conditions: CardCondition[];
   quote: (Quote & { cite: Bi }) | null;
 }
+
+type Item = "refund" | "cash" | "meals" | "hotel" | "facilities";
 
 const OPEN = new Set(["owed", "conditional"]);
 
@@ -49,13 +59,14 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardMod
     blocks.push({ text: both((s) => fill(s.card.denied, { flight })) });
   }
 
+  // The conditions, each once. A condition shared by several things is listed with all of them.
+  const covers = new Map<string, Item[]>();
+  const note = (e: Entitlement, item: Item) => {
+    if (e.status !== "conditional") return;
+    for (const code of orderedConditions(e.conditions)) covers.set(code, [...(covers.get(code) ?? []), ...(covers.get(code)?.includes(item) ? [] : [item])]);
+  };
+
   // What is asked for: one block per entitlement that is owed or owed on a condition.
-  const tails = (e: Entitlement): Bi[] | undefined =>
-    e.status === "conditional"
-      ? orderedConditions(e.conditions).map((code) =>
-          both((s) => fill(s.card.applies, { conditions: (s.result.conditions as Record<string, string>)[code] ?? code })),
-        )
-      : undefined;
 
   for (const e of o.entitlements) {
     if (e.kind === "meals" && e.status === "not_yet" && e.threshold) {
@@ -63,8 +74,6 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardMod
       continue;
     }
     if (!OPEN.has(e.status)) continue;
-    const t = tails(e);
-    const withTail = t ? { tails: t } : {};
     switch (e.kind) {
       case "refund_or_alternate":
         blocks.push({
@@ -75,8 +84,8 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardMod
                 ? s.card.refundDenied
                 : s.card.refundCancel,
           ),
-          ...withTail,
         });
+        note(e, "refund");
         break;
       case "cash_compensation":
         if (e.amount) {
@@ -84,18 +93,21 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardMod
           blocks.push({
             text: both((s) => (e.withFullRefund ? s.card.cashWithRefund : s.card.cashAlone)),
             big: both((s) => fill(a.upTo ? s.result.pass.upTo : s.result.pass.exact, { amount: fmtRupees(a.inr) })),
-            ...withTail,
           });
+          note(e, "cash");
         }
         break;
       case "meals":
-        blocks.push({ text: both((s) => s.card.meals), ...withTail });
+        blocks.push({ text: both((s) => s.card.meals) });
+        note(e, "meals");
         break;
       case "hotel":
-        blocks.push({ text: both((s) => s.card.hotel), ...withTail });
+        blocks.push({ text: both((s) => s.card.hotel) });
+        note(e, "hotel");
         break;
       case "airport_facilities":
-        blocks.push({ text: both((s) => s.card.facilities), ...withTail });
+        blocks.push({ text: both((s) => s.card.facilities) });
+        note(e, "facilities");
         break;
     }
   }
@@ -106,5 +118,11 @@ export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardMod
   const q = lead ? quoteFor(lead, rules, cashOpen) : null;
   const quote = q ? { ...q, cite: both((s) => fill(s.card.quoteFrom, { id: q.clauseId })) } : null;
 
-  return { flight, blocks, quote };
+  const conditions: CardCondition[] = [...covers.entries()].map(([code, items]) => {
+    const itemsText = both((s) => items.map((i) => s.card.items[i]).join(", "));
+    const applies = both((s) => fill(s.card.applies, { conditions: (s.result.conditions as Record<string, string>)[code] ?? code }));
+    return { text: both((s, l) => fill(s.card.conditionFor, { items: itemsText[l], applies: applies[l] })), items: itemsText, applies };
+  });
+
+  return { flight, blocks, conditions, quote };
 }

@@ -67,17 +67,28 @@ describe("quotes come straight from the rules file", () => {
   });
 });
 
-describe("the counter card: conditions are short separate lines", () => {
-  it("the airport-meals block has one line per condition and nothing chained with 'और' or 'and'", () => {
+describe("the counter card: each condition is stated once, as a short separate line", () => {
+  it("one line per distinct condition, none chained with 'और' or 'and', each naming what it covers", () => {
     const c = buildCard(run(sample), FLIGHT, defaultRules);
-    const meals = c.blocks.find((b) => b.text.en.includes("at the airport"))!;
-    expect(meals.tails!.length).toBe(3);
-    for (const t of meals.tails!) {
-      expect(t.hi.split(" और ").length, t.hi).toBe(1);
-      expect(t.en.split(" and ").length, t.en).toBe(1);
-      expect(t.hi.length).toBeLessThan(110);
+    expect(c.conditions.length).toBe(3);
+    for (const t of c.conditions) {
+      expect(t.text.hi.split(" और ").length, t.text.hi).toBe(1);
+      expect(t.text.en.split(" and ").length, t.text.en).toBe(1);
+      expect(t.text.hi.length).toBeLessThan(150);
+      expect(t.text.en).toMatch(/^[A-Za-z ,]+: This applies /);
     }
-    expect(meals.tails![0]!.en).toMatch(/unless the reason is one of the extraordinary circumstances \(CAR 1\.4, 1\.5\)/);
+    expect(c.conditions[0]!.text.en).toMatch(/unless the reason is one of the extraordinary circumstances \(CAR 1\.4, 1\.5\)\.$/);
+  });
+
+  it("no condition is repeated, and one shared by several things names all of them", () => {
+    const c = buildCard(run(sample), FLIGHT, defaultRules);
+    const sentences = c.conditions.map((x) => x.text.en.replace(/^[^:]+: /, ""));
+    expect(new Set(sentences).size).toBe(sentences.length);
+    expect(c.conditions[0]!.text.en).toMatch(/^Compensation, Airport meals: /);
+  });
+
+  it("no block carries a condition of its own any more", () => {
+    for (const f of scenarios) for (const b of buildCard(run(f), FLIGHT, defaultRules).blocks) expect(Object.keys(b).sort().join()).toMatch(/^(big,text|text)$/);
   });
 });
 
@@ -93,8 +104,9 @@ describe("the counter card", () => {
     const cash = c.blocks.find((b) => b.big)!;
     expect(cash.text.en).toBe("Compensation, together with a full refund:");
     expect(cash.big).toEqual({ en: "Up to ₹10,000", hi: "₹10,000 तक" });
-    expect(cash.tails?.map((x) => x.en)).toEqual(["This applies unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5)."]);
-    expect(cash.tails?.[0]?.hi).toMatch(/^यह लागू है, जब तक कारण असाधारण परिस्थितियों \(CAR 1\.4, 1\.5\) में से एक न हो/);
+    expect(c.conditions[0]!.text.en).toContain("Compensation");
+    expect(c.conditions[0]!.text.en).toContain("This applies unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5).");
+    expect(c.conditions[0]!.text.hi).toMatch(/यह लागू है, जब तक कारण असाधारण परिस्थितियों \(CAR 1\.4, 1\.5\) में से एक न हो/);
     expect(c.quote?.clauseId).toBe("3.3.2");
     expect(c.quote?.cite.en).toBe("DGCA CAR Section 3, Series M, Part IV, para 3.3.2");
   });
@@ -104,9 +116,7 @@ describe("the counter card", () => {
       const o = run(f);
       const c = buildCard(o, FLIGHT, defaultRules);
       const conditionalCash = o.entitlements.some((e) => e.kind === "cash_compensation" && e.status === "conditional");
-      for (const b of c.blocks.filter((x) => x.big)) {
-        if (conditionalCash) expect(b.tails?.length, JSON.stringify(f)).toBeGreaterThan(0);
-      }
+      if (c.blocks.some((x) => x.big) && conditionalCash) expect(c.conditions.some((x) => x.text.en.startsWith("Compensation") || x.text.en.includes(", Compensation")), JSON.stringify(f)).toBe(true);
     }
   });
 
@@ -134,7 +144,7 @@ describe("the counter card", () => {
     const c = card(deniedBoarding({ altMin: 540, overbooked: true }));
     const cash = c.blocks.find((b) => b.big)!;
     expect(cash.big?.en).toBe("Up to ₹10,000");
-    expect(cash.tails).toBeUndefined();
+    expect(c.conditions).toEqual([]);
     expect(cash.text.en).toBe("Compensation:");
     expect(c.blocks[0]!.text.en).toBe("I was denied boarding on flight 6E 2134 against my will.");
   });
@@ -143,7 +153,7 @@ describe("the counter card", () => {
     for (const f of scenarios) {
       const c = buildCard(run(f), FLIGHT, defaultRules);
       for (const b of c.blocks) {
-        for (const [part, bi] of [["text", b.text], ["big", b.big], ...(b.tails ?? []).map((x) => ["tail", x] as const)] as const) {
+        for (const [part, bi] of [["text", b.text], ["big", b.big], ...c.conditions.map((x) => ["tail", x.text] as const)] as const) {
           if (!bi) continue;
           expect(bi.en.length).toBeGreaterThan(0);
           // An exact amount such as ₹6,850 is the same in both languages and has no Hindi words.

@@ -386,6 +386,8 @@ export const hi: Strings = {
     hotel: "कृपया ज़रूरत होने पर मुझे होटल और आने-जाने की व्यवस्था दें।",
     facilities: "कृपया दूसरी उड़ान के इंतज़ार में एयरपोर्ट पर मुझे खाना और नाश्ता दें।",
     applies: "यह लागू है, {conditions}।",
+    conditionFor: "{items}: {applies}",
+    items: { refund: "रिफंड", cash: "मुआवज़ा", meals: "खाना", hotel: "होटल", facilities: "एयरपोर्ट पर खाना" },
     quoteFrom: "DGCA CAR Section 3, Series M, Part IV, पैरा {id}",
   },
   claim: {

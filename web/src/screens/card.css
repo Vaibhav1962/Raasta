@@ -13,7 +13,11 @@
   color: var(--paper);
 }
 
+/* Sticky: the language toggle and "Play in Hindi / Stop" stay in reach however far the card is scrolled. */
 .counter__bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -21,6 +25,12 @@
   gap: var(--s-2) var(--s-4);
   width: min(100%, 680px);
   margin-inline: auto;
+  padding-block: var(--s-2);
+  background: var(--night);
+}
+
+.counter__play {
+  flex: none;
 }
 
 .counter :focus-visible {
@@ -139,19 +149,32 @@ html .card__main[lang="en"] {
   padding-top: var(--s-2);
 }
 
-/* The amount sits on a Sodium bar, like a marker pen. */
+/* The amount sits on a Sodium highlight that covers the whole height of the text. In Devanagari the marks above and below
+   the line (the matras and the headline) need the room, so the line is taller there and the highlight is the whole box. */
 .card__big {
   justify-self: start;
-  padding: 0 var(--s-2);
-  background: linear-gradient(transparent 55%, var(--sodium) 55%);
+  padding: var(--s-1) var(--s-3);
+  background: var(--sodium);
+  border-radius: var(--radius);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   font-family: var(--font-heading);
   font-weight: 900;
   font-size: calc(var(--t-card-amount) * var(--k));
-  line-height: 1.3;
+  line-height: 1.35;
+}
+
+.card__big[lang="hi"] {
+  line-height: 1.75;
 }
 
 .card--none .card__big {
-  background: linear-gradient(transparent 55%, var(--haze-wash) 55%);
+  background: var(--haze-wash);
+}
+
+/* The conditions, each once, after what happened. */
+.card__conditions {
+  gap: var(--s-3);
 }
 
 .card__big-sub {

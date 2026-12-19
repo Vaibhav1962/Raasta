@@ -131,8 +131,13 @@ describe("what is said", () => {
     expect(lines.join(" ")).not.toMatch(/INR|Please give me|DGCA/);
   });
 
-  it("includes the conditions, each as its own line", () => {
-    expect(lines.filter((l) => l.startsWith("यह लागू है,")).length).toBeGreaterThanOrEqual(3);
+  it("includes the conditions, each once and as its own line, straight after what happened", () => {
+    const conditions = lines.filter((l) => l.includes("यह लागू है,"));
+    expect(conditions.length).toBe(card.conditions.length);
+    expect(new Set(conditions).size).toBe(conditions.length);
+    expect(lines[1]).toBe(card.conditions[0]!.items.hi); // what it covers, then the condition: two short lines
+    expect(lines.indexOf(conditions[0]!)).toBe(2);
+    for (const l of lines) expect(l.length).toBeLessThanOrEqual(100); // the audio service's own cap
   });
 
   it("an exact amount is spoken as that amount", () => {
