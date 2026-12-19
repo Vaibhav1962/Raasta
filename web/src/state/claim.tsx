@@ -1,26 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { emptyForm, type Form, type FormKey, type Sources } from "../lib/form";
 import { emptyLadder, type LadderState } from "../lib/ladder";
 import type { ParsedMessage } from "../lib/parseMessage";
+import { KEY, bare, clearClaim, loadClaim, toStored, type ClaimState, type SampleRef } from "../lib/store";
 
-/** A replay passenger: not a real person, so nothing can be sent for them. */
-export interface SampleRef {
-  dayId: string;
-  passengerId: string;
-}
-
-interface ClaimState {
-  message: string;
-  parsed: ParsedMessage | null;
-  form: Form;
-  sources: Sources;
-  name: string;
-  ladder: LadderState;
-  /** The id of this claim's record on Raasta's server (the ladder), or "" if there is none. Not personal: a random key. */
-  serverClaimId: string;
-  sample: SampleRef | null;
-  savedAt: string;
-}
+export type { SampleRef };
 
 interface ClaimValue extends Omit<ClaimState, "savedAt"> {
   setMessage: (m: string) => void;
@@ -29,36 +13,26 @@ interface ClaimValue extends Omit<ClaimState, "savedAt"> {
   setName: (n: string) => void;
   setLadder: (update: (l: LadderState) => LadderState) => void;
   setServerClaimId: (id: string) => void;
+  /** The pasted message is no longer needed (a claim was sent): empty the box and drop what was read from it. */
+  clearDraft: () => void;
+  /** "Clear my data": everything this page keeps about a claim, in memory and on the device. */
+  clearAll: () => void;
 }
 
-/** Claims live on the passenger's device for 60 days, then are dropped. No account, no server. */
-const KEY = "raasta.claim.v2";
-const MAX_AGE_MS = 60 * 24 * 60 * 60 * 1000;
+// What is kept on the device, and for how long, is lib/store.ts. The pasted message is never written there.
 const blank: ClaimState = { message: "", parsed: null, form: emptyForm, sources: {}, name: "", ladder: emptyLadder, serverClaimId: "", sample: null, savedAt: "" };
-
-function load(): ClaimState {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const saved = { ...blank, ...(JSON.parse(raw) as Partial<ClaimState>) };
-      const age = Date.now() - Date.parse(saved.savedAt);
-      if (Number.isFinite(age) && age <= MAX_AGE_MS) return saved;
-      localStorage.removeItem(KEY);
-    }
-  } catch {
-    /* storage can be blocked or hold something old; start clean */
-  }
-  return blank;
-}
 
 const Ctx = createContext<ClaimValue | null>(null);
 
 export function ClaimProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<ClaimState>(load);
+  const [state, setState] = useState<ClaimState>(() => loadClaim(localStorage, blank));
+  // Opening the page is not a change: only a change writes, so the retention runs from the last real one.
+  const loaded = useRef(state);
 
   useEffect(() => {
+    if (state === loaded.current) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ ...state, savedAt: new Date().toISOString() }));
+      localStorage.setItem(KEY, JSON.stringify(toStored(state, new Date())));
     } catch {
       /* ignore */
     }
@@ -79,10 +53,18 @@ export function ClaimProvider({ children }: { children: ReactNode }) {
   }, []);
   const setName = useCallback((name: string) => setState((s) => ({ ...s, name })), []);
   const setLadder = useCallback<ClaimValue["setLadder"]>((update) => setState((s) => ({ ...s, ladder: update(s.ladder) })), []);
-
   const setServerClaimId = useCallback((serverClaimId: string) => setState((s) => ({ ...s, serverClaimId })), []);
+  const clearDraft = useCallback(() => setState((s) => ({ ...s, message: "", parsed: bare(s.parsed) })), []);
+  const clearAll = useCallback(() => {
+    clearClaim(localStorage);
+    loaded.current = blank;
+    setState(blank);
+  }, []);
 
-  const value = useMemo<ClaimValue>(() => ({ ...state, setMessage, begin, setField, setName, setLadder, setServerClaimId }), [state, setMessage, begin, setField, setName, setLadder, setServerClaimId]);
+  const value = useMemo<ClaimValue>(
+    () => ({ ...state, setMessage, begin, setField, setName, setLadder, setServerClaimId, clearDraft, clearAll }),
+    [state, setMessage, begin, setField, setName, setLadder, setServerClaimId, clearDraft, clearAll],
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

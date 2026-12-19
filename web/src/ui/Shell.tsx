@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
@@ -34,7 +34,8 @@ function LogoMark() {
 
 export function Shell() {
   const { s, lang, setLang } = useLang();
-  const { sample, ladder } = useClaim();
+  const { sample, ladder, clearAll } = useClaim();
+  const [cleared, setCleared] = useState(false);
   const { pathname, key, state } = useLocation();
   const navigate = useNavigate();
   const tracking = !sample && Boolean(ladder.sent.customer_care);
@@ -120,6 +121,24 @@ export function Shell() {
                 <Link to="/how" className="foot__link">
                   {s.how.title}
                 </Link>
+              </p>
+              <p>
+                <button
+                  type="button"
+                  className="foot__link foot__clear"
+                  onClick={() => {
+                    clearAll();
+                    setCleared(true);
+                    navigate("/");
+                  }}
+                >
+                  {s.foot.clear}
+                </button>
+                {cleared && (
+                  <span className="foot__cleared" role="status">
+                    {s.foot.cleared}
+                  </span>
+                )}
               </p>
               <p className="foot__tag" lang="hi">
                 {s.foot.tagline}

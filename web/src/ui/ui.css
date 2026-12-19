@@ -417,3 +417,16 @@ textarea.field-text {
 .foot__link {
   color: var(--paper);
 }
+
+/* "Clear my data": a button that reads as a footer link. */
+.foot__clear {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.foot__cleared {
+  display: block;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--paper) 88%, transparent);
+}

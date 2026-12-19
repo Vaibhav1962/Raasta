@@ -66,6 +66,8 @@ export const en = {
   foot: {
     law: "Raasta is not a law firm. It reads DGCA CAR Section 3, Series M, Part IV (Revision 4, effective 15 February 2023) and shows the paragraph behind every line.",
     tagline: "रास्ता: हक़ की राह",
+    clear: "Clear my data",
+    cleared: "Cleared. Nothing about a claim is kept on this device now.",
   },
   disclaimer: "Raasta checks Indian airline rules. It isn’t legal advice.",
   langToggle: "हिन्दी",
