@@ -277,7 +277,7 @@ describe("what every entitlement carries", () => {
         for (const c of e.clauses) {
           expect(c.text).toBe(defaultRules.clauses[c.id]!.text);
           expect(c.sourceUrl).toMatch(/^https:\/\/www\.dgca\.gov\.in\//);
-          expect(c.checkedDate).toBe("2026-12-17");
+          expect(c.checkedDate).toBe("2026-12-19");
           expect(c.verified).toBe(defaultRules.clauses[c.id]!.verified);
         }
       }

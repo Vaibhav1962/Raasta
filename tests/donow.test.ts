@@ -111,7 +111,7 @@ describe("clause 3.10.3 is on the owner's list to verify", () => {
     const row = clausesInUse().find((r) => r.id === "3.10.3");
     expect(row).toBeDefined();
     expect(row!.usedIn).toContain("web/src/lib/reasonRequest.ts");
-    expect(row!.verified).toBe(false);
+    expect(row!.verified).toBe(true);
   });
 
   it("every clause in the list exists in the rules file", () => {
@@ -121,9 +121,9 @@ describe("clause 3.10.3 is on the owner's list to verify", () => {
   it("the Do-this-now steps count as verified only when 3.10.3 is verified; steps without a clause of their own never block", () => {
     const withReason = [{ id: "reason" as const }];
     expect(STEP_CLAUSES.reason).toEqual(["3.10.3"]);
-    expect(stepClausesVerified(withReason, defaultRules)).toBe(false);
-    const verified = { ...defaultRules, clauses: { ...defaultRules.clauses, "3.10.3": { ...defaultRules.clauses["3.10.3"]!, verified: true } } };
-    expect(stepClausesVerified(withReason, verified)).toBe(true);
+    expect(stepClausesVerified(withReason, defaultRules)).toBe(true);
+    const unverified = { ...defaultRules, clauses: { ...defaultRules.clauses, "3.10.3": { ...defaultRules.clauses["3.10.3"]!, verified: false } } };
+    expect(stepClausesVerified(withReason, unverified)).toBe(false);
     expect(stepClausesVerified([{ id: "card" as const }], defaultRules)).toBe(true);
     expect(stepClausesVerified([], defaultRules)).toBe(true);
   });

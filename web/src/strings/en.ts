@@ -457,7 +457,7 @@ export const en = {
       noAlt: "You took no alternate flight.",
       deniedFormula: "Compensation is {percent}% of your base fare plus fuel, up to {amount}.",
     },
-    checked: "Checked against DGCA rules, CAR Section 3, Series M, Part IV",
+    checked: "All clause texts match the DGCA PDF word for word (checked 19 Dec 2026, rerun with npm run verify-clauses). How Raasta applies them is its own reading, not legal advice.",
     source: {
       server: "Worked out by Raasta’s AWS function, with the same rules",
       browser: "Worked out in your browser",

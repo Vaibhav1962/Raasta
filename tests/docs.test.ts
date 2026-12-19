@@ -111,8 +111,11 @@ describe("the write-up and the README", () => {
     };
     walk(defaultRules);
     const verified = clauses.filter((c) => c.verified).length;
-    expect(writeup).toContain(`None of the ${clauses.length} clauses`);
-    expect(verified, "if clauses were verified, the write-up must change").toBe(0);
+    // Every clause text is checked against the PDF by `npm run verify-clauses`; the write-up says so, and says the application of them is Raasta's own reading.
+    expect(verified, "the write-up says all clause texts are verified").toBe(clauses.length);
+    expect(writeup).toContain(`(${clauses.length} of them)`);
+    expect(writeup).toContain("npm run verify-clauses");
+    expect(writeup).toMatch(/not legal advice/);
     expect(writeup).toMatch(/Domestic flights and five airlines only/);
     expect(writeup).toMatch(/No AI model is in the decision path/);
   });

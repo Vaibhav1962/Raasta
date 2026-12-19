@@ -14,7 +14,7 @@ import { cause_phrases, rules } from "./car-extras.mjs";
 const [, , layoutPath, rawPath, pdfPath, outPath] = process.argv;
 const SOURCE_URL =
   "https://www.dgca.gov.in/digigov-portal/Upload?flag=iframeAttachView&attachId=we1PSlOuQhYdHcwKKrm7ew%3D%3D";
-const CHECKED = "2026-12-17";
+const CHECKED = "2026-12-19";
 
 // Paragraphs to store verbatim. 3.8.1 is added beyond the requested list because
 // 3.3.2, 3.3.3, 3.4.1 and 3.4.3 all point at it (meals and hotel).
@@ -23,6 +23,8 @@ const WANTED = [
   "3.4.1", "3.4.2", "3.4.3", "3.4.4", "3.7.1", "3.8.1",
   "3.9.1", "3.9.2", "3.9.3",
   "3.10.1", "3.10.2", "3.10.3", "3.10.4", "3.10.5", "3.10.6",
+  // Added 19 Dec 2026: the scope paragraphs (international flights, foreign carriers) and the ones the app cites or sends the passenger to.
+  "1.1", "1.2", "1.7", "2.8", "2.9", "3.2.3", "3.3.5", "3.4.5", "3.5.1", "3.6.1", "3.8.2",
 ];
 
 // Every numbered line of the CAR in document order, so a continuation line that
@@ -72,7 +74,10 @@ function split(text) {
   const out = new Map();
   ALL_IDS.forEach((id, k) => {
     const to = k + 1 < ALL_IDS.length ? starts[k + 1] : end;
-    out.set(id, lines.slice(starts[k], to));
+    // A numbered section heading in capitals ("2. DEFINITIONS") that follows the last paragraph of a section is not part of that paragraph.
+    const body = lines.slice(starts[k], to);
+    while (body.length > 1 && (!body[body.length - 1].trim() || /^\s*\d+\.\s+[A-Z][A-Z ,&-]+$/.test(body[body.length - 1]))) body.pop();
+    out.set(id, body);
   });
   return out;
 }
@@ -116,6 +121,7 @@ const raw = split(fs.readFileSync(rawPath, "utf8"));
 
 const heading = (id) => {
   if (id.startsWith("1.")) return "1. INTRODUCTION";
+  if (id.startsWith("2.")) return "2. DEFINITIONS";
   const h = id.split(".").slice(0, 2).join(".");
   const l = layout.get(h);
   return l ? l.map((x) => x.trim()).join(" ").replace(/\s+/g, " ").trim() : null;
@@ -136,6 +142,7 @@ for (const id of WANTED) {
       'The source itself has a stray full stop before "of:" ("revised time of departure. of:"); kept as printed. The "½" glyph was confirmed against the rendered page.',
     );
   }
+  if (id === "3.5.1") notes.push("The three bullets under 1500 km are the PDF font\u0027s bullet glyph (U+F0B7, a private-use character); kept as printed.");
   if (id === "3.4.4") notes.push('The source prints "extra ordinary" as two words; kept as printed.');
   const needs = !agree || nonAscii.length > 0 || id === "3.4.1";
   if (needs) flagged.push(id);

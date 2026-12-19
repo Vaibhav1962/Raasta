@@ -16,6 +16,7 @@
     "docker:up": "docker compose up --build",
     "docker:test": "docker compose --profile test run --rm --build test",
     "clauses": "node scripts/clauses-in-use.mjs",
+    "verify-clauses": "node scripts/verify-clauses.mjs",
     "audit": "node scripts/design-audit.mjs",
     "audit:self-test": "node scripts/design-audit.mjs --self-test"
   },

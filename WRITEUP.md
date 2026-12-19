@@ -38,7 +38,7 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 ## Limits
 
 - **Domestic flights and five airlines only** (IndiGo, Air India, Air India Express, Akasa, SpiceJet). For anything else Raasta shows a notice and no amount.
-- **None of the 23 clauses in `data/car-m-iv.json` is marked verified.** The clause text is extracted from the DGCA PDF by script; the owner has not yet checked each one against it. The app says "Draft rules: clauses not yet verified". The structured rules and cause phrases are Raasta's reading, not DGCA text.
+- **The clause texts are checked against the DGCA PDF; Raasta's application of them is not.** `npm run verify-clauses` checks the PDF's SHA-256 and that every clause text in `data/car-m-iv.json` (34 of them) is in the PDF word for word (checked 19 Dec 2026). The structured rules and cause phrases are Raasta's own reading of the clauses, not DGCA text and not legal advice, and no lawyer has reviewed them.
 - Cause phrases are English. A weather reason written in Hinglish or Hindi is read as "unclear", so the answer is more cautious than it should be (3 of 20 test messages).
 - The field test is 20 messages the author invented, so its hit rates are optimistic. It is not a test on real passengers.
 - Letter addresses are on file for IndiGo and Air India (checked by the owner on 2026-12-17) and, in part, Akasa Air (the Nodal Officer and Appellate Authority mailboxes, read from its own contact page on 2026-12-19; its page prints no customer-care email, so the first letter says "no address on file"). SpiceJet (site would not load, expired certificate) and Air India Express (no readable page text) have none.

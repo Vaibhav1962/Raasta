@@ -11,7 +11,7 @@ describe("data/car-m-iv.json: clause records", () => {
       expect(c.paragraph).toBe(id);
       expect(c.text.length, id).toBeGreaterThan(20);
       expect(c.source_url, id).toMatch(/^https:\/\/www\.dgca\.gov\.in\//);
-      expect(c.checked_date, id).toBe("2026-12-17");
+      expect(c.checked_date, id).toBe("2026-12-19");
       expect(typeof c.verified, id).toBe("boolean");
     }
   });
@@ -21,15 +21,20 @@ describe("data/car-m-iv.json: clause records", () => {
       "1.4", "1.5", "3.2.1", "3.2.2", "3.3.1", "3.3.2", "3.3.3", "3.3.4",
       "3.4.1", "3.4.2", "3.4.3", "3.4.4", "3.7.1", "3.8.1", "3.9.1", "3.9.2", "3.9.3",
       "3.10.1", "3.10.2", "3.10.3", "3.10.4", "3.10.5", "3.10.6",
+      // added 19 Dec 2026: scope (international, foreign carriers), definitions, and the paragraphs the app cites
+      "1.1", "1.2", "1.7", "2.8", "2.9", "3.2.3", "3.3.5", "3.4.5", "3.5.1", "3.6.1", "3.8.2",
     ];
     expect(Object.keys(r.clauses).sort()).toEqual([...wanted].sort());
   });
 
-  it("nothing is verified until the owner says so, and nothing flagged is verified", () => {
+  it("a clause is verified only by scripts/verify-clauses.mjs: all are, none is flagged, and the file says so", () => {
     for (const [id, c] of Object.entries(r.clauses)) {
-      if (c.needs_manual_check) expect(c.verified, id).toBe(false);
+      expect(c.verified, id).toBe(true);
+      expect(c.needs_manual_check, id).toBeUndefined();
     }
-    if (!Object.values(r.clauses).some((c) => c.verified)) expect(r._meta.verified).toBe(false);
+    expect(r._meta.verified).toBe(true);
+    expect(r._meta.rules_version).toBe("car-m-iv/rev4-2023-01-25/v1");
+    expect(r._meta.checked_date).toBe("2026-12-19");
   });
 
   it("clause text has no leftover page furniture", () => {
@@ -42,7 +47,9 @@ describe("data/car-m-iv.json: clause records", () => {
     inc("3.4.1", "2 ½ hrs");
     inc("3.4.1", "departure. of:");
     inc("3.4.4", "extra ordinary");
-    expect(r.clauses["3.4.1"]!.needs_manual_check).toBe(true);
+    // the printed oddity is kept and noted, and no longer needs a manual check: verify-clauses found it in the PDF as printed
+    expect(r.clauses["3.4.1"]!.extraction_notes!.join(" ")).toContain("stray full stop");
+    expect(r.clauses["3.4.1"]!.needs_manual_check).toBeUndefined();
   });
 });
 

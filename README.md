@@ -43,6 +43,8 @@ Raasta covers India’s DGCA rules (CAR Section 3, Series M, Part IV) for suppor
 
 ## Rules file
 
+**Verifying the clause texts: `npm run verify-clauses`.** It downloads the DGCA PDF (or reads `--pdf <file>`, or `RAASTA_CAR_PDF`), checks its SHA-256 against `source_pdf_sha256`, extracts the PDF's text itself with `pdftotext -raw` (poppler), normalises only whitespace, typographic quotes and page headers, and fails unless every clause in `data/car-m-iv.json` is found in it word for word (a line-end hyphen the typesetter added is the only allowed difference). `--write` marks the clauses verified only after a pass. All 34 clauses passed on 19 Dec 2026 (rules version `car-m-iv/rev4-2023-01-25/v1`). That checks the *text*; the `rules` and `cause_phrases` sections are Raasta's own reading of it, not legal advice.
+
 `data/car-m-iv.json` holds the DGCA rules the engine uses: the exact clause text of CAR Section 3, Series M, Part IV (Rev. 4, 25 January 2023) with its source URL and the date checked, plus Raasta's structured reading of those clauses. Every clause carries `verified`, which is `false` until the owner has checked it against the PDF.
 
 The clause text is generated, not typed. To rerun it, work in a scratch folder outside the repo (the PDF is untrusted input) and pass paths as arguments:

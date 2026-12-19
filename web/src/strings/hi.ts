@@ -456,7 +456,7 @@ export const hi: Strings = {
       noAlt: "आपने दूसरी उड़ान नहीं ली।",
       deniedFormula: "मुआवज़ा आपके बेस फ़ेयर + ईंधन का {percent}% है, अधिकतम {amount}।",
     },
-    checked: "DGCA नियमों से जाँचा गया, CAR Section 3, Series M, Part IV",
+    checked: "सभी धाराओं का पाठ DGCA की PDF से शब्दशः मेल खाता है (19 दिसंबर 2026 को जाँचा गया, npm run verify-clauses से फिर चलाएँ)। Raasta उन्हें कैसे लागू करता है, यह उसकी अपनी व्याख्या है, कानूनी सलाह नहीं।",
     source: {
       server: "Raasta के AWS फ़ंक्शन ने उन्हीं नियमों से निकाला",
       browser: "आपके ब्राउज़र में निकाला गया",

@@ -123,7 +123,8 @@ describe("marking words in a clause", () => {
 
   it("shows the clause's source, check date and verification state with it", () => {
     const [c] = renderProof({ clauseIds: ["3.4.1"], marks: ["checked in on time"] }, defaultRules);
-    expect(c).toMatchObject({ id: "3.4.1", section: "3.4 Delays in Flight", checkedDate: "2026-12-17", needsManualCheck: true });
+    expect(c).toMatchObject({ id: "3.4.1", section: "3.4 Delays in Flight", checkedDate: "2026-12-19" });
+    expect(c!.needsManualCheck).toBeFalsy();
     expect(c!.sourceUrl).toMatch(/^https:\/\/www\.dgca\.gov\.in\//);
   });
 });
