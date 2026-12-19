@@ -4,6 +4,7 @@ import type { EventType } from "../../../rules";
 import { defaultRules } from "../../../rules";
 import { boardLines } from "../lib/boardLines";
 import { describeOutcome } from "../lib/describe";
+import { fill } from "../lib/format";
 import { evaluate, problems, type Form, type FormKey } from "../lib/form";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
@@ -45,6 +46,11 @@ export function Confirm() {
   const row = (key: FormKey) => ({ tag: sources[key], needs: needs(key), error: error(key) });
 
   const event = form.event;
+
+  // One tap when the event is unclear: not found at all, or read from a word that can mean something else ("late").
+  const eventKinds: EventType[] = ["cancellation", "delay", "denied_boarding"];
+  const unsure = sources.event !== "entered" && (!form.event ? parsed.looksLikeFlightMessage : parsed.eventLow === true);
+  const readWord = parsed.event && message ? message.slice(parsed.event.span.start, parsed.event.span.end) : "";
   const yesNo: { value: YesNo; label: string }[] = [
     { value: "yes", label: c.yes },
     { value: "no", label: c.no },
@@ -62,6 +68,21 @@ export function Confirm() {
             {c.yourMessage}
           </p>
           <MessageWithSources text={message} parsed={parsed} />
+        </section>
+      )}
+
+      {unsure && (
+        <section className="suggest" aria-labelledby="suggest-title">
+          <p id="suggest-title" className="suggest__text">
+            {form.event ? fill(c.suggest.low, { word: readWord, event: c.events[form.event as EventType] }) : c.suggest.missing}
+          </p>
+          <div className="suggest__buttons">
+            {(form.event ? [form.event as EventType, ...eventKinds.filter((k) => k !== form.event)] : eventKinds).map((k, i) => (
+              <button key={k} type="button" className="chip" onClick={() => setField("event", k)}>
+                {form.event ? fill(i === 0 ? c.suggest.yes : c.suggest.other, { event: c.events[k] }) : c.events[k]}
+              </button>
+            ))}
+          </div>
         </section>
       )}
 

@@ -4,6 +4,7 @@
 
 import type { EventType } from "../../../rules";
 import { airlineForCode, airlineNames } from "./iata";
+import { FLIGHT_WORDS, NEW_TIME_BEFORE, airlineHinglish, dateHinglish, delayHinglish, eventHinglish, prepare, reasonHinglish, routeHinglish } from "./hinglish";
 
 export interface Span {
   start: number;
@@ -21,6 +22,8 @@ export interface Today {
 export interface ParsedMessage {
   looksLikeFlightMessage: boolean;
   event?: Found<EventType>;
+  /** The event was read from a word that sometimes means something else ("late"): the confirm screen asks the passenger to confirm it. */
+  eventLow?: boolean;
   airline?: Found<string>;
   flightNumber?: Found<string>;
   from?: Found<string>; // IATA code
@@ -82,8 +85,11 @@ function parseAirlineName(text: string): Found<string> | undefined {
 }
 
 function parseRoute(text: string): { from?: Found<string>; to?: Found<string> } {
-  const m = /\b([A-Z]{3})\s*(?:-|–|—|\/|>|→|to)\s*([A-Z]{3})\b/.exec(text);
-  if (!m) return {};
+  const m = /\b([A-Z]{3})(?:\s*(?:-|–|—|\/|>|→|to)\s*|\s+(?:se|से)\s+)([A-Z]{3})\b/.exec(text);
+  if (!m) {
+    const named = routeHinglish(text);
+    return named ? { from: named.from, to: named.to } : {};
+  }
   const first = m.index! + m[0].indexOf(m[1]!);
   const second = m.index! + m[0].lastIndexOf(m[2]!);
   return {
@@ -118,8 +124,17 @@ function parseDate(text: string, today: Today): ParsedMessage["date"] {
     y = Number(numeric[3]);
     if (y < 100) y += 2000;
   }
-  if (!found || !d || !m || m < 1 || m > 12 || d < 1 || d > 31) return undefined;
+  if (!found) {
+    const hi = dateHinglish(text);
+    if (!hi) return undefined;
+    return resolveDate(hi.d, hi.m, hi.y, hi.span, today);
+  }
+  if (!d || !m) return undefined;
+  return resolveDate(d, m, y, span(found), today);
+}
 
+function resolveDate(d: number, m: number, y: number | undefined, where: Span, today: Today): ParsedMessage["date"] {
+  if (m < 1 || m > 12 || d < 1 || d > 31) return undefined;
   const yearAssumed = y === undefined;
   if (y === undefined) {
     // No year in the message: this year, or next if that date is long past.
@@ -129,7 +144,7 @@ function parseDate(text: string, today: Today): ParsedMessage["date"] {
   }
   const check = new Date(Date.UTC(y, m - 1, d));
   if (check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return undefined;
-  return { value: { y, m, d, yearAssumed }, span: span(found) };
+  return { value: { y, m, d, yearAssumed }, span: where };
 }
 
 interface TimeHit {
@@ -176,24 +191,29 @@ function parseReason(text: string): Found<string> | undefined {
   return { value: m[1]!.trim(), span: span(m, 1) };
 }
 
-export function parseMessage(text: string, today: Today): ParsedMessage {
-  const event = parseEvent(text);
+export function parseMessage(raw: string, today: Today): ParsedMessage {
+  // Devanagari digits and composed letters, with every length kept, so the spans still point into the pasted text.
+  const text = prepare(raw);
   const { flight, airline: airlineFromCode } = parseFlight(text);
-  const airline = airlineFromCode ?? parseAirlineName(text);
+  const airline = airlineFromCode ?? parseAirlineName(text) ?? airlineHinglish(text);
   const route = parseRoute(text);
   const date = parseDate(text, today);
   const times = findTimes(text, date?.span);
-  const isNew = (t: TimeHit) => /\b(now|revised|re-?scheduled|re-?timed|expected|estimated|new|etd)\b[^.]*$/.test(t.context);
+  const isNew = (t: TimeHit) => /\b(now|revised|re-?scheduled|re-?timed|expected|estimated|new|etd)\b[^.]*$/.test(t.context) || NEW_TIME_BEFORE.test(t.context);
   const sched = times.find((t) => !isNew(t));
   const fresh = times.find(isNew);
-  const delayMinutes = parseDelay(text);
-  const reason = parseReason(text);
+  const delayMinutes = parseDelay(text) ?? delayHinglish(text);
+  const reason = parseReason(text) ?? reasonHinglish(text);
+  const english = parseEvent(text);
+  const hinglish = english ? undefined : eventHinglish(text, delayMinutes !== undefined);
+  const event: Found<EventType> | undefined = english ?? (hinglish ? { value: hinglish.value, span: hinglish.span } : undefined);
 
-  const flightWords = /\b(flight|airline|airways|boarding|departure|depart)\b/i.test(text) || airline !== undefined;
+  const flightWords = /\b(flight|airline|airways|boarding|departure|depart)\b/i.test(text) || FLIGHT_WORDS.test(text) || airline !== undefined;
   const looksLikeFlightMessage = flight !== undefined || (event !== undefined && flightWords);
 
   const parsed: ParsedMessage = { looksLikeFlightMessage };
   if (event) parsed.event = event;
+  if (hinglish?.low) parsed.eventLow = true;
   if (airline) parsed.airline = airline;
   if (flight) parsed.flightNumber = flight;
   if (route.from) parsed.from = route.from;

@@ -4,7 +4,7 @@
 // decides nothing about what is owed: it only says when Raasta will not say.
 
 import type { Form } from "./form";
-import { airlineNames, airportForCode, codeForCity } from "./iata";
+import { airlineNames, airportForCode, canonicalAirline, codeForCity } from "./iata";
 
 export type ScopeReason = "international" | "airline_not_supported";
 
@@ -36,7 +36,7 @@ export function scopeOf(form: Pick<Form, "from" | "to" | "domestic" | "airline">
   const abroad = ends.some((c) => c !== undefined && c !== "IN");
   const reasons: ScopeReason[] = [];
   if (abroad || form.domestic === "no") reasons.push("international");
-  const airline = form.airline.trim().toLowerCase();
+  const airline = canonicalAirline(form.airline.trim()).toLowerCase();
   if (airline && !airlineNames().some((n) => n.toLowerCase() === airline)) reasons.push("airline_not_supported");
   return { inScope: reasons.length === 0, reasons, euUk: ends.some((c) => c !== undefined && EU_UK.has(c)) };
 }

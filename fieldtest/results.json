@@ -1,45 +1,502 @@
 {
   "summary": {
-    "total": 0,
-    "byAirline": {},
-    "byEvent": {},
+    "total": 20,
+    "byAirline": {
+      "IndiGo": 6,
+      "Air India": 5,
+      "Akasa Air": 3,
+      "SpiceJet": 4,
+      "Air India Express": 2
+    },
+    "byEvent": {
+      "cancellation": 10,
+      "delay": 9,
+      "denied_boarding": 1
+    },
+    "byLanguage": {
+      "English": 4,
+      "Hinglish": 8,
+      "Hindi": 8
+    },
+    "invented": 20,
     "field": {
       "airline": {
-        "ok": 0,
-        "of": 0
+        "ok": 20,
+        "of": 20
       },
       "event": {
-        "ok": 0,
-        "of": 0
+        "ok": 20,
+        "of": 20
       },
       "flightNumber": {
-        "ok": 0,
-        "of": 0
+        "ok": 20,
+        "of": 20
       },
       "date": {
-        "ok": 0,
-        "of": 0
+        "ok": 18,
+        "of": 20
       },
       "time": {
-        "ok": 0,
-        "of": 0
+        "ok": 18,
+        "of": 20
       },
       "reason": {
-        "ok": 0,
-        "of": 0
+        "ok": 20,
+        "of": 20
       },
       "route": {
-        "ok": 0,
-        "of": 0
+        "ok": 18,
+        "of": 19
       }
     },
-    "readWithoutHelp": 0,
-    "engineMatch": 0,
-    "engineMismatch": 0,
+    "readWithoutHelp": 18,
+    "engineMatch": 17,
+    "engineMismatch": 3,
     "engineRejected": 0,
-    "letterOk": 0,
-    "letterOf": 0,
-    "cardOk": 0
+    "letterOk": 20,
+    "letterOf": 20,
+    "cardOk": 20
   },
-  "results": []
+  "results": [
+    {
+      "id": "inv-en-01",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "English",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-en-02",
+      "airline": "Air India",
+      "invented": true,
+      "language": "English",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-en-03",
+      "airline": "Akasa Air",
+      "invented": true,
+      "language": "English",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-en-04",
+      "airline": "SpiceJet",
+      "invented": true,
+      "language": "English",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hg-01",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hg-02",
+      "airline": "Air India",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "mismatch",
+      "mismatches": [
+        "cash: expected not_owed, got conditional"
+      ],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Bad weather is outside the airline's control (CAR 1.5), so a person says no cash. The phrase lists have English words only, so the engine cannot know the Hinglish reason."
+    },
+    {
+      "id": "inv-hg-03",
+      "airline": "Akasa Air",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hg-04",
+      "airline": "SpiceJet",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hg-05",
+      "airline": "Air India Express",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "mismatch",
+      "mismatches": [
+        "meals: expected not_owed, got conditional"
+      ],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Same weather reason in Hinglish as inv-hg-02."
+    },
+    {
+      "id": "inv-hg-06",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "denied_boarding",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hg-07",
+      "airline": "Air India",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Only the word \"late\" says it is a delay, so the confirm screen asks the passenger to confirm."
+    },
+    {
+      "id": "inv-hg-08",
+      "airline": "SpiceJet",
+      "invented": true,
+      "language": "Hinglish",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "missing",
+        "time": "missing",
+        "reason": "ok",
+        "route": "missing"
+      },
+      "corrections": [
+        "date",
+        "time",
+        "route"
+      ],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Written to be hard: a day given as \"kal\" (tomorrow), a time given as \"6 baje\", and Goa, which has two airports (Dabolim and Mopa), so the route is left for the passenger."
+    },
+    {
+      "id": "inv-hi-01",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "Hindi",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hi-02",
+      "airline": "Air India",
+      "invented": true,
+      "language": "Hindi",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "mismatch",
+      "mismatches": [
+        "cash: expected not_owed, got conditional"
+      ],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Same weather reason in Hindi as inv-hg-02."
+    },
+    {
+      "id": "inv-hi-03",
+      "airline": "Akasa Air",
+      "invented": true,
+      "language": "Hindi",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hi-04",
+      "airline": "SpiceJet",
+      "invented": true,
+      "language": "Hindi",
+      "event": "cancellation",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hi-05",
+      "airline": "Air India Express",
+      "invented": true,
+      "language": "Hindi",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hi-06",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "Hindi",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true
+    },
+    {
+      "id": "inv-hi-07",
+      "airline": "Air India",
+      "invented": true,
+      "language": "Hindi",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "ok",
+        "time": "ok",
+        "reason": "ok",
+        "route": "ok"
+      },
+      "corrections": [],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "The message does not say how late, so the new departure has to be added by hand."
+    },
+    {
+      "id": "inv-hi-08",
+      "airline": "IndiGo",
+      "invented": true,
+      "language": "Hindi",
+      "event": "delay",
+      "parser": {
+        "airline": "ok",
+        "event": "ok",
+        "flightNumber": "ok",
+        "date": "missing",
+        "time": "missing",
+        "reason": "ok",
+        "route": "n/a"
+      },
+      "corrections": [
+        "date",
+        "time"
+      ],
+      "engine": "match",
+      "mismatches": [],
+      "letterOk": true,
+      "cardOk": true,
+      "notes": "Written to be hard: \"आज\" (today), \"दोपहर 2 बजे\" (2 in the afternoon) and \"दो घंटे\" (two hours, spelled out) are not read."
+    }
+  ]
 }

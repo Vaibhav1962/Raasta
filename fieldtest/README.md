@@ -50,3 +50,11 @@ This repository is public. Before a message goes in:
 ## How to read the log
 
 The log reports the parser and the engine separately. The parser is a plain pattern reader (`MODEL_PROVIDER=none`), so a missing field is a field the passenger fixes on the confirm screen, not an error. The engine line is measured after those fixes. "Read completely with no help" is the strict number.
+
+## Invented messages, and Hinglish and Hindi
+
+`messages.json` now holds 20 messages that are all **invented** (`"invented": true`): written on 19 Dec 2026 to try the parser on Hinglish (Hindi in Roman letters) and Hindi (Devanagari), across IndiGo, Air India, Akasa Air, SpiceJet and Air India Express. They are not real passengers' or airlines' messages and are no evidence of how any airline writes; the log says so and marks each row. Two of them were written to be hard (a day given as "kal", an hour as "2 बजे", Goa's two airports, a number spelled out) so the log shows misses.
+
+- `invented` marks a message as written for the test. `language` (`English`, `Hinglish` or `Hindi`) is only for the log's per-language table.
+- The `expected` answers were decided by hand from the CAR text, not by running the engine. Where the engine disagrees (a Hinglish or Hindi weather reason, which the English-only phrase lists cannot recognise), the log reports the mismatch.
+- The rates are for messages written by the same person who wrote the parser, so they are optimistic. Add real messages (without `invented`) and read those numbers instead.

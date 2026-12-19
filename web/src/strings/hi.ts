@@ -130,6 +130,12 @@ export const hi: Strings = {
     toLabel: "कहाँ तक",
     event: "क्या हुआ",
     events: { cancellation: "रद्द हुई", delay: "लेट हुई", denied_boarding: "चढ़ने से रोका गया" },
+    suggest: {
+      missing: "Raasta यह नहीं समझ सका कि इस उड़ान के साथ क्या हुआ। एक चुनें:",
+      low: "Raasta ने “{word}” को {event} पढ़ा, पर यह शब्द कुछ और भी हो सकता है। क्या यह सही है?",
+      yes: "हाँ: {event}",
+      other: "नहीं: {event}",
+    },
     dep: "रवानगी",
     arr: "पहुँचना",
     told: "आपको बताया गया",

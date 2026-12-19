@@ -42,6 +42,10 @@ export interface FieldMessage {
   truth: { event: EventType; flightNumber: string; date: string; time: string; reason: string | null; from?: string; to?: string };
   /** What the passenger should be told, decided by a person from the CAR text. */
   expected: Expected;
+  /** true when the message was written for the test and is not a real one. The log says so, in every table. */
+  invented?: boolean;
+  /** "English", "Hinglish" or "Hindi": how the message is written. Only for the log. */
+  language?: string;
   /** The owner confirms names, phone numbers, emails and PNRs have been removed. */
   reviewed_for_privacy: boolean;
   /** Exact strings the privacy screen flagged that the owner has looked at and cleared. */
@@ -56,6 +60,8 @@ export type ParserField = (typeof PARSER_FIELDS)[number];
 export interface FieldResult {
   id: string;
   airline: string;
+  invented: boolean;
+  language: string;
   event: EventType;
   parser: Record<ParserField, FieldStatus>;
   /** Fields the passenger would have had to fix or add by hand after the parser. */
@@ -193,6 +199,8 @@ export function runFieldCase(m: FieldMessage): FieldResult {
   const base: FieldResult = {
     id: m.id,
     airline: m.airline,
+    invented: m.invented === true,
+    language: m.language ?? "English",
     event: m.truth.event,
     parser,
     corrections,
@@ -226,6 +234,8 @@ export interface Summary {
   total: number;
   byAirline: Record<string, number>;
   byEvent: Record<string, number>;
+  byLanguage: Record<string, number>;
+  invented: number;
   field: Record<ParserField, { ok: number; of: number }>;
   readWithoutHelp: number;
   engineMatch: number;
@@ -240,7 +250,9 @@ export function summarise(rs: FieldResult[]): Summary {
   const field = Object.fromEntries(PARSER_FIELDS.map((f) => [f, { ok: 0, of: 0 }])) as Summary["field"];
   const byAirline: Record<string, number> = {};
   const byEvent: Record<string, number> = {};
+  const byLanguage: Record<string, number> = {};
   for (const r of rs) {
+    byLanguage[r.language] = (byLanguage[r.language] ?? 0) + 1;
     byAirline[r.airline] = (byAirline[r.airline] ?? 0) + 1;
     byEvent[r.event] = (byEvent[r.event] ?? 0) + 1;
     for (const f of PARSER_FIELDS) {
@@ -253,6 +265,8 @@ export function summarise(rs: FieldResult[]): Summary {
     total: rs.length,
     byAirline,
     byEvent,
+    byLanguage,
+    invented: rs.filter((r) => r.invented).length,
     field,
     readWithoutHelp: rs.filter((r) => r.corrections.length === 0).length,
     engineMatch: rs.filter((r) => r.engine === "match").length,
@@ -270,22 +284,43 @@ export function renderLog(rs: FieldResult[]): string {
   const s = summarise(rs);
   const L: string[] = [];
   L.push("# Field test log", "");
-  L.push("Real airline messages, with names, phone numbers and PNRs removed by their owners, run through the same pipeline a passenger goes through: pattern parser (no model), the confirm step, the rules engine, the letter and its checker. Each stage is compared with what a person says is correct. Written by `npm run fieldtest`; do not edit by hand.", "");
+  const inventedCount = rs.filter((r) => r.invented).length;
+  L.push("Airline messages, with names, phone numbers and PNRs removed, run through the same pipeline a passenger goes through: pattern parser (no model), the confirm step, the rules engine, the letter and its checker. Each stage is compared with what a person says is correct. Written by `npm run fieldtest`; do not edit by hand.", "");
+  if (inventedCount > 0)
+    L.push(`**${inventedCount === rs.length ? "Every message in this run is INVENTED" : `${inventedCount} of ${rs.length} messages are INVENTED`}.** They were written for the test, in the shape of the airlines' messages, and are marked \`invented\` in the table below. They show what the parser can and cannot read; they are not evidence of how any airline really writes, so the rates here say nothing about real messages.`, "");
   L.push(`**Provider that read the messages: pattern parser, \`MODEL_PROVIDER=none\`. No model was involved.**`, "");
   if (rs.length === 0) return [...L, "No messages yet.", ""].join("\n");
 
   L.push("## Numbers", "");
   L.push(`- Messages: ${s.total} (${Object.entries(s.byAirline).map(([k, v]) => `${k} ${v}`).join(", ")}; ${Object.entries(s.byEvent).map(([k, v]) => `${k.replace("_", " ")} ${v}`).join(", ")})`);
+  L.push(`- Languages: ${Object.entries(s.byLanguage).map(([k, v]) => `${k} ${v}`).join(", ")}`);
   L.push(`- Read completely with no help from the passenger: ${s.readWithoutHelp} of ${s.total} (${pct(s.readWithoutHelp, s.total)})`);
   L.push(`- Rules engine agreed with the person's answer, after the passenger fixed what the parser missed: ${s.engineMatch} of ${s.total} (${pct(s.engineMatch, s.total)}); disagreed ${s.engineMismatch}; rejected ${s.engineRejected}`);
   L.push(`- Claim letter passed its own checker: ${s.letterOk} of ${s.letterOf}`, "");
   L.push("### What the parser read right, by field", "", "| Field | Right | Of | Rate |", "| --- | ---: | ---: | ---: |");
   for (const f of PARSER_FIELDS) L.push(`| ${f} | ${s.field[f].ok} | ${s.field[f].of} | ${pct(s.field[f].ok, s.field[f].of)} |`);
+  // The misses, field by field: which message, and whether the value was wrong, missing or made up.
+  L.push("", "### Misses per field", "");
+  let any = false;
+  for (const f of PARSER_FIELDS) {
+    const misses = rs.filter((r) => r.parser[f] !== "ok" && r.parser[f] !== "n/a");
+    if (misses.length === 0) continue;
+    any = true;
+    L.push(`- **${f}** (${misses.length} of ${rs.filter((r) => r.parser[f] !== "n/a").length}): ${misses.map((r) => `${r.id} ${r.parser[f]}`).join(", ")}`);
+  }
+  if (!any) L.push("None: every field of every message was read right.");
+  // By language, so a gap in Hinglish or Hindi shows next to English.
+  L.push("", "| Language | Messages | Read with no help | Fields wrong, missing or invented |", "| --- | ---: | ---: | ---: |");
+  for (const lang of Object.keys(s.byLanguage)) {
+    const own = rs.filter((r) => r.language === lang);
+    const misses = own.reduce((n, r) => n + PARSER_FIELDS.filter((f) => r.parser[f] !== "ok" && r.parser[f] !== "n/a").length, 0);
+    L.push(`| ${lang} | ${own.length} | ${own.filter((r) => r.corrections.length === 0).length} | ${misses} |`);
+  }
   L.push("", "## Message by message", "", "| ID | Airline | Event | Parser (wrong, missing or invented) | Fixed by hand | Engine | Letter |", "| --- | --- | --- | --- | --- | --- | --- |");
   for (const r of rs) {
     const bad = PARSER_FIELDS.filter((f) => r.parser[f] !== "ok" && r.parser[f] !== "n/a").map((f) => `${f}: ${r.parser[f]}`);
     const engine = r.engine === "match" ? "match" : r.engine === "rejected" ? `rejected (${(r.rejection ?? []).join(", ")})` : `MISMATCH: ${r.mismatches.join("; ")}`;
-    L.push(`| ${r.id} | ${r.airline} | ${r.event.replace("_", " ")} | ${bad.join("; ") || "all right"} | ${r.corrections.join(", ") || "none"} | ${engine} | ${r.letterOk === null ? "n/a" : r.letterOk ? "pass" : "FAIL"} |`);
+    L.push(`| ${r.id}${r.invented ? " (invented)" : ""} | ${r.airline} | ${r.event.replace("_", " ")} | ${bad.join("; ") || "all right"} | ${r.corrections.join(", ") || "none"} | ${engine} | ${r.letterOk === null ? "n/a" : r.letterOk ? "pass" : "FAIL"} |`);
   }
   const wrong = rs.filter((r) => r.engine !== "match" || r.letterOk === false || r.cardOk === false);
   L.push("", "## What it got wrong", "");

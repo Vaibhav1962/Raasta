@@ -1,4 +1,579 @@
 {
-  "_note": "Real airline messages for the field test, one object per message. Remove names, phone numbers, emails and PNRs before adding one, then set reviewed_for_privacy to true. This repository is public. See README.md for the format.",
-  "messages": []
+  "_note": "Field-test messages, one object per message. Every message in this file is INVENTED (\"invented\": true): written by Claude on 19 Dec 2026 to try the parser on Hinglish and Hindi, in the shape of the airlines' real messages. None is a real passenger's or a real airline's message, and none is evidence that any airline writes this way. The expected answers were decided by hand from the CAR text, not by running the engine. Real messages go in the same way, without the invented flag. See README.md for the format.",
+  "messages": [
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-en-01",
+      "language": "English",
+      "airline": "IndiGo",
+      "message": "IndiGo: Flight 6E 5127 DEL-BLR on 20 Dec, scheduled 07:30, is cancelled due to operational reasons. We are sorry for the inconvenience.",
+      "context": {
+        "arrival": "2026-12-20T10:20",
+        "told": "2026-12-20T05:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "6E 5127",
+        "date": "2026-12-20",
+        "time": "07:30",
+        "reason": "operational reasons",
+        "from": "DEL",
+        "to": "BLR"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional",
+          "inr": 10000,
+          "upTo": true
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-en-02",
+      "language": "English",
+      "airline": "Air India",
+      "message": "Air India: Flight AI 504 BOM-DEL on 21 Dec scheduled 09:00 is delayed by 2 hours 30 minutes due to technical reasons.",
+      "context": {
+        "arrival": "2026-12-21T11:10",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "AI 504",
+        "date": "2026-12-21",
+        "time": "09:00",
+        "reason": "technical reasons",
+        "from": "BOM",
+        "to": "DEL"
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-en-03",
+      "language": "English",
+      "airline": "Akasa Air",
+      "message": "Akasa Air: Your flight QP 1403 BOM-BLR on 19 Dec at 18:20 stands cancelled because of bad weather.",
+      "context": {
+        "arrival": "2026-12-19T20:05",
+        "told": "2026-12-19T09:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "QP 1403",
+        "date": "2026-12-19",
+        "time": "18:20",
+        "reason": "bad weather",
+        "from": "BOM",
+        "to": "BLR"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-en-04",
+      "language": "English",
+      "airline": "SpiceJet",
+      "message": "SpiceJet: SG 8194 DEL–GOI on 20 Dec scheduled 10:15 has been cancelled due to crew unavailability.",
+      "context": {
+        "arrival": "2026-12-20T12:50",
+        "told": "2026-12-19T22:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "SG 8194",
+        "date": "2026-12-20",
+        "time": "10:15",
+        "reason": "crew unavailability",
+        "from": "DEL",
+        "to": "GOI"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional",
+          "inr": 10000,
+          "upTo": true
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-01",
+      "language": "Hinglish",
+      "airline": "IndiGo",
+      "message": "IndiGo: Aapki flight 6E 2134 Delhi se Mumbai, 20 Dec ko subah 06:00 baje, technical karanon se cancel ho gayi hai. Refund ke liye goindigo.in dekhein.",
+      "context": {
+        "arrival": "2026-12-20T08:10",
+        "told": "2026-12-19T20:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "6E 2134",
+        "date": "2026-12-20",
+        "time": "06:00",
+        "reason": "technical",
+        "from": "DEL",
+        "to": "BOM"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional",
+          "inr": 10000,
+          "upTo": true
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-02",
+      "language": "Hinglish",
+      "airline": "Air India",
+      "message": "Air India: AI 677 Delhi se Bengaluru ki flight 21 December ko 09:40 baje radd kar di gayi hai, kharab mausam ke kaaran. Kripya refund ke liye sampark karein.",
+      "context": {
+        "arrival": "2026-12-21T12:30",
+        "told": "2026-12-21T04:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "AI 677",
+        "date": "2026-12-21",
+        "time": "09:40",
+        "reason": "kharab mausam",
+        "from": "DEL",
+        "to": "BLR"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      },
+      "notes": "Bad weather is outside the airline's control (CAR 1.5), so a person says no cash. The phrase lists have English words only, so the engine cannot know the Hinglish reason."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-03",
+      "language": "Hinglish",
+      "airline": "Akasa Air",
+      "message": "Akasa Air: Aapki flight QP 1101 Mumbai se Delhi, 20 Dec ko 14:00 baje, 2 ghante 30 minute late hai. Asuvidha ke liye kshama.",
+      "context": {
+        "arrival": "2026-12-20T16:10",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "QP 1101",
+        "date": "2026-12-20",
+        "time": "14:00",
+        "reason": null,
+        "from": "BOM",
+        "to": "DEL"
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-04",
+      "language": "Hinglish",
+      "airline": "SpiceJet",
+      "message": "SpiceJet: SG 3012 Delhi to Jaipur 20 Dec 07:05, ye flight cancel kar di gayi hai. Kaaran: operational.",
+      "context": {
+        "arrival": "2026-12-20T08:05",
+        "told": "2026-12-19T22:30",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "SG 3012",
+        "date": "2026-12-20",
+        "time": "07:05",
+        "reason": "operational",
+        "from": "DEL",
+        "to": "JAI"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional",
+          "inr": 5000,
+          "upTo": true
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-05",
+      "language": "Hinglish",
+      "airline": "Air India Express",
+      "message": "Air India Express: IX 2705 Kochi se Bengaluru, 20 Dec, 11:25 ki flight 3 ghante late hai. Wajah: kharab mausam.",
+      "context": {
+        "arrival": "2026-12-20T12:35",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "IX 2705",
+        "date": "2026-12-20",
+        "time": "11:25",
+        "reason": "kharab mausam",
+        "from": "COK",
+        "to": "BLR"
+      },
+      "expected": {
+        "meals": "not_owed",
+        "hotel": "not_yet"
+      },
+      "notes": "Same weather reason in Hinglish as inv-hg-02."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-06",
+      "language": "Hinglish",
+      "airline": "IndiGo",
+      "message": "IndiGo: 6E 301 Delhi se Mumbai, 20 Dec, 06:00. Aapko boarding se mana kiya gaya kyunki flight overbooked thi.",
+      "context": {
+        "alternate": "2026-12-20T15:00",
+        "oversold": "yes"
+      },
+      "truth": {
+        "event": "denied_boarding",
+        "flightNumber": "6E 301",
+        "date": "2026-12-20",
+        "time": "06:00",
+        "reason": null,
+        "from": "DEL",
+        "to": "BOM"
+      },
+      "expected": {
+        "cash": {
+          "status": "owed",
+          "inr": 10000,
+          "upTo": true
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-07",
+      "language": "Hinglish",
+      "airline": "Air India",
+      "message": "Air India: AI 805 Mumbai - Delhi 20 Dec 16:45 ki flight late hai. Naya samay 19:30.",
+      "context": {
+        "arrival": "2026-12-20T18:55",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "AI 805",
+        "date": "2026-12-20",
+        "time": "16:45",
+        "reason": null,
+        "from": "BOM",
+        "to": "DEL"
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      },
+      "notes": "Only the word \"late\" says it is a delay, so the confirm screen asks the passenger to confirm."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hg-08",
+      "language": "Hinglish",
+      "airline": "SpiceJet",
+      "message": "SpiceJet: SG 912 Dilli se Goa, kal subah 6 baje ki flight cancel ho gayi hai. Maaf kijiye.",
+      "context": {
+        "arrival": "2026-12-19T08:30",
+        "told": "2026-12-18T20:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "SG 912",
+        "date": "2026-12-19",
+        "time": "06:00",
+        "reason": null,
+        "from": "DEL",
+        "to": "GOX"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional",
+          "inr": 10000,
+          "upTo": true
+        }
+      },
+      "notes": "Written to be hard: a day given as \"kal\" (tomorrow), a time given as \"6 baje\", and Goa, which has two airports (Dabolim and Mopa), so the route is left for the passenger."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-01",
+      "language": "Hindi",
+      "airline": "IndiGo",
+      "message": "इंडिगो: आपकी उड़ान 6E 2134 दिल्ली से मुंबई, 20 दिसंबर को सुबह 06:00 बजे, तकनीकी कारणों से रद्द कर दी गई है।",
+      "context": {
+        "arrival": "2026-12-20T08:10",
+        "told": "2026-12-19T20:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "6E 2134",
+        "date": "2026-12-20",
+        "time": "06:00",
+        "reason": "तकनीकी",
+        "from": "DEL",
+        "to": "BOM"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional",
+          "inr": 10000,
+          "upTo": true
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-02",
+      "language": "Hindi",
+      "airline": "Air India",
+      "message": "एयर इंडिया: आपकी फ्लाइट AI 611 दिल्ली से कोलकाता, 21 दिसंबर, 13:10 को खराब मौसम के कारण कैंसिल हो गई है।",
+      "context": {
+        "arrival": "2026-12-21T15:30",
+        "told": "2026-12-21T07:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "AI 611",
+        "date": "2026-12-21",
+        "time": "13:10",
+        "reason": "खराब मौसम",
+        "from": "DEL",
+        "to": "CCU"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "not_owed"
+        }
+      },
+      "notes": "Same weather reason in Hindi as inv-hg-02."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-03",
+      "language": "Hindi",
+      "airline": "Akasa Air",
+      "message": "आकासा एयर: आपकी उड़ान QP 1501 बेंगलुरु से हैदराबाद, 20 दिसंबर को 08:00 बजे, 3 घंटे की देरी से उड़ेगी।",
+      "context": {
+        "arrival": "2026-12-20T09:20",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "QP 1501",
+        "date": "2026-12-20",
+        "time": "08:00",
+        "reason": null,
+        "from": "BLR",
+        "to": "HYD"
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-04",
+      "language": "Hindi",
+      "airline": "SpiceJet",
+      "message": "स्पाइसजेट: SG 8153 पुणे से दिल्ली की उड़ान, 19 दिसंबर 17:40, रद्द कर दी गई है। कारण: परिचालन कारण।",
+      "context": {
+        "arrival": "2026-12-19T19:40",
+        "told": "2026-12-19T09:00",
+        "contact": "yes"
+      },
+      "truth": {
+        "event": "cancellation",
+        "flightNumber": "SG 8153",
+        "date": "2026-12-19",
+        "time": "17:40",
+        "reason": "परिचालन कारण",
+        "from": "PNQ",
+        "to": "DEL"
+      },
+      "expected": {
+        "refund": "owed",
+        "cash": {
+          "status": "conditional",
+          "inr": 7500,
+          "upTo": true
+        }
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-05",
+      "language": "Hindi",
+      "airline": "Air India Express",
+      "message": "एयर इंडिया एक्सप्रेस: IX 1236 कोच्चि से बेंगलुरु, 20 दिसंबर को 12:30 की उड़ान 2 घंटे लेट है। अब 14:30 बजे उड़ेगी।",
+      "context": {
+        "arrival": "2026-12-20T13:40",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "IX 1236",
+        "date": "2026-12-20",
+        "time": "12:30",
+        "reason": null,
+        "from": "COK",
+        "to": "BLR"
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-06",
+      "language": "Hindi",
+      "airline": "IndiGo",
+      "message": "इंडिगो: आपकी उड़ान 6E 6021 मुंबई से चेन्नई, २१ दिसंबर को १०:१५ बजे, 2 घंटे 30 मिनट की देरी से रवाना होगी। कारण: तकनीकी खराबी",
+      "context": {
+        "arrival": "2026-12-21T12:10",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "6E 6021",
+        "date": "2026-12-21",
+        "time": "10:15",
+        "reason": "तकनीकी खराबी",
+        "from": "BOM",
+        "to": "MAA"
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      }
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-07",
+      "language": "Hindi",
+      "airline": "Air India",
+      "message": "एयर इंडिया: AI 441 दिल्ली से अहमदाबाद 20 दिसंबर 15:50 उड़ान में देर हो रही है।",
+      "context": {
+        "arrival": "2026-12-20T17:45",
+        "delayedDeparture": "2026-12-20T18:20",
+        "checkedIn": "yes"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "AI 441",
+        "date": "2026-12-20",
+        "time": "15:50",
+        "reason": null,
+        "from": "DEL",
+        "to": "AMD"
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      },
+      "notes": "The message does not say how late, so the new departure has to be added by hand."
+    },
+    {
+      "received_on": "2026-12-18",
+      "invented": true,
+      "reviewed_for_privacy": true,
+      "id": "inv-hi-08",
+      "language": "Hindi",
+      "airline": "IndiGo",
+      "message": "इंडिगो: उड़ान 6E 7730 आज दोपहर 2 बजे की है, दो घंटे की देरी से उड़ेगी।",
+      "context": {
+        "arrival": "2026-12-18T16:10",
+        "checkedIn": "yes",
+        "delayedDeparture": "2026-12-18T16:00"
+      },
+      "truth": {
+        "event": "delay",
+        "flightNumber": "6E 7730",
+        "date": "2026-12-18",
+        "time": "14:00",
+        "reason": null
+      },
+      "expected": {
+        "meals": "conditional",
+        "hotel": "not_yet"
+      },
+      "notes": "Written to be hard: \"आज\" (today), \"दोपहर 2 बजे\" (2 in the afternoon) and \"दो घंटे\" (two hours, spelled out) are not read."
+    }
+  ]
 }

@@ -61,3 +61,22 @@
     top: var(--s-5);
   }
 }
+
+/* One tap when the event is unclear (the word read was ambiguous, or none was found). */
+.suggest {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--white);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
+}
+.suggest__text {
+  margin: 0;
+  font-weight: 600;
+}
+.suggest__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}

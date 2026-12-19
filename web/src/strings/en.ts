@@ -129,6 +129,12 @@ export const en = {
     toLabel: "To",
     event: "What happened",
     events: { cancellation: "Cancelled", delay: "Delayed", denied_boarding: "Denied boarding" },
+    suggest: {
+      missing: "Raasta could not tell what happened to this flight. Tap one:",
+      low: "Raasta read “{word}” as {event}, but that word can mean other things. Is that right?",
+      yes: "Yes: {event}",
+      other: "No: {event}",
+    },
     dep: "Departs",
     arr: "Arrives",
     told: "You were told",
