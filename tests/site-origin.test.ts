@@ -127,7 +127,7 @@ describe("the weather block on the hosted build", () => {
 describe("no addresses, keys or account IDs in the repository", () => {
   it("no tracked file holds a function URL, an API address, an access key or the AWS account's ID", () => {
     const files = execSync("git ls-files", { encoding: "utf8" }).split("\n").filter(Boolean).filter((f) => !/\.(png|woff2?|traineddata|wasm|gz|ico|pdf)$/.test(f) && !f.endsWith("package-lock.json"));
-    const bad = /lambda-url\.[a-z0-9-]+\.on\.aws|execute-api\.[a-z0-9-]+\.amazonaws\.com|AKIA[0-9A-Z]{16}|aws_secret_access_key|arn:aws:[a-z0-9-]+:[a-z0-9-]*:(?!(\d)\1{11}:)\d{12}:/i;
+    const bad = /lambda-url\.[a-z0-9-]+\.on\.aws|execute-api\.[a-z0-9-]+\.amazonaws\.com|AKIA[0-9A-Z]{16}|aws_secret_[a]ccess_key|arn:aws:[a-z0-9-]+:[a-z0-9-]*:(?!(\d)\1{11}:)\d{12}:/i;
     const hits = files.filter((f) => bad.test(readFileSync(f, "utf8")));
     expect(hits).toEqual([]);
   });

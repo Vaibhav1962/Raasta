@@ -34,11 +34,12 @@ describe("what is written down", () => {
     expect(JSON.parse(json).parsed).toEqual({ looksLikeFlightMessage: true });
   });
 
-  it("the facts: the form, where each came from, the name typed for the letter", () => {
+  it("the facts: the form and where each came from. The name typed for the letter is not kept (tests/stored-data.test.ts)", () => {
     const back = JSON.parse(json) as ClaimState;
     expect(back.form.flightNumber).toBe("6E 2134");
     expect(back.form.reason).toBe("operational reasons");
-    expect(back.name).toBe("A Passenger");
+    expect(back).not.toHaveProperty("name");
+    expect(json).not.toContain("A Passenger");
   });
 
   it("the claim's source code never writes the message", () => {

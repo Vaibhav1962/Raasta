@@ -83,7 +83,9 @@ export const en = {
         items: [
           "The message you paste is never stored. It is held in memory while the page is open and is gone when you close it.",
           "A screenshot is read on this device. It is never uploaded or stored.",
-          "The facts read from the message, the name you type for the letter, and which letters you marked as sent are kept for {draft} days after your last change. A claim you are following is kept for {followed} days, because its steps are 15 days apart.",
+          "The facts read from the message, and which letters you marked as sent, are kept for {draft} days after your last change. A claim you are following is kept for {followed} days, because its steps are 15 days apart.",
+          "For a claim you are following, that is: the airline, flight number, route, scheduled and told times, the reason the airline gave, the fare if you typed it, your yes and no answers, the dates you marked each letter as sent, and the Case ID if you typed one. Nothing else.",
+          "No name, phone number, email address or booking reference (PNR) is kept. The name you type for a letter is held while the page is open, and you type it again after you close it.",
           "Your language choice is kept until you clear it. Whether the opening animation has played is kept for the visit only.",
         ],
       },

@@ -85,6 +85,24 @@ Nothing is fetched from a CDN. The worker script and WebAssembly core are served
 - React, React Router and Vite: MIT.
 - AI tool used to build this project: Claude Code (Anthropic).
 
+## What is kept on the device
+
+One entry in the browser's `localStorage`, key `raasta.claim.v3`, written by `web/src/lib/store.ts` (`tests/stored-data.test.ts` holds this list to what is really written). It is kept 7 days after the last change; **a claim being followed** (the customer-care letter was marked sent, and it is not a sample) is kept **60 days** after the last change, because its steps are 15 days apart. "Clear my data" removes it at any time.
+
+| Field | What it holds |
+|---|---|
+| `form` | `event`, `airline`, `flightNumber`, `from`, `to`, `dep`, `arr`, `told`, `reason` (the words the airline gave), `contact`, `fare` (only if typed), `delayed`, `checkedIn`, `domestic`, `oversold`, `alt`, `altAt`: the confirm form |
+| `sources` | for each form field, whether it came from the message or was typed |
+| `ladder` | `sent`: the date each letter was marked sent. `caseId`: the Case ID, only if typed (the airline's complaint reference, not a booking reference). `reply`: the date and the outcome word (`paid`, `refused` or `more_info`), not the reply's text |
+| `serverClaimId` | the random 22-character key of the follow-up record on AWS (empty if none) |
+| `sample` | which sample was used, or null |
+| `parsed` | only `looksLikeFlightMessage` (true or false): nothing read from the message is in it |
+| `savedAt` | when it was last changed |
+
+**There is no name, phone number, email address or PNR in it.** No field is for them; the name typed for a letter is held in memory while the page is open and is not written (it was, before 19 Dec 2026; entries written then are cleaned on load); and the free-text fields that are kept (`reason`, `flightNumber`, `fare`, `caseId`) are emptied when they hold something that looks like an email address or a phone number. A booking reference has no fixed shape, so it cannot be detected by pattern: nothing in the page asks for one, the message parser does not read one, and the pasted message itself is never stored. If a passenger types a PNR into the Case ID or the reason box, it would be kept.
+
+Also kept: the language choice (`raasta.lang`, until cleared) and, for the visit only (`sessionStorage`), whether the opening animation has played.
+
 ## Hosted site
 
 The hosted app is built by Amplify from `amplify.yml`. `design/hosted-checklist.md` is the checklist for setting the four ladder variables in the Amplify console and checking the whole ladder end to end, with no address or key in it.
