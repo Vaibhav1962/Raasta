@@ -75,7 +75,7 @@ export const en = {
   privacy: {
     title: "Privacy",
     // Shown under "What can leave this device" only where the page has a weather lookup of its own (the development copy).
-    weatherLookup: "The weather lookup sends an airport code to the NOAA Aviation Weather Center, through this site, and nothing else.",
+    weatherLookup: "The weather lookup sends an airport code to the NOAA Aviation Weather Center, through this site (on the hosted site, through Raasta’s own function on AWS), and nothing else.",
     intro: "What Raasta keeps, what can leave your device, and how to clear it. There is no account and no email address to give.",
     sections: [
       {
@@ -153,7 +153,7 @@ export const en = {
       title: "Built on AWS",
       intro: "The decision never needs AWS: the browser can work it out alone. These are the AWS services Raasta uses around it, and what each one does.",
       services: [
-        { name: "AWS Lambda", does: "Small programs behind seven public addresses: work out an answer with the same rules, speak the Hindi card, make and read a follow-up record, start and move the follow-up, and report the daily rules check." },
+        { name: "AWS Lambda", does: "Small programs behind eight public addresses: work out an answer with the same rules, speak the Hindi card, fetch an airport’s weather report as evidence, make and read a follow-up record, start and move the follow-up, and report the daily rules check." },
         { name: "Amazon DynamoDB", does: "Keeps the follow-up record: the airline’s code, the step, and when the next step is due. It is deleted after 180 days. It never holds your message, your name or your letter. A second small table holds the result of the daily rules check." },
         { name: "AWS Step Functions", does: "Runs the follow-up as a state machine: it waits, then moves to the next step when you say the airline replied. In the demo set-up the waits are seconds and the page shows a Demo badge; the real gap is 15 days." },
         { name: "Amazon EventBridge Scheduler", does: "Once a day, starts the check of whether the DGCA document has changed from the one the rules were written from." },

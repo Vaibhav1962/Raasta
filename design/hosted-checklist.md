@@ -15,7 +15,7 @@ design (anyone with one can call that function), but they are not kept in this r
    Also note `LadderTiming`: it says `DEMO` (waits of seconds) or `real` (15 days).
 3. **Set them in Amplify** (App settings, Environment variables), exactly these four names, all four needed:
    `VITE_CLAIM_CREATE_URL`, `VITE_CLAIM_READ_URL`, `VITE_LADDER_START_URL`, `VITE_LADDER_EVENT_URL`.
-   Optionally `RAASTA_SITE_ORIGIN` (same value as in step 1). If any of the four is missing, the page makes no server record and
+   Optionally `VITE_METAR_URL` (the `MetarEndpoint` output) to turn on the hosted weather block, and `RAASTA_SITE_ORIGIN` (same value as in step 1). If any of the four is missing, the page makes no server record and
    works as before; nothing breaks.
 4. **Redeploy the Amplify app** (a build reads the variables, so changing one needs a new build).
 
@@ -25,8 +25,8 @@ design (anyone with one can call that function), but they are not kept in this r
 - [ ] View source, or paste the link into a link-preview tool: `og:image`, `twitter:image` and the canonical link are full
       `https://...` addresses on the site's own origin, and the image loads.
 - [ ] Do the sample flow: Start, a sample message, Confirm, Result. Open "Evidence". For a fog sample the weather block says
-      **"The weather lookup is not available in the hosted version"**. It never says "We couldn't get the weather report", and
-      the browser's Network tab shows **no** request to `/api/metar`.
+      **"The weather lookup is not available in the hosted version"** (or, with `VITE_METAR_URL` set and the backend deployed, the airport's raw report with its source). It never says "We couldn't get the weather report", and
+      the browser's Network tab shows **no** request to `/api/metar` (with `VITE_METAR_URL` set it shows one GET to the function's address, with only an airport code, hours and a date in it).
 - [ ] Privacy screen: "What can leave this device" does not list the weather lookup.
 
 ## 3. Check the ladder end to end (needs the four variables)

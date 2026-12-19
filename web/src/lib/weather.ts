@@ -19,12 +19,24 @@ export function fmtIstUtc(iso: string, lang: "en" | "hi"): { ist: string; utc: s
 export const WEATHER_SOURCE = { name: "NOAA Aviation Weather Center", url: (icao: string) => `https://aviationweather.gov/data/metar/?ids=${icao}` };
 
 /**
- * Whether this build has a weather lookup. The lookup is the development server's own /api/metar (web/metar-proxy.ts):
- * a static host has no such route, so on the hosted build the call would only fail. There the page says the lookup is not
- * available instead of showing a failure. (A hosted lookup, if one is added, switches this on by being configured.)
+ * Whether this build has a weather lookup. In development it is the dev server's own /api/metar (web/metar-proxy.ts); on
+ * the hosted site it is the weather function (backend/metar.ts) when its address is set (VITE_METAR_URL). A static host
+ * has no /api/metar of its own, so with neither the call would only fail: there the page says the lookup is not available
+ * instead of showing a failure.
  */
-export function weatherLookupAvailable(env: { DEV?: boolean } | undefined = (import.meta as unknown as { env?: { DEV?: boolean } }).env): boolean {
-  return env?.DEV === true;
+export function weatherLookupAvailable(env: WeatherEnv | undefined = viteEnv): boolean {
+  return env?.DEV === true || Boolean(env?.VITE_METAR_URL);
+}
+
+interface WeatherEnv {
+  DEV?: boolean;
+  VITE_METAR_URL?: string;
+}
+const viteEnv = (import.meta as unknown as { env?: WeatherEnv }).env;
+
+/** Where the lookup is: the hosted function (VITE_METAR_URL, the backend stack's MetarEndpoint output) when set, else the dev server's own /api/metar. */
+export function metarEndpoint(env: WeatherEnv | undefined = viteEnv): string {
+  return env?.VITE_METAR_URL || "/api/metar";
 }
 
 /** The service keeps 30 days of archive; one day of margin. */
@@ -110,7 +122,7 @@ export async function fetchWeather({ icao, dep, now = new Date(), fetchImpl = fe
   if (!future) q.set("date", new Date(depMs).toISOString().replace(/\.\d{3}Z$/, "Z"));
   let rows: MetarRow[];
   try {
-    const res = await fetchImpl(`/api/metar?${q}`);
+    const res = await fetchImpl(`${metarEndpoint()}${metarEndpoint().includes("?") ? "&" : "?"}${q}`);
     if (!res.ok) return { ok: false, why: "unavailable" };
     rows = (await res.json()) as MetarRow[];
     if (!Array.isArray(rows)) return { ok: false, why: "unavailable" };

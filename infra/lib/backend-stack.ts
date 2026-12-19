@@ -34,6 +34,15 @@ function nodeFunction(scope: Construct, id: string, file: string, extra: { memor
   });
 }
 
+/** Reserved concurrency for the weather function, on the same terms as the audio function's (see below): unset unless RAASTA_METAR_RESERVED is a whole number. */
+function metarReserved(): number | undefined {
+  const v = process.env.RAASTA_METAR_RESERVED;
+  if (v === undefined || v === "" || v === "off") return undefined;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 1) throw new Error('RAASTA_METAR_RESERVED must be a whole number or "off"');
+  return n;
+}
+
 /**
  * How many copies of the audio function may run at once. Reserved concurrency takes from the account's
  * shared pool, and AWS keeps at least 10 of it unreserved, so a new account with the default quota of 10
@@ -61,6 +70,12 @@ export class BackendStack extends Stack {
     const audio = nodeFunction(this, "Audio", "audio.ts", { reservedConcurrency: audioReserved() });
     audio.addToRolePolicy(new PolicyStatement({ actions: ["polly:SynthesizeSpeech"], resources: ["*"] }));
     new CfnOutput(this, "AudioEndpoint", { value: addPublicUrl(this, "Audio", audio, ["POST"]) });
+
+    // Weather evidence for the hosted site: the airport's raw METAR from aviationweather.gov, for a closed list of airports.
+    // Its role has no permission beyond its own log group. It answers GET only, with a 6-second timeout, 128 MB, and four
+    // fields a report. Evidence only: nothing that decides an amount reads it (tests/metar-lambda.test.ts).
+    const metar = nodeFunction(this, "Metar", "metar.ts", { memorySize: 128, timeoutSeconds: 6, reservedConcurrency: metarReserved() });
+    new CfnOutput(this, "MetarEndpoint", { value: addPublicUrl(this, "Metar", metar, ["GET"]) });
 
     // Step 4: claim state. On-demand billing (no capacity to pay for when nobody is using it), and a time
     // to live: DynamoDB deletes a claim after its expiresAt. The table is kept if the stack is deleted.

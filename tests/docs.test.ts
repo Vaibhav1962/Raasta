@@ -35,9 +35,9 @@ describe("Built on AWS, on /how", () => {
     expect(read("infra/lib/dashboard.ts")).toContain("Dashboard(");
     expect(read("amplify.yml")).toContain("appRoot: web");
   });
-  it("the counts it states match the stack: seven public function addresses, 180 days, two weeks of logs, 15-day gap", () => {
-    expect((stack.match(/addPublicUrl\(this, "/g) ?? []).length).toBe(7);
-    expect(en.how.aws.services[0]!.does).toContain("seven");
+  it("the counts it states match the stack: eight public function addresses, 180 days, two weeks of logs, 15-day gap", () => {
+    expect((stack.match(/addPublicUrl\(this, "/g) ?? []).length).toBe(8);
+    expect(en.how.aws.services[0]!.does).toContain("eight");
     expect(read("backend/claims.ts")).toMatch(/KEEP_DAYS = 180/);
     expect(en.how.aws.services[1]!.does).toContain("180 days");
     expect(read("infra/lib/function-url.ts")).toContain("TWO_WEEKS");
