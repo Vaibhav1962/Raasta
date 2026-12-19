@@ -19,7 +19,7 @@ export const POLLY_VOICE = { VoiceId: "Aditi", Engine: "standard", LanguageCode:
  * so a caller cannot use this as a general text-to-speech service. tests/audio-lambda.test.ts re-measures
  * the cards and fails if the cap and the real text drift apart.
  */
-export const LIMITS = { lines: 12, lineChars: 100, totalChars: 600, bodyBytes: 4096 } as const;
+export const LIMITS = { lines: 12, lineChars: 90, totalChars: 500, bodyBytes: 4096 } as const;
 
 /** Hindi (Devanagari) letters, digits, spaces and the punctuation a card line uses. No markup, no other script. */
 const ALLOWED = /^[\p{Script=Devanagari}\p{N}A-Za-z\s.,:;!?()'’"“”%/\-–।₹]+$/u;

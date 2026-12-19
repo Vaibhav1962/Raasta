@@ -1,9 +1,9 @@
 // The design audit. Builds the app, serves the build, opens it in a headless Chromium and checks the rendered
-// screens (not the source) against the rules below, at 360 px and 1280 px wide, in English and in Hindi. Prints every
+// screens (not the source) against the rules below, at 360 px, 1280 px and 2560 px wide, in English and in Hindi. Prints every
 // finding and exits 1 if there is any. Run it with `npm run audit`.
 //
 //   npm run audit                 the whole audit
-//   npm run audit -- --width 360  one width (360 or 1280); also --lang en|hi, --screen <part of a screen name>
+//   npm run audit -- --width 360  one width (360, 1280 or 2560); also --lang en|hi, --screen <part of a screen name>
 //   npm run audit:self-test       puts one known violation of every rule into a page and checks the audit reports it
 //   npm run audit -- --verbose    also print the notes (see "Notes, not findings")
 //   npm run audit -- --screenshots docs/screens    also save a picture of the start, confirm, result, counter card and
@@ -31,7 +31,7 @@
 //                     torn apart), or a mix of scripts.
 //  tile-fit           Every tile lies inside its board, its text fits inside the tile, and no tile overlaps another.
 //  claim-label        Every claim line (a row of "What applies", a "Why" line, a "Do this now" step, a "What you can still do"
-//                     item, a counter-card block or quote, a "How it decides" step, a "What decides it" fact or change) has a
+//                     item, a "How it decides" step, a "What decides it" fact or change) has a
 //                     label: rule, from your message, Praapya's suggestion, evidence or not covered (.kind[data-kind]).
 //  tile-text          A board tile's text is at least 11 px (CONFIG.minTileText).
 //  board              A board's tiles are the board's own colours (Night board, Sodium tiles on Night raised; or
@@ -65,7 +65,7 @@ import { ensureWebDeps } from "./ensure-web-deps.mjs";
 const repo = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 export const CONFIG = {
-  widths: [360, 1280],
+  widths: [360, 1280, 2560],
   langs: ["en", "hi"],
   /** The smallest touch target, in px (the --target token). */
   minTarget: 44,
@@ -366,7 +366,7 @@ function auditPage(cfg) {
   }
   // ---- labels on claim lines: every line that states what she is owed, what a fact is or what to do carries a .kind
   // label (rule, from your message, Praapya's suggestion, evidence, not covered): see web/src/lib/claimKind.ts.
-  const CLAIM_LINES = ".owed-row, .why-list > li, .donow__step, .still__item, .card__block, .card__quote, .hid__step, .decides__fact, .decides__change";
+  const CLAIM_LINES = ".owed-row, .why-list > li, .donow__step, .still__item, .hid__step, .decides__fact, .decides__change";
   for (const el of vis.filter((e) => e.matches(CLAIM_LINES))) {
     if (!el.querySelector(".kind[data-kind]")) add("claim-label", el, "a claim line has no label (rule, from your message, suggestion, evidence or not covered)");
   }

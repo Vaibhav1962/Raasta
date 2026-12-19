@@ -69,7 +69,7 @@ describe("every displayed claim line has a label", () => {
     expect((result.match(/<KindTag kind="evidence" quiet \/>/g) ?? []).length).toBe(2);
     expect(result).toMatch(/R\.still\.records\.title[\s\S]{0,80}<KindTag kind="suggestion" quiet \/>/);
     const counter = read("web/src/screens/Counter.tsx");
-    expect((counter.match(/<KindTag /g) ?? []).length).toBe(3);
+    expect((counter.match(/<KindTag /g) ?? []).length).toBe(0); // the counter card carries no pills
     const how = read("web/src/screens/HowItDecides.tsx");
     expect((how.match(/<KindTag /g) ?? []).length).toBe(6);
   });
@@ -77,7 +77,7 @@ describe("every displayed claim line has a label", () => {
     const audit = read("scripts/design-audit.mjs");
     expect(audit).toContain('add("claim-label"');
     expect(audit).toContain('["claim-label", "claim-unlabelled"]');
-    for (const sel of [".owed-row", ".why-list > li", ".donow__step", ".still__item", ".card__block", ".card__quote", ".hid__step", ".decides__fact", ".decides__change"]) expect(audit).toContain(sel);
+    for (const sel of [".owed-row", ".why-list > li", ".donow__step", ".still__item", ".hid__step", ".decides__fact", ".decides__change"]) expect(audit).toContain(sel);
   });
 });
 
@@ -141,18 +141,22 @@ describe("legend, What decides it, Limits", () => {
 
 describe("the counter card says each thing once", () => {
   const counter = read("web/src/screens/Counter.tsx");
-  it("the quote box has one citation line, not a Hindi and an English one", () => {
+  const comp = read("web/src/ui/CounterCard.tsx");
+  it("the clause has one citation line, English only, inside one fold per card", () => {
     const card = buildCard(runs[0]!.decision as never, "6E 2134", defaultRules);
-    expect(card.quote).not.toBeNull();
-    expect(card.quote!.cite.hi).toContain("पैरा");
-    expect(card.quote!.cite.en).toContain("para");
-    expect(counter).toContain("card.quote.cite.en");
-    expect(counter).not.toContain("card.quote.cite[main]");
-    expect(counter).not.toContain("card.quote.cite[sub]");
+    const quoted = card.asks.filter((a) => a.quote);
+    expect(quoted.length).toBeGreaterThan(0);
+    expect((comp.match(/ask__cite/g) ?? []).length).toBe(1);
+    expect(comp).toContain("s.card.showClause");
   });
-  it("'Enter your fare to see the exact amount' sits inside the card, beside the amount, and not below it", () => {
-    const amount = counter.slice(counter.indexOf('className="card__amount"'), counter.indexOf("</article>"));
-    expect(amount).toMatch(/cardView\.passCap && \([\s\S]*?s\.result\.enterFare/);
+  it("the card carries no Rule pill and no 'From your message' tag", () => {
+    expect(counter).not.toContain("KindTag");
+    expect(comp).not.toContain("KindTag");
+    expect(comp).not.toContain("kind=");
+  });
+  it("the fare box sits inside the facts zone beside the amount, and not below the card", () => {
+    const facts = comp.slice(comp.indexOf('className="card__facts"'), comp.indexOf('className="card__asks"'));
+    expect(facts).toMatch(/showFare && [\s\S]*card__farebox/);
     expect(counter.slice(counter.indexOf("</article>"))).not.toContain("enterFare");
   });
 });

@@ -22,7 +22,9 @@ function initial(): Lang {
   } catch {
     /* storage can be blocked; the page works without it */
   }
-  return "en";
+  // Nothing chosen yet: the browser's own language. A Hindi browser gets Hindi; everything else gets English.
+  const browser = (typeof navigator !== "undefined" ? (navigator.languages?.[0] ?? navigator.language ?? "") : "").toLowerCase();
+  return browser.startsWith("hi") ? "hi" : "en";
 }
 
 export function LangProvider({ children }: { children: ReactNode }) {

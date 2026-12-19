@@ -1,9 +1,14 @@
 /*
-  The counter screen: Night, with the card on it. The card is the pass made large, readable at arm's
-  length: the chosen language big, the other under it. The language pill and "Larger text" are for the
-  person holding the phone; they do not change the app's language.
+  The counter screen: Night, with the card on it. The card is the pass made large, readable at arm's length, in one
+  language at a time (the app's language: the toggle here and the one in the header are the same setting). The toggle and
+  "Larger text" are for the person holding the phone.
+
+  Phone: one column, the headline and the amount first, then what to ask for, one card each.
+  Desktop (960 px and up): two zones across the whole width. The facts are on the left (what happened, then the amount with
+  the fare box beside it); "what to ask for" is a grid of cards on the right. Text lines never run wider than a reading width.
 */
 .counter {
+  --reading: 36ch;
   display: grid;
   gap: var(--s-4);
   align-content: start;
@@ -23,7 +28,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-2) var(--s-4);
-  width: min(100%, 680px);
+  width: 100%;
+  max-width: 2000px;
   margin-inline: auto;
   padding-block: var(--s-2);
   background: var(--night);
@@ -71,16 +77,16 @@
   color: var(--night);
 }
 
+/* ---- The sheet ---- */
 .card {
   --k: 1;
   position: relative;
-  display: grid;
-  gap: var(--s-5);
-  align-content: start;
-  width: min(100%, 680px);
+  width: 100%;
+  max-width: 2000px;
   margin-inline: auto;
-  padding: calc(var(--s-6) + 16px) var(--s-5) var(--s-5);
-  overflow: hidden;
+  padding: calc(var(--s-5) + 16px) var(--s-4) var(--s-5);
+  /* clip, not hidden: hidden would make the sheet the scroll container and the sticky facts would sit below its top */
+  overflow: clip;
   background: var(--paper);
   color: var(--night);
   border-radius: var(--radius-xl);
@@ -90,7 +96,7 @@
   --k: 1.3;
 }
 
-/* The hazard-stripe top edge. */
+/* The hazard-stripe top edge, the full width of the sheet. */
 .card__edge {
   position: absolute;
   top: 0;
@@ -100,59 +106,62 @@
   background: repeating-linear-gradient(135deg, var(--sodium) 0 14px, var(--night) 14px 28px);
 }
 
+.card__grid {
+  display: grid;
+  gap: var(--s-6);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .card {
+    padding: calc(var(--s-6) + 16px) var(--s-7) var(--s-7);
+  }
+  .card__grid {
+    grid-template-columns: minmax(320px, 5fr) 7fr;
+    gap: var(--s-7);
+  }
+  .card__facts {
+    position: sticky;
+    top: calc(var(--target) + var(--s-5));
+  }
+}
+
+/* ---- Left: the facts ---- */
+.card__facts {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
 .card__for {
-  display: grid;
-  font-weight: 700;
-  font-size: var(--t-small);
-  color: var(--haze);
-}
-
-.card__for span:first-child {
   font-size: calc(var(--t-card-label) * var(--k));
-  color: var(--night);
+  font-weight: 700;
+  color: var(--haze);
+  max-width: none;
 }
 
-.card__block {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.card__block + .card__block {
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--hairline);
-}
-
-.card__main {
+.card__headline {
   font-family: var(--font-heading);
   font-weight: 800;
   font-size: calc(var(--t-card-hi) * var(--k));
+  line-height: var(--lh-head);
+  max-width: var(--reading);
+}
+
+html[lang="hi"] .card__headline {
   line-height: var(--lh-head-hi);
-  max-width: none;
-}
-
-html .card__main[lang="en"] {
-  font-size: calc(var(--t-card-hi) * var(--k) * 0.92);
-  line-height: 1.3;
-}
-
-.card__sub {
-  font-size: calc(var(--t-card-en) * var(--k));
-  font-weight: 600;
-  line-height: 1.45;
-  color: var(--haze);
-  max-width: none;
 }
 
 .card__amount {
   display: grid;
-  gap: var(--s-1);
+  gap: var(--s-2);
+  justify-items: start;
   padding-top: var(--s-2);
 }
 
-/* The amount sits on a Sodium highlight that covers the whole height of the text. In Devanagari the marks above and below
-   the line (the matras and the headline) need the room, so the line is taller there and the highlight is the whole box. */
+/* The amount is the biggest thing on the page. It sits on a Sodium highlight that covers the whole height of the text. In
+   Devanagari the marks above and below the line need the room, so the line is taller there and the highlight is the whole box. */
 .card__big {
-  justify-self: start;
   padding: var(--s-1) var(--s-3);
   background: var(--sodium);
   border-radius: var(--radius);
@@ -160,11 +169,13 @@ html .card__main[lang="en"] {
   -webkit-box-decoration-break: clone;
   font-family: var(--font-heading);
   font-weight: 900;
-  font-size: calc(var(--t-card-amount) * var(--k));
+  font-size: calc(var(--t-card-amount) * 1.5 * var(--k));
   line-height: 1.35;
+  max-width: none;
 }
 
-.card__big[lang="hi"] {
+.card__big[lang="hi"],
+html[lang="hi"] .card__big {
   line-height: 1.75;
 }
 
@@ -172,77 +183,183 @@ html .card__main[lang="en"] {
   background: var(--haze-wash);
 }
 
-/* The conditions, each once, after what happened. */
-.card__conditions {
-  gap: var(--s-3);
+.card__amount-when {
+  font-size: calc(var(--t-card-tail-en) * var(--k));
+  font-weight: 600;
+  color: var(--haze);
+  max-width: var(--reading);
 }
 
-.card__big-sub {
-  font-size: calc(var(--t-card-amount-en) * var(--k));
+/* The fare box, beside the amount: type the fare and "up to" becomes the exact figure. */
+.card__farebox {
+  display: grid;
+  gap: var(--s-1);
+  justify-items: start;
+  width: min(100%, 22rem);
+  padding-top: var(--s-2);
+}
+
+.card__fare-label {
+  font-size: calc(var(--t-card-tail-en) * var(--k));
   font-weight: 700;
 }
 
-.card__tail {
+.card__fare {
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  background: var(--white);
+  color: var(--night);
+  border: 1.5px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  font-size: calc(var(--t-card-en) * var(--k));
+  font-weight: 700;
+}
+
+.card__fare::placeholder {
+  color: var(--haze);
+  opacity: 1;
+}
+
+.card__fare-hint {
+  font-size: var(--t-small);
+  color: var(--haze);
+  max-width: var(--reading);
+}
+
+/* ---- Right: what to ask for ---- */
+.card__asks {
   display: grid;
-  gap: 2px;
-  padding-left: var(--s-4);
-  border-left: 4px solid var(--sodium);
+  gap: var(--s-4);
 }
 
-.card--none .card__tail {
-  border-left-color: var(--haze-wash);
+.card__asks-title {
+  font-size: calc(var(--t-card-label) * var(--k));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--haze);
 }
 
-.card__tail-main {
-  font-weight: 600;
-  font-size: calc(var(--t-card-tail-hi) * var(--k));
-  line-height: var(--lh-body-hi);
-  max-width: none;
+html[lang="hi"] .card__asks-title {
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.card__tail-sub {
+.card__cards {
+  display: grid;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 720px) {
+  .card__cards {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  }
+}
+
+/* One card is one thing to ask for: the ask big, one muted line of why, one muted line of when, the clause behind a fold. */
+.ask {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+  padding: var(--s-5);
+  background: var(--paper-wash);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+}
+
+.ask__ask {
+  font-family: var(--font-heading);
+  font-weight: 800;
+  font-size: calc(var(--t-card-hi) * 0.85 * var(--k));
+  line-height: var(--lh-head);
+  max-width: var(--reading);
+}
+
+html[lang="hi"] .ask__ask {
+  line-height: var(--lh-head-hi);
+}
+
+.ask__why {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
   font-size: calc(var(--t-card-tail-en) * var(--k));
   color: var(--haze);
   max-width: none;
 }
 
-.card__quote {
-  margin: 0;
-  padding: var(--s-4);
-  background: var(--paper-wash);
-  border-radius: var(--radius);
+.ask__why > span:first-child {
+  max-width: var(--reading);
 }
 
-.card__quote p {
-  font-family: var(--font-heading);
-  font-size: calc(var(--t-letter) * var(--k));
-  line-height: var(--lh-letter);
-  max-width: none;
-}
-
-.card__quote footer {
-  display: grid;
-  margin-top: var(--s-2);
+/* The paragraph, small and at the right. */
+.ask__ref {
+  margin-left: auto;
   font-size: var(--t-small);
   font-weight: 700;
+  white-space: nowrap;
 }
 
-.card__where {
-  padding-top: var(--s-3);
-  border-top: 1px dashed var(--hairline-strong);
+.ask__when {
+  font-size: calc(var(--t-card-tail-en) * var(--k));
+  color: var(--haze);
+  max-width: var(--reading);
+}
+
+.ask__when-label {
   font-weight: 700;
-  max-width: none;
+}
+
+.ask__clause summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--target);
+  font-size: var(--t-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ask__quote {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) 0 var(--s-1);
+}
+
+.ask__quote blockquote {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--t-body);
+  line-height: var(--lh-letter);
+  max-width: 60ch;
+}
+
+.ask__cite,
+.ask__note {
+  font-size: var(--t-small);
+  font-weight: 600;
+  max-width: 60ch;
+}
+
+/* The link to the DGCA document: a full-size touch target. */
+.ask__cite a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .card__audio {
   display: grid;
   gap: var(--s-2);
-  width: min(100%, 680px);
-  margin-inline: auto;
-}
-
-.card__audio .btn {
   width: 100%;
+  max-width: 2000px;
+  margin-inline: auto;
 }
 
 .card__note {
@@ -277,26 +394,4 @@ html .card__main[lang="en"] {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 300ms;
-}
-
-/* Labels on the card's lines, and the fare hint beside the amount. The card is a light sheet, so the tag keeps its own colours. */
-.card .kind {
-  justify-self: start;
-  margin: 0 0 var(--s-1);
-}
-
-.card__fare {
-  justify-self: start;
-  min-height: var(--target);
-  color: var(--night);
-  font-weight: 700;
-  text-align: left;
-}
-
-/* The link to the DGCA document under the quoted clause: a full-size touch target on its own line. */
-.card__quote footer a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  width: fit-content;
 }

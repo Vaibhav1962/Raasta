@@ -8,6 +8,7 @@ export const UNREVIEWED_HI: string[] = [
   "kinds",
   "start.pasteHint",
   "days",
+  "card",
   "confirm.timesNotice",
   "confirm.hints.checkDate",
   "confirm.hints.checkTime",

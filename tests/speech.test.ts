@@ -131,13 +131,13 @@ describe("what is said", () => {
     expect(lines.join(" ")).not.toMatch(/INR|Please give me|DGCA/);
   });
 
-  it("includes the conditions, each once and as its own line, straight after what happened", () => {
-    const conditions = lines.filter((l) => l.includes("यह लागू है,"));
-    expect(conditions.length).toBe(card.conditions.length);
-    expect(new Set(conditions).size).toBe(conditions.length);
-    expect(lines[1]).toBe(card.conditions[0]!.items.hi); // what it covers, then the condition: two short lines
-    expect(lines.indexOf(conditions[0]!)).toBe(2);
+  it("says the amount and its condition straight after what happened, then each ask with its own conditions", () => {
+    expect(lines[1]).toBe("10000 रुपये तक");
+    expect(lines[2]).toBe(card.amount!.when[0]!.hi); // the condition goes with the amount
+    expect(lines[3]).toBe(card.asks[0]!.ask.hi); // then the first thing to ask for
+    for (const a of card.asks) expect(lines).toContain(a.ask.hi);
     for (const l of lines) expect(l.length).toBeLessThanOrEqual(100); // the audio service's own cap
+    expect(lines.length).toBeLessThanOrEqual(12);
   });
 
   it("an exact amount is spoken as that amount", () => {

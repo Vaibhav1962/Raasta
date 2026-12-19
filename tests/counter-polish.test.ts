@@ -29,23 +29,20 @@ describe("the counter screen", () => {
     expect(counter).toMatch(/onClick=\{async \(\) => \{\s*if \(playing\)/);
   });
 
-  it("the conditions are shown once, after what happened, and blocks carry none", () => {
-    expect(counter).toMatch(/i === 0 && card\.conditions\.length > 0/);
-    expect(counter).not.toMatch(/\.tails/);
-  });
-
   it("the amount's highlight covers the full text height, and more of it in Devanagari", () => {
-    const big = css.slice(css.indexOf(".card__big {"), css.indexOf(".card__big-sub"));
+    const big = css.slice(css.indexOf(".card__big {"), css.indexOf(".card--none .card__big"));
     expect(big).toMatch(/background: var\(--sodium\);/);
     expect(big).not.toMatch(/linear-gradient/);
-    expect(big).toMatch(/\.card__big\[lang="hi"\] \{\s*line-height: 1\.75;/);
+    expect(big).toMatch(/\.card__big\[lang="hi"\],\s*html\[lang="hi"\] \.card__big \{\s*line-height: 1\.75;/);
     expect(big).toMatch(/box-decoration-break: clone/);
   });
 
   it("the card's labels exist in both languages", () => {
-    expect(Object.keys(hi.card.items).sort()).toEqual(Object.keys(en.card.items).sort());
-    expect(en.card.conditionFor).toContain("{items}");
-    expect(hi.card.conditionFor).toContain("{applies}");
+    for (const k of ["askTitle", "when", "showClause", "clauseNote", "route", "where", "askRefund", "askEither", "askCash", "meals", "hotel", "whyMeals"] as const) {
+      expect(en.card[k].length, k).toBeGreaterThan(0);
+      expect(hi.card[k].length, k).toBeGreaterThan(0);
+    }
+    expect(hi.card.askEither).not.toContain("मुझे या तो मुझे");
   });
 });
 

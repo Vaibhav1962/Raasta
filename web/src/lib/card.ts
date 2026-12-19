@@ -1,9 +1,13 @@
 // The counter card: fixed Hindi and English templates filled from the engine's outcome.
 // No model writes any of it. Every amount, duration and quote comes from the outcome or
 // the rules file.
+//
+// One entitlement per card, in a fixed order: a full refund; then another flight or compensation (an either/or);
+// then meals and refreshments; then anything else (a hotel). A card has the ask, one line of why with its paragraph,
+// one "when this applies" line, and the exact clause behind a fold. The amount is on the card once, not on a block.
 
 import type { Entitlement, Outcome, RulesFile } from "../../../rules";
-import { limitsFrom, orderedConditions } from "./describe";
+import { conditionShort, limitsFrom } from "./describe";
 import { fill, fmtDuration, fmtRupees } from "./format";
 import { quoteFor, type Quote } from "./quotes";
 import { en } from "../strings/en";
@@ -14,115 +18,140 @@ export interface Bi {
   en: string;
   hi: string;
 }
-export interface CardBlock {
-  text: Bi;
-  /** The amount, large. Its conditions are in the card's `conditions`, once. */
-  big?: Bi;
-}
-/** One condition, stated once, with the things it covers: "Compensation, meals: This applies unless ...". */
-export interface CardCondition {
-  /** The whole line: "Compensation, meals: This applies unless ...". */
-  text: Bi;
-  /** The things it covers, "Compensation, meals", and the sentence alone. Spoken as two short lines. */
-  items: Bi;
-  applies: Bi;
-}
-export interface CardModel {
-  flight: string;
-  blocks: CardBlock[];
-  /** Every condition that applies to anything asked for, each once, in a fixed order. Shown after what happened. */
-  conditions: CardCondition[];
-  quote: (Quote & { cite: Bi }) | null;
+
+/** What the passenger knows about the flight, to put in the headline: the route as typed and the flight's date. */
+export interface Where {
+  from?: string;
+  to?: string;
+  /** The date as "Fri 18 Dec", per language. */
+  date?: Bi;
 }
 
-type Item = "refund" | "cash" | "meals" | "hotel" | "facilities";
+export type AskId = "refund" | "either" | "meals" | "hotel";
+
+export interface CardAsk {
+  id: AskId;
+  /** What to ask for, in the words a passenger would say it. */
+  ask: Bi;
+  /** One muted line: what the rules say. */
+  why: Bi;
+  /** The paragraph it rests on, "CAR 3.3.2". The same in both languages. */
+  ref: string;
+  /** Every condition for this card, each a short phrase. They are shown in one line. Empty when there is none. */
+  when: Bi[];
+  /** The exact clause words, for the fold. Null where no single piece of a clause stands behind the card. */
+  quote: Quote | null;
+}
+
+export interface CardAmount {
+  /** "Up to ₹10,000", the biggest thing on the page. */
+  big: Bi;
+  /** A cap: the exact figure needs her fare. */
+  capped: boolean;
+  /** Its conditions, short, beside it. */
+  when: Bi[];
+}
+
+export interface CardModel {
+  flight: string;
+  /** What happened, with the route and the date when they are known. */
+  headline: Bi;
+  /** The same without the route and date: the spoken line stays short (the audio service takes lines of at most 100 characters). */
+  headlineShort: Bi;
+  amount: CardAmount | null;
+  asks: CardAsk[];
+}
 
 const OPEN = new Set(["owed", "conditional"]);
 
-export function buildCard(o: Outcome, flight: string, rules: RulesFile): CardModel {
+export function buildCard(o: Outcome, flight: string, rules: RulesFile, where: Where = {}): CardModel {
   const lim = limitsFrom(rules);
   const both = (f: (s: Strings, lang: "en" | "hi") => string): Bi => ({ en: f(en, "en"), hi: f(hi, "hi") });
-  const blocks: CardBlock[] = [];
-
-  // What happened.
-  if (o.event === "cancellation") {
-    blocks.push({
-      text: both((s, l) =>
-        o.derived.informedPer331
-          ? fill(s.card.cancelledInTime, { flight })
-          : fill(s.card.cancelledShort, { flight, limit: fmtDuration(lim.noticeLimit, l) }),
-      ),
-    });
-  } else if (o.event === "delay") {
-    blocks.push({ text: both((s, l) => fill(s.card.delayed, { flight, delay: fmtDuration(o.derived.delayMinutes ?? 0, l) })) });
-  } else {
-    blocks.push({ text: both((s) => fill(s.card.denied, { flight })) });
-  }
-
-  // The conditions, each once. A condition shared by several things is listed with all of them.
-  const covers = new Map<string, Item[]>();
-  const note = (e: Entitlement, item: Item) => {
-    if (e.status !== "conditional") return;
-    for (const code of orderedConditions(e.conditions)) covers.set(code, [...(covers.get(code) ?? []), ...(covers.get(code)?.includes(item) ? [] : [item])]);
+  const whenOf = (codes: string[]): Bi[] => {
+    const e = conditionShort(codes, en);
+    const h = conditionShort(codes, hi);
+    return e.map((t, i) => ({ en: t, hi: h[i]! }));
   };
+  const unionWhen = (es: Entitlement[]): Bi[] => {
+    const seen = new Set<string>();
+    const codes: string[] = [];
+    for (const e of es) for (const c of e.conditions) if (!seen.has(c)) (seen.add(c), codes.push(c));
+    return whenOf(codes);
+  };
+  const ref = (q: Quote | null, e: Entitlement) => `CAR ${q?.clauseId ?? e.clauses[0]?.id ?? ""}`.trim();
 
-  // What is asked for: one block per entitlement that is owed or owed on a condition.
+  // The headline: what happened, with the route and the date in brackets when they are known.
+  const whereText = (s: Strings, lang: "en" | "hi") => {
+    const parts = [where.from && where.to ? fill(s.card.route, { from: where.from, to: where.to }) : "", where.date?.[lang] ?? ""].filter(Boolean);
+    return parts.length > 0 ? fill(s.card.where, { parts: parts.join(", ") }) : "";
+  };
+  const headlineWith = (withWhere: boolean) =>
+    both((s, l) => {
+      const w = withWhere ? whereText(s, l) : "";
+      if (o.event === "cancellation") {
+        return o.derived.informedPer331
+          ? fill(s.card.cancelledInTime, { flight, where: w })
+          : fill(s.card.cancelledShort, { flight, where: w, limit: fmtDuration(lim.noticeLimit, l) });
+      }
+      if (o.event === "delay") return fill(s.card.delayed, { flight, where: w, delay: fmtDuration(o.derived.delayMinutes ?? 0, l) });
+      return fill(s.card.denied, { flight, where: w });
+    });
+  const headline = headlineWith(true);
+  const headlineShort = headlineWith(false);
 
-  for (const e of o.entitlements) {
-    if (e.kind === "meals" && e.status === "not_yet" && e.threshold) {
-      blocks.push({ text: both((s, l) => fill(s.card.mealsLater, { duration: fmtDuration(e.threshold!.delayMinutes, l) })) });
-      continue;
-    }
-    if (!OPEN.has(e.status)) continue;
-    switch (e.kind) {
-      case "refund_or_alternate":
-        blocks.push({
-          text: both((s, l) =>
-            e.ruleId === "delay.alternate_or_refund"
-              ? fill(s.card.refundDelay, { window: fmtDuration(lim.altWindow, l) })
-              : e.ruleId === "denied.tiers"
-                ? s.card.refundDenied
-                : s.card.refundCancel,
-          ),
-        });
-        note(e, "refund");
-        break;
-      case "cash_compensation":
-        if (e.amount) {
-          const a = e.amount;
-          blocks.push({
-            text: both((s) => (e.withFullRefund ? s.card.cashWithRefund : s.card.cashAlone)),
-            big: both((s) => fill(a.upTo ? s.result.pass.upTo : s.result.pass.exact, { amount: fmtRupees(a.inr) })),
-          });
-          note(e, "cash");
-        }
-        break;
-      case "meals":
-        blocks.push({ text: both((s) => s.card.meals) });
-        note(e, "meals");
-        break;
-      case "hotel":
-        blocks.push({ text: both((s) => s.card.hotel) });
-        note(e, "hotel");
-        break;
-      case "airport_facilities":
-        blocks.push({ text: both((s) => s.card.facilities) });
-        note(e, "facilities");
-        break;
+  const open = o.entitlements.filter((e) => OPEN.has(e.status));
+  const cashOpen = open.some((e) => e.kind === "cash_compensation" && e.amount);
+  const cash = open.find((e) => e.kind === "cash_compensation" && e.amount);
+  const refund = open.find((e) => e.kind === "refund_or_alternate");
+  const asks: CardAsk[] = [];
+
+  // 1 and 2. A refund, then another flight or compensation.
+  if (refund) {
+    const q = quoteFor(refund, rules, cashOpen);
+    if (cashOpen && o.event === "cancellation") {
+      // 3.3.2: the full refund is one card; the choice between another flight and compensation is the next.
+      asks.push({ id: "refund", ask: both((s) => s.card.askRefund), why: both((s) => s.card.whyRefund), ref: ref(q, refund), when: whenOf(refund.conditions), quote: q });
+      const qc = cash ? quoteFor(cash, rules, true) : null;
+      asks.push({ id: "either", ask: both((s) => s.card.askEither), why: both((s) => s.card.whyEither), ref: ref(qc, cash!), when: unionWhen(cash ? [cash] : []), quote: qc });
+    } else {
+      const delayRule = refund.ruleId === "delay.alternate_or_refund";
+      asks.push({
+        id: "refund",
+        ask: both((s, l) => (delayRule ? fill(s.card.refundDelay, { window: fmtDuration(lim.altWindow, l) }) : refund.ruleId === "denied.tiers" ? s.card.refundDenied : s.card.refundCancel)),
+        why: both((s) => (delayRule ? s.card.whyDelayRefund : s.card.whyRefundOrAlt)),
+        ref: ref(q, refund),
+        when: whenOf(refund.conditions),
+        quote: q,
+      });
     }
   }
+  if (cash && !(refund && o.event === "cancellation")) {
+    // Denied boarding (or compensation with no refund entitlement): compensation alone.
+    const qc = quoteFor(cash, rules, true);
+    asks.push({ id: "either", ask: both((s) => s.card.askCash), why: both((s) => s.card.whyCash), ref: ref(qc, cash), when: unionWhen([cash]), quote: qc });
+  }
 
-  // One quote: the cash tier if cash is owed, otherwise the first thing asked for.
-  const lead = o.entitlements.find((e) => e.kind === "cash_compensation" && OPEN.has(e.status) && e.amount) ?? o.entitlements.find((e) => OPEN.has(e.status));
-  const cashOpen = o.entitlements.some((e) => e.kind === "cash_compensation" && OPEN.has(e.status));
-  const q = lead ? quoteFor(lead, rules, cashOpen) : null;
-  const quote = q ? { ...q, cite: both((s) => fill(s.card.quoteFrom, { id: q.clauseId })) } : null;
+  // 3. Meals and refreshments: one card, however many entitlements say it (meals, airport meals, meals due later).
+  const mealsOpen = open.filter((e) => e.kind === "meals" || e.kind === "airport_facilities");
+  const mealsLater = o.entitlements.find((e) => e.kind === "meals" && e.status === "not_yet" && e.threshold);
+  const mealsFor = mealsOpen[0] ?? mealsLater;
+  if (mealsFor) {
+    const q = quoteFor(mealsFor, rules, cashOpen);
+    const airportOnly = mealsOpen.length > 0 && mealsOpen.every((e) => e.kind === "airport_facilities");
+    const when = mealsOpen.length > 0 ? unionWhen(mealsOpen) : [both((s, l) => fill(s.card.mealsWhen, { duration: fmtDuration(mealsLater!.threshold!.delayMinutes, l) }))];
+    asks.push({ id: "meals", ask: both((s) => (airportOnly ? s.card.mealsAirport : s.card.meals)), why: both((s) => s.card.whyMeals), ref: ref(q, mealsFor), when, quote: q });
+  }
 
-  const conditions: CardCondition[] = [...covers.entries()].map(([code, items]) => {
-    const itemsText = both((s) => items.map((i) => s.card.items[i]).join(", "));
-    const applies = both((s) => fill(s.card.applies, { conditions: (s.result.conditions as Record<string, string>)[code] ?? code }));
-    return { text: both((s, l) => fill(s.card.conditionFor, { items: itemsText[l], applies: applies[l] })), items: itemsText, applies };
-  });
+  // 4. Anything else.
+  for (const e of open.filter((x) => x.kind === "hotel")) {
+    const q = quoteFor(e, rules, cashOpen);
+    asks.push({ id: "hotel", ask: both((s) => s.card.hotel), why: both((s) => s.card.whyHotel), ref: ref(q, e), when: whenOf(e.conditions), quote: q });
+  }
 
-  return { flight, blocks, conditions, quote };
+  const amount: CardAmount | null =
+    cash?.amount
+      ? { big: both((s) => fill(cash.amount!.upTo ? s.result.pass.upTo : s.result.pass.exact, { amount: fmtRupees(cash.amount!.inr) })), capped: cash.amount.upTo, when: whenOf(cash.conditions) }
+      : null;
+
+  return { flight, headline, headlineShort, amount, asks };
 }

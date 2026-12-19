@@ -52,7 +52,7 @@ describe("the disclaimer", () => {
 });
 
 describe("quoted clause text carries the DGCA link", () => {
-  it.each(["screens/Counter.tsx", "screens/ReplyReader.tsx", "ui/ProofPanel.tsx"])("%s", (f) => {
+  it.each(["ui/CounterCard.tsx", "screens/ReplyReader.tsx", "ui/ProofPanel.tsx"])("%s", (f) => {
     expect(readFileSync(`web/src/${f}`, "utf8")).toMatch(/DGCA_SOURCE_URL|c\.sourceUrl/);
   });
 });

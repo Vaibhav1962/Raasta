@@ -29,14 +29,16 @@ export interface SpeechProvider {
  */
 export function speechLines(card: CardModel): string[] {
   const say = (t: string) => t.replace(/₹\s?([\d,]+)/g, (_, n: string) => `${n.replace(/,/g, "")} रुपये`);
-  const out: string[] = [];
-  card.blocks.forEach((b, i) => {
-    out.push(say(b.text.hi));
-    if (b.big) out.push(say(b.big.hi));
-    // The conditions come once, straight after what happened, as on the card.
-    // Two short lines each (what it covers, then the condition): the audio service takes lines of at most 100 characters.
-    if (i === 0) for (const c of card.conditions) out.push(say(c.items.hi), say(c.applies.hi));
-  });
+  const out: string[] = [say(card.headlineShort.hi)];
+  // The amount once, with its conditions, then each card: the ask, then its conditions as short lines.
+  if (card.amount) {
+    out.push(say(card.amount.big.hi));
+    for (const w of card.amount.when) out.push(say(w.hi));
+  }
+  for (const a of card.asks) {
+    out.push(say(a.ask.hi));
+    for (const w of a.when) out.push(say(w.hi));
+  }
   return out;
 }
 

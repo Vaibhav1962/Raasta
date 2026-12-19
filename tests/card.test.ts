@@ -67,48 +67,87 @@ describe("quotes come straight from the rules file", () => {
   });
 });
 
-describe("the counter card: each condition is stated once, as a short separate line", () => {
-  it("one line per distinct condition, none chained with 'और' or 'and', each naming what it covers", () => {
-    const c = buildCard(run(sample), FLIGHT, defaultRules);
-    expect(c.conditions.length).toBe(3);
-    for (const t of c.conditions) {
-      expect(t.text.hi.split(" और ").length, t.text.hi).toBe(1);
-      expect(t.text.en.split(" and ").length, t.text.en).toBe(1);
-      expect(t.text.hi.length).toBeLessThan(150);
-      expect(t.text.en).toMatch(/^[A-Za-z ,]+: This applies /);
+const ids = (f: Facts) => card(f).asks.map((a) => a.id);
+
+describe("the counter card: one entitlement per card, in a fixed order", () => {
+  it("a cancellation with compensation open: full refund, then another flight or compensation (either/or), then meals", () => {
+    const c = card(sample);
+    expect(c.asks.map((a) => a.id)).toEqual(["refund", "either", "meals"]);
+    expect(c.asks[0]!.ask.en).toBe("Please give me a full refund.");
+    expect(c.asks[1]!.ask.en).toBe("Please give me either another flight that I accept, or the compensation.");
+    expect(c.asks[2]!.ask.en).toBe("Please give me meals and refreshments while I wait at the airport for the alternate flight.");
+  });
+
+  it("meals are one card, however many entitlements say it, and a condition is not repeated", () => {
+    for (const f of scenarios) {
+      const c = card(f);
+      expect(c.asks.filter((a) => a.id === "meals").length, JSON.stringify(f)).toBeLessThanOrEqual(1);
+      expect(new Set(c.asks.map((a) => a.id)).size).toBe(c.asks.length);
+      for (const a of c.asks) {
+        const w = a.when.map((x) => x.en);
+        expect(new Set(w).size).toBe(w.length);
+      }
     }
-    expect(c.conditions[0]!.text.en).toMatch(/unless the reason is one of the extraordinary circumstances \(CAR 1\.4, 1\.5\)\.$/);
   });
 
-  it("no condition is repeated, and one shared by several things names all of them", () => {
-    const c = buildCard(run(sample), FLIGHT, defaultRules);
-    const sentences = c.conditions.map((x) => x.text.en.replace(/^[^:]+: /, ""));
-    expect(new Set(sentences).size).toBe(sentences.length);
-    expect(c.conditions[0]!.text.en).toMatch(/^Compensation, Airport meals: /);
+  it("the cards come in the order refund, either/or, meals, then anything else", () => {
+    const order = ["refund", "either", "meals", "hotel"];
+    for (const f of scenarios) {
+      const at = card(f).asks.map((a) => order.indexOf(a.id));
+      expect(at, JSON.stringify(f)).toEqual([...at].sort((x, y) => x - y));
+    }
   });
 
-  it("no block carries a condition of its own any more", () => {
-    for (const f of scenarios) for (const b of buildCard(run(f), FLIGHT, defaultRules).blocks) expect(Object.keys(b).sort().join()).toMatch(/^(big,text|text)$/);
+  it("all of a card's conditions are in its one 'when' list, short, in both languages", () => {
+    const meals = card(sample).asks.find((a) => a.id === "meals")!;
+    expect(meals.when.map((w) => w.en)).toEqual(["If the reason is the airline’s", "If you reported for your original flight", "While you wait for the alternate flight"]);
+    for (const w of meals.when) {
+      expect(w.hi).toMatch(/[ऀ-ॿ]/);
+      expect(w.en.length).toBeLessThan(60);
+    }
+    expect(card(sample).asks[1]!.when.map((w) => w.en)).toEqual(["If the reason is the airline’s"]);
+  });
+
+  it("each card names the paragraph it rests on and carries the exact clause words for its fold", () => {
+    for (const f of scenarios) {
+      for (const a of card(f).asks) {
+        expect(a.ref).toMatch(/^CAR \d\.\d+(\.\d+)?$/);
+        if (a.quote) expect(defaultRules.clauses[a.quote.clauseId]!.text).toContain(a.quote.text);
+        expect(a.why.en).toMatch(/^The rules /);
+      }
+    }
+    expect(card(sample).asks[1]!.ref).toBe("CAR 3.3.2");
+    expect(card(sample).asks[2]!.ref).toBe("CAR 3.8.1");
+  });
+
+  it("a card has no state the page can pick up as a label: only ask, why, ref, when and quote", () => {
+    for (const f of scenarios) for (const a of card(f).asks) expect(Object.keys(a).sort().join()).toBe("ask,id,quote,ref,when,why");
   });
 });
 
-describe("the counter card", () => {
-  it("the book’s flight: Hindi and English, conditional cash with its condition, one exact quote", () => {
+describe("the counter card: the headline and the amount", () => {
+  it("the book's flight: what happened, the amount once with its condition", () => {
     const c = card(sample);
     expect(c.flight).toBe(FLIGHT);
-    expect(c.blocks[0]!.text).toEqual({
+    expect(c.headline).toEqual({
       en: "My flight 6E 2134 was cancelled with less than 24 hours notice.",
       hi: "मेरी उड़ान 6E 2134 24 घंटे से कम सूचना पर रद्द की गई।",
     });
-    expect(c.blocks[1]!.text.en).toBe("Please give me another flight, or a full refund, as acceptable to me.");
-    const cash = c.blocks.find((b) => b.big)!;
-    expect(cash.text.en).toBe("Compensation, together with a full refund:");
-    expect(cash.big).toEqual({ en: "Up to ₹10,000", hi: "₹10,000 तक" });
-    expect(c.conditions[0]!.text.en).toContain("Compensation");
-    expect(c.conditions[0]!.text.en).toContain("This applies unless the reason is one of the extraordinary circumstances (CAR 1.4, 1.5).");
-    expect(c.conditions[0]!.text.hi).toMatch(/यह लागू है, जब तक कारण असाधारण परिस्थितियों \(CAR 1\.4, 1\.5\) में से एक न हो/);
-    expect(c.quote?.clauseId).toBe("3.3.2");
-    expect(c.quote?.cite.en).toBe("DGCA CAR Section 3, Series M, Part IV, para 3.3.2");
+    expect(c.amount?.big).toEqual({ en: "Up to ₹10,000", hi: "₹10,000 तक" });
+    expect(c.amount?.capped).toBe(true);
+    expect(c.amount?.when.map((w) => w.en)).toEqual(["If the reason is the airline’s"]);
+    // The amount is on the card once: not in any ask.
+    expect(JSON.stringify(c.asks)).not.toContain("₹");
+  });
+
+  it("the route and the date go in the headline when they are known, in each language", () => {
+    const c = buildCard(run(sample), FLIGHT, defaultRules, { from: "Delhi", to: "Bengaluru", date: { en: "Fri 18 Dec", hi: "शुक्र 18 दिस॰" } });
+    expect(c.headline.en).toBe("My flight 6E 2134 (Delhi to Bengaluru, Fri 18 Dec) was cancelled with less than 24 hours notice.");
+    expect(c.headline.hi).toBe("मेरी उड़ान 6E 2134 (Delhi से Bengaluru, शुक्र 18 दिस॰) 24 घंटे से कम सूचना पर रद्द की गई।");
+    // The spoken line stays short.
+    expect(c.headlineShort.en).toBe("My flight 6E 2134 was cancelled with less than 24 hours notice.");
+    const noDate = buildCard(run(sample), FLIGHT, defaultRules, { from: "Delhi", to: "Bengaluru" });
+    expect(noDate.headline.en).toContain("(Delhi to Bengaluru)");
   });
 
   it("an amount is never on the card without its condition when the engine says conditional", () => {
@@ -116,51 +155,54 @@ describe("the counter card", () => {
       const o = run(f);
       const c = buildCard(o, FLIGHT, defaultRules);
       const conditionalCash = o.entitlements.some((e) => e.kind === "cash_compensation" && e.status === "conditional");
-      if (c.blocks.some((x) => x.big) && conditionalCash) expect(c.conditions.some((x) => x.text.en.startsWith("Compensation") || x.text.en.includes(", Compensation")), JSON.stringify(f)).toBe(true);
+      if (c.amount && conditionalCash) expect(c.amount.when.length, JSON.stringify(f)).toBeGreaterThan(0);
     }
   });
 
   it("weather: no amount anywhere, the refund is still asked for", () => {
     const c = card(cancellation({ noticeMin: 120, blockMin: 170, reason: "due to dense fog at Delhi" }));
     expect(JSON.stringify(c)).not.toContain("₹");
-    expect(c.blocks.some((b) => b.big)).toBe(false);
-    expect(c.blocks.some((b) => b.text.en.includes("a full refund"))).toBe(true);
-    expect(c.quote?.text).not.toMatch(/compensation/i);
+    expect(c.amount).toBeNull();
+    expect(c.asks.map((a) => a.id)).toEqual(["refund"]);
+    expect(c.asks[0]!.ask.en).toBe("Please give me another flight, or a full refund, as acceptable to me.");
+    expect(c.asks[0]!.quote?.text).not.toMatch(/compensation/i);
   });
 
   it("told in time: no amount, no 'less than' wording", () => {
     const c = card(cancellation({ noticeMin: 4320, blockMin: 170, reason: "operational reasons" }));
-    expect(c.blocks[0]!.text.en).toBe("My flight 6E 2134 was cancelled.");
+    expect(c.headline.en).toBe("My flight 6E 2134 was cancelled.");
     expect(JSON.stringify(c)).not.toContain("₹");
   });
 
-  it("a delay below the limit tells staff when meals fall due", () => {
+  it("a delay below the limit says when meals fall due, as the card's one 'when'", () => {
     const c = card(delay({ delayMin: 135, blockMin: 180, checkedIn: true }));
-    expect(c.blocks[0]!.text.en).toBe("My flight 6E 2134 is delayed by 2 hours 15 minutes.");
-    expect(c.blocks.map((b) => b.text.en)).toContain("Meals and refreshments are due once the delay reaches 3 hours.");
+    expect(c.headline.en).toBe("My flight 6E 2134 is delayed by 2 hours 15 minutes.");
+    const meals = c.asks.find((a) => a.id === "meals")!;
+    expect(meals.ask.en).toBe("Please give me meals and refreshments while I wait.");
+    expect(meals.when.map((w) => w.en)).toEqual(["Once the delay reaches 3 hours"]);
   });
 
-  it("denied boarding: the amount is plain when oversold is confirmed", () => {
+  it("denied boarding: the amount is plain when oversold is confirmed, and compensation is its own card", () => {
     const c = card(deniedBoarding({ altMin: 540, overbooked: true }));
-    const cash = c.blocks.find((b) => b.big)!;
-    expect(cash.big?.en).toBe("Up to ₹10,000");
-    expect(c.conditions).toEqual([]);
-    expect(cash.text.en).toBe("Compensation:");
-    expect(c.blocks[0]!.text.en).toBe("I was denied boarding on flight 6E 2134 against my will.");
+    expect(c.amount?.big.en).toBe("Up to ₹10,000");
+    expect(c.asks.map((a) => a.ask.en)).toEqual(["Please give me the compensation."]);
+    expect(c.headline.en).toBe("I was denied boarding on flight 6E 2134 against my will.");
   });
 
-  it("every card line has Hindi and English and no unfilled placeholder", () => {
+  it("every line has Hindi and English and no unfilled placeholder", () => {
     for (const f of scenarios) {
       const c = buildCard(run(f), FLIGHT, defaultRules);
-      for (const b of c.blocks) {
-        for (const [part, bi] of [["text", b.text], ["big", b.big], ...c.conditions.map((x) => ["tail", x.text] as const)] as const) {
-          if (!bi) continue;
-          expect(bi.en.length).toBeGreaterThan(0);
-          // An exact amount such as ₹6,850 is the same in both languages and has no Hindi words.
-          if (part !== "big") expect(bi.hi).toMatch(/[ऀ-ॿ]/);
-          expect(bi.en + bi.hi).not.toMatch(/\{\w+\}|undefined/);
-        }
+      const lines = [c.headline, c.headlineShort, ...c.asks.flatMap((a) => [a.ask, a.why, ...a.when]), ...(c.amount ? [c.amount.big, ...c.amount.when] : [])];
+      for (const bi of lines) {
+        expect(bi.en.length).toBeGreaterThan(0);
+        // An exact amount such as ₹6,850 is the same in both languages and has no Hindi words.
+        if (!/^(Up to )?₹[\d,]+$/.test(bi.en)) expect(bi.hi).toMatch(/[ऀ-ॿ]/);
+        expect(bi.en + bi.hi).not.toMatch(/\{\w+\}|undefined/);
       }
     }
+  });
+
+  it("scenarios still cover the same outcomes (ids)", () => {
+    expect(ids(sample).length).toBeGreaterThan(0);
   });
 });

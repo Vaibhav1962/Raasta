@@ -64,10 +64,11 @@ describe("where the cap is shown, the prompt is too", () => {
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/live\.passCap && \([\s\S]*?s\.result\.enterFare/);
     // The result has the fare box itself, right under the answer: typing there updates the amount.
     expect(read("web/src/screens/Result.tsx")).toMatch(/id="r-fare"[\s\S]*?setField\("fare"/);
-    expect(read("web/src/screens/Counter.tsx")).toMatch(/\.passCap && \([\s\S]*?s\.result\.enterFare/);
+    // The counter card has the fare box itself, beside the amount, while the amount is a cap.
+    expect(read("web/src/ui/CounterCard.tsx")).toMatch(/showFare && [\s\S]*?id="card-fare"/);
+    expect(read("web/src/screens/Counter.tsx")).toMatch(/onFare=\{\(v\) => setField\("fare"/);
   });
   it("the prompt on the other screens opens Confirm with the fare box focused", () => {
-    expect(read("web/src/screens/Counter.tsx")).toContain('navigate("/check", { state: { focus: "fare" } })');
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/focus === "fare"/);
     expect(read("web/src/screens/Confirm.tsx")).toContain('getElementById("f-fare")?.focus()');
   });
