@@ -169,7 +169,8 @@ export const en = {
     link: "How was this worked out?",
   },
   foot: {
-    law: "Raasta is not a law firm. It reads DGCA CAR Section 3, Series M, Part IV (Revision 4, effective 15 February 2023) and shows the paragraph behind every line.",
+    law: "It reads DGCA CAR Section 3, Series M, Part IV (Revision 4, effective 15 February 2023) and shows the paragraph behind every line.",
+    disclaimer: "Raasta is free and is not a law firm. It shows what DGCA's published rules say and helps you write your own letter. It does not represent you or send anything for you. For advice on your case, ask an advocate.",
     tagline: "रास्ता: हक़ की राह",
     clear: "Clear my data",
     source: "DGCA source document (PDF)",
@@ -182,7 +183,7 @@ export const en = {
   langToggleLabel: "Switch to Hindi",
   start: {
     heroTitle: "Flight cancelled or late? Know what you are owed.",
-    heroBody: "Paste the airline’s message. In seconds you see what the rules give you, and what to say at the counter.",
+    heroBody: "Paste the airline’s message. In seconds you see what DGCA’s published rules say, and what you can ask for at the counter.",
     heroSecondary: "See a real day",
     passEyebrow: "Entitlement pass",
     passExample: "Example flight",
@@ -324,42 +325,42 @@ export const en = {
       englishNote: "The rule is in English, as the DGCA wrote it.",
     },
     doNow: {
-      title: "Do this now",
+      title: "What you can do now",
       refund: {
-        title: "Use the airline’s own rebooking or refund option.",
-        body: "{options}. Ask in the airline’s app, on its website or at its counter.",
+        title: "You can use the airline’s own rebooking or refund option.",
+        body: "{options}. You can ask in the airline’s app, on its website or at its counter.",
       },
       card: {
-        title: "Show the counter card.",
-        body: "It says what you’re owed, in Hindi and English, for the airline staff to read.",
+        title: "The counter card is ready for the airline staff to read.",
+        body: "It says what the rules give you, in Hindi and English, for the airline staff to read.",
         button: "Show the counter card",
       },
       reason: {
-        title: "Ask for the reason in writing.",
-        body: "What you’re owed can depend on the reason. CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers. A short message is ready, checked against the rules.",
+        title: "You can ask for the reason in writing.",
+        body: "What the rules give you can depend on the reason. CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers, so you can ask for it in writing. A short message is ready, checked against the rules.",
         button: "Open the message",
       },
     },
     enterFare: "Enter your fare to see the exact amount",
     still: {
       title: "What you can still do",
-      intro: "No cash is owed on the facts you gave. These are still open to you.",
+      intro: "On the facts you gave, the rules give no cash. These are still open to you.",
       reason: {
-        title: "Ask the airline for the reason in writing.",
-        body: "What you’re owed can depend on the reason. CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers. A short message is ready, checked against the rules.",
+        title: "You can ask the airline for the reason in writing.",
+        body: "What the rules give you can depend on the reason. CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers, so you can ask for it in writing. A short message is ready, checked against the rules.",
         button: "Open the message",
       },
       refund: {
-        title: "Take the airline’s rebooking or refund.",
-        body: "{options}. Ask in the airline’s app, on its website or at its counter.",
+        title: "You can take the airline’s rebooking or refund.",
+        body: "{options}. You can ask in the airline’s app, on its website or at its counter.",
       },
       records: {
-        title: "Keep your records.",
-        body: "Keep the airline’s message, your ticket or booking confirmation, your boarding pass and every receipt from this trip (food, hotel, transport). Screenshots count. If the reason or the facts turn out different, these are what you will point to.",
+        title: "Records can help.",
+        body: "It can help to keep the airline’s message, your ticket or booking confirmation, your boarding pass and every receipt from this trip (food, hotel, transport). Screenshots count. If the reason or the facts turn out different, these are what you can point to.",
       },
       grievance: {
         title: "If the airline does not settle it, there is a route.",
-        body: "Write to the airline’s nodal officer and appellate authority (CAR 3.10.4). You can also file on the Air Sewa app or portal (3.9.2), and after that go to any statutory body or court (3.9.3). Raasta’s 15-day gaps are reminders, not deadlines in the CAR.",
+        body: "The CAR names these next steps: you can write to the airline’s nodal officer and appellate authority (CAR 3.10.4), file on the Air Sewa app or portal (3.9.2), and after that go to any statutory body or court (3.9.3). Raasta’s 15-day gaps are reminders, not deadlines in the CAR.",
       },
     },
     titleFlight: "Your pass for flight {flight}",
@@ -535,7 +536,7 @@ export const en = {
     download: "Download letter",
     tooLong: "Some email apps may cut this letter off. If yours does, use Copy letter.",
     openPortal: "Open {airline}'s support portal",
-    portalNote: "Note the Case ID the portal gives you. You need it for the next step.",
+    portalNote: "The portal gives a Case ID when you file. The next step asks for it.",
     portalFallback: "This opens {airline}'s grievance page, which carries the portal link.",
     unverifiedAirline: "We haven’t verified {airline}'s addresses. Look for them on the airline’s website.",
     preview: {
@@ -652,9 +653,9 @@ export const en = {
     replyRefused: "They refused",
     replyMore: "They asked for more",
     replyDone: {
-      paid: "Good. Your claim is resolved. Keep what they sent you.",
+      paid: "Your claim is marked resolved. It can help to keep what they sent you.",
       refused: "Your next step is ready now.",
-      more_info: "Reply to {airline} with what they asked for. Your reminder moves {days} days from today.",
+      more_info: "You can reply to {airline} with what they asked for. Your reminder moves {days} days from today.",
     },
     calendar: "Add reminders to my calendar",
     calendarSummary: "Raasta: next step for your {airline} claim",
@@ -700,8 +701,8 @@ export const en = {
     engineSays: "For your flight the engine says:",
     noMatch: {
       title: "No known type of reply found",
-      body: "Raasta did not find a voucher offer, an extraordinary-circumstances claim, a refund-only offer, a request for documents or a rejection in this reply. That does not mean the reply is fine. Read it yourself.",
-      next: "Generic next step: write back and ask for the airline’s answer in writing. The letter below does that.",
+      body: "Raasta did not find a voucher offer, an extraordinary-circumstances claim, a refund-only offer, a request for documents or a rejection in this reply. That does not mean the reply is fine. You can read it yourself.",
+      next: "A generic next step: you can write back and ask for the airline’s answer in writing. The letter below does that.",
     },
     cases: {
       voucher: "A voucher or credit offer",
@@ -714,12 +715,12 @@ export const en = {
       voucher: "The rules say compensation is paid in cash, by bank transfer, or as travel vouchers only with your signed agreement.",
       voucherNoCash: "For your flight the engine finds no cash compensation owed. That paragraph is about compensation. It does not cover a voucher offered in place of a refund.",
       extraordinary:
-        "These paragraphs give examples and end with any other factors or causes beyond the airline’s control. They also say the circumstances must be ones that could not have been avoided even if all reasonable measures had been taken. So ask which one the airline relies on, and how it applies to your flight.",
+        "These paragraphs give examples and end with any other factors or causes beyond the airline’s control. They also say the circumstances must be ones that could not have been avoided even if all reasonable measures had been taken. So you can ask which one the airline relies on, and how it applies to your flight.",
       technical: "Your reply says “{word}”. Paras 1.4 and 1.5 do not name technical faults.",
       refundCash: "A refund alone may not be the whole answer.",
       refundNoCash: "For your flight the engine finds no cash compensation owed, so a refund may be all that applies.",
       documents:
-        "The rules file has no paragraph on which documents an airline may ask for, so Raasta cannot say whether each one is required. Send only what you are comfortable with, and check the request came from the airline’s own address.",
+        "The rules file has no paragraph on which documents an airline may ask for, so Raasta cannot say whether each one is required. You can choose to send only what you are comfortable with, and check that the request came from the airline’s own address.",
       rejection:
         "The rules file has no paragraph on how an airline must answer a claim. It does say each airline appoints a nodal officer and an appellate authority to settle grievances. Next on your ladder: {step}. Raasta’s {days}-day gap is a reminder, not a legal deadline.",
     },

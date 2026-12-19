@@ -177,7 +177,7 @@ export function HowItDecides() {
         </dl>
         <p className="hid__leaves">{keepTogether(h.aws.leaves)}</p>
       </section>
-      <p className="small">{s.disclaimer}</p>
+      <p className="small">{s.foot.disclaimer}</p>
     </main>
   );
 }

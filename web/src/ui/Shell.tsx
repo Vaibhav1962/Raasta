@@ -125,6 +125,7 @@ export function Shell() {
         {!bare && (
           <footer className="foot">
             <div className="foot__in">
+              <p>{s.foot.disclaimer}</p>
               <p>{s.foot.law}</p>
               <p>
                 <Link to="/how" className="foot__link">

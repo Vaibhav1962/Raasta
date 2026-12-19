@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { Navigate, useNavigate } from "react-router-dom";
+import { DGCA_SOURCE_URL } from "../lib/links";
 import { prefersReducedMotion } from "../lib/flap";
 import { defaultRules } from "../../../rules";
 import { buildCard } from "../lib/card";
@@ -200,6 +201,10 @@ export function Counter() {
             {/* One citation, in English like the quote it belongs to (the Hindi and English lines said the same thing twice). */}
             <footer>
               <span lang="en">{card.quote.cite.en}</span>
+              {" "}
+              <a href={DGCA_SOURCE_URL} target="_blank" rel="noopener noreferrer" lang="en">
+                {s.foot.source}
+              </a>
             </footer>
           </blockquote>
         )}

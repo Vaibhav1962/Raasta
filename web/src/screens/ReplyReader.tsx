@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { defaultRules } from "../../../rules";
+import { DGCA_SOURCE_URL } from "../lib/links";
 import { copyText, downloadText } from "../lib/clipboard";
 import { describeOutcome, type ResultView } from "../lib/describe";
 import { airlineEntry } from "../lib/directory";
@@ -270,7 +271,12 @@ function CaseCard({ match, text, input, ctx, view, next }: { match: CaseMatch; t
         {rules.quotes.map((q, i) => (
           <blockquote className="rule-quote" key={i}>
             <p lang="en">“{q.text}”</p>
-            <footer>{fill(s.result.cite, { ids: q.clauseId })}</footer>
+            <footer>
+              {fill(s.result.cite, { ids: q.clauseId })}{" "}
+              <a href={DGCA_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                {s.foot.source}
+              </a>
+            </footer>
           </blockquote>
         ))}
       </div>

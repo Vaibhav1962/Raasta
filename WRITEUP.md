@@ -45,6 +45,17 @@ Winter brings fog delays and festive-season travel, so many more people are on a
 - The follow-up on AWS runs in demo timing (seconds, not 15 days) and its public addresses have size caps and a 200-run cap, but no per-caller rate limit.
 - This is not legal advice.
 
+## Legal and privacy
+
+> Raasta is free and is not a law firm. It shows what DGCA's published rules say and helps you write your own letter. It does not represent you or send anything for you. For advice on your case, ask an advocate.
+
+- The same words are in the footer of every screen and on /how. The Hindi version is there too, flagged unreviewed.
+- Every instruction is worded as what a paragraph says or as an option the passenger has ("CAR 3.10.3 says counters must give the reason; you can ask for it in writing"). Nothing promises an outcome; a test scans every English and Hindi string for "you will win" and "guaranteed".
+- Quoted clause text always sits next to its paragraph number and a link to the DGCA PDF. The clause texts match the PDF word for word (`npm run verify-clauses`); how Raasta applies them, including who is in scope, is its own reading, not legal advice.
+- Weather evidence is a single METAR report read from aviationweather.gov (NOAA/NWS), labelled and credited as such. It is shown beside the answer and never changes a decision, an amount or a letter.
+- Nothing is sent by the app. The passenger sends the letter from their own email.
+- No personal data is stored on the server. The only thing the follow-up service keeps is an airline code and a step number, which expires after 180 days. A claim is kept on the passenger's own device for 7 or 60 days; the name typed for a letter, email addresses, phone numbers and booking references are not kept. "Clear my data" in the footer removes it.
+
 ## Next steps
 
 1. The owner verifies each clause against the PDF and sets `verified`.

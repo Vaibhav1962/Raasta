@@ -292,3 +292,11 @@ html .card__main[lang="en"] {
   font-weight: 700;
   text-align: left;
 }
+
+/* The link to the DGCA document under the quoted clause: a full-size touch target on its own line. */
+.card__quote footer a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+}
