@@ -5,7 +5,7 @@ import { defaultRules } from "../../../rules";
 import { boardLines } from "../lib/boardLines";
 import { describeOutcome } from "../lib/describe";
 import { fill } from "../lib/format";
-import { evaluate, problems, type Form, type FormKey } from "../lib/form";
+import { evaluate, problems, timesProblem, type Form, type FormKey } from "../lib/form";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
@@ -43,7 +43,10 @@ export function Confirm() {
   const liveLines = live ? boardLines(live) : [];
 
   const text = (key: FormKey) => (e: { target: { value: string } }) => setField(key, e.target.value as never);
-  const needs = (key: FormKey) => (probs.missing.has(key) ? (c.hints as Record<string, string>)[key] : undefined);
+  // A departure left empty because two dates or times could be it says so ("check this"), not only "we couldn't find it".
+  const checkHint = (key: FormKey) => (key === "dep" && !form.dep ? (parsed.ambiguous?.includes("date") ? c.hints.checkDate : parsed.ambiguous?.includes("time") ? c.hints.checkTime : undefined) : undefined);
+  const needs = (key: FormKey) => (probs.missing.has(key) ? (checkHint(key) ?? (c.hints as Record<string, string>)[key]) : undefined);
+  const timesIssue = timesProblem(form);
   const error = (key: FormKey) => {
     if (!probs.invalid.has(key)) return undefined;
     const known = c.invalid as Record<string, string>;
@@ -89,6 +92,14 @@ export function Confirm() {
               </button>
             ))}
           </div>
+        </section>
+      )}
+
+      {timesIssue && (
+        <section className="suggest" role="alert" aria-labelledby="times-title">
+          <p id="times-title" className="suggest__text">
+            <strong>{c.timesNotice.title}.</strong> {c.timesNotice.toldAfter} {c.timesNotice.none}
+          </p>
         </section>
       )}
 

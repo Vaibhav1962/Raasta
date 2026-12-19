@@ -273,6 +273,8 @@ export const en = {
     farePlaceholder: "Add from ticket",
     hints: {
       event: "Say what happened to your flight.",
+      checkDate: "Check this: the message has more than one date that could be the flight date, so none was filled in. Add it from your ticket.",
+      checkTime: "Check this: the message has more than one time that could be the departure, so none was filled in. Add it from your ticket.",
       dep: "We couldn’t find the departure time. Add it from your ticket.",
       arr: "We couldn’t find the arrival time. Add it from your ticket.",
       told: "A message rarely says when it arrived. Add the time you got it.",
@@ -284,6 +286,11 @@ export const en = {
       oversold: "Compensation for denied boarding is for an oversold flight. Choose “Not sure” if you don’t know.",
       alt: "Say whether the airline put you on another flight.",
       altAt: "Add the time the alternate flight leaves, from your new boarding pass.",
+    },
+    timesNotice: {
+      title: "These times don’t look right",
+      toldAfter: "The flight is shown leaving before the time you were told. Check the sent time and the departure time and date against your message and ticket.",
+      none: "Praapya works out no notice period and shows no result until they fit together.",
     },
     invalid: {
       arr: "The arrival must be after the departure.",

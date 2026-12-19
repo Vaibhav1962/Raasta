@@ -502,7 +502,7 @@ async function pastedClaim(page, base) {
 }
 
 /** One of data/samples.json's messages, pasted into the real box like a passenger's, through Confirm. Stops on Confirm when toResult is false. */
-async function pasteSample(page, base, i, toResult) {
+export async function pasteSample(page, base, i, toResult) {
   const { samples } = JSON.parse(readFileSync(new URL("../data/samples.json", import.meta.url), "utf8"));
   const smp = samples[i];
   const d = new Date(Date.now() + 86400000);

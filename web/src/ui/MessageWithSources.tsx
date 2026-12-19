@@ -11,6 +11,8 @@ export function MessageWithSources({ text, parsed }: { text: string; parsed: Par
   add(parsed.date);
   add(parsed.time);
   add(parsed.newTime);
+  add(parsed.told);
+  add(parsed.arrival);
   add(parsed.delayMinutes);
   add(parsed.reason);
   spans.sort((a, b) => a.start - b.start);

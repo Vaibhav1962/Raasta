@@ -3,8 +3,9 @@
 // screen can underline them. Anything it cannot read is left out for the passenger.
 
 import type { EventType } from "../../../rules";
-import { airlineForCode, airlineNames } from "./iata";
-import { FLIGHT_WORDS, NEW_TIME_BEFORE, airlineHinglish, dateHinglish, delayHinglish, eventHinglish, prepare, reasonHinglish, routeHinglish } from "./hinglish";
+import { airlineForCode, airlineNames, airportForCode } from "./iata";
+import { readTimes, type Ymd } from "./messageTimes";
+import { FLIGHT_WORDS, airlineHinglish, delayHinglish, eventHinglish, prepare, reasonHinglish, routeHinglish } from "./hinglish";
 
 export interface Span {
   start: number;
@@ -33,22 +34,23 @@ export interface ParsedMessage {
   time?: Found<string>;
   /** New departure time the message gives, "HH:MM". */
   newTime?: Found<string>;
+  /** When the passenger was told: the message's own "Sent:" or header date and time. Never the departure. */
+  told?: Found<Ymd & { time: string }>;
+  /** The scheduled arrival, "HH:MM", with its own date when the message gives one. */
+  arrival?: Found<{ time: string; date?: Ymd }>;
+  /** Fields where two or more different values could be the answer, so none was filled: the confirm screen says "check this". */
+  ambiguous?: Array<"date" | "time">;
   /** Delay the message states, in minutes. */
   delayMinutes?: Found<number>;
   /** The reason, as the airline wrote it. */
   reason?: Found<string>;
 }
 
-const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const MONTH_RE = "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)";
-const monthNumber = (name: string) => MONTHS.indexOf(name.slice(0, 3).toLowerCase()) + 1;
-
 const span = (m: RegExpMatchArray, group = 0): Span => {
   const text = m[group]!;
   const start = group === 0 ? m.index! : m.index! + m[0].indexOf(text);
   return { start, end: start + text.length };
 };
-const overlaps = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
 
 function parseEvent(text: string): Found<EventType> | undefined {
   const cancel = /\bcancel+(?:ed|led|lation)\b/i.exec(text);
@@ -84,95 +86,29 @@ function parseAirlineName(text: string): Found<string> | undefined {
   return undefined;
 }
 
+/** Airport codes that are real: a three-letter word that is not an airport ("THE", "AND") is never a route. */
+const known = (code: string) => airportForCode(code) !== undefined;
+
 function parseRoute(text: string): { from?: Found<string>; to?: Found<string> } {
-  const m = /\b([A-Z]{3})(?:\s*(?:-|–|—|\/|>|→|to)\s*|\s+(?:se|से)\s+)([A-Z]{3})\b/.exec(text);
-  if (!m) {
-    const named = routeHinglish(text);
-    return named ? { from: named.from, to: named.to } : {};
-  }
-  const first = m.index! + m[0].indexOf(m[1]!);
-  const second = m.index! + m[0].lastIndexOf(m[2]!);
-  return {
-    from: { value: m[1]!, span: { start: first, end: first + 3 } },
-    to: { value: m[2]!, span: { start: second, end: second + 3 } },
+  const at = (m: RegExpMatchArray, code: string, last = false): Span => {
+    const i = last ? m.index! + m[0].lastIndexOf(code) : m.index! + m[0].indexOf(code);
+    return { start: i, end: i + 3 };
   };
-}
-
-function parseDate(text: string, today: Today): ParsedMessage["date"] {
-  const dayMonth = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+${MONTH_RE}\\.?(?:,?\\s+(\\d{4}))?\\b`, "i").exec(text);
-  const monthDay = new RegExp(`\\b${MONTH_RE}\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b`, "i").exec(text);
-  const numeric = /\b(\d{1,2})[/.-](\d{1,2})[/.-](\d{4}|\d{2})\b/.exec(text);
-
-  let d: number | undefined;
-  let m: number | undefined;
-  let y: number | undefined;
-  let found: RegExpExecArray | null = null;
-  if (dayMonth) {
-    found = dayMonth;
-    d = Number(dayMonth[1]);
-    m = monthNumber(dayMonth[2]!);
-    y = dayMonth[3] ? Number(dayMonth[3]) : undefined;
-  } else if (monthDay) {
-    found = monthDay;
-    m = monthNumber(monthDay[1]!);
-    d = Number(monthDay[2]);
-    y = monthDay[3] ? Number(monthDay[3]) : undefined;
-  } else if (numeric) {
-    found = numeric;
-    d = Number(numeric[1]);
-    m = Number(numeric[2]);
-    y = Number(numeric[3]);
-    if (y < 100) y += 2000;
+  // "from Delhi (DEL) to Mumbai (BOM)": two airport codes in brackets, in the order the message gives them.
+  const bracketed = [...text.matchAll(/\(([A-Z]{3})\)/g)].filter((m) => known(m[1]!));
+  if (bracketed.length >= 2 && bracketed[0]![1] !== bracketed[1]![1]) {
+    const a = bracketed[0]!;
+    const b = bracketed[1]!;
+    return { from: { value: a[1]!, span: { start: a.index! + 1, end: a.index! + 4 } }, to: { value: b[1]!, span: { start: b.index! + 1, end: b.index! + 4 } } };
   }
-  if (!found) {
-    const hi = dateHinglish(text);
-    if (!hi) return undefined;
-    return resolveDate(hi.d, hi.m, hi.y, hi.span, today);
+  // "DEL-BOM", "DEL to BOM", "DEL → BOM", "DEL se BOM": both must be airports.
+  for (const m of text.matchAll(/\b([A-Z]{3})(?:\s*(?:-|–|—|\/|>|→|to)\s*|\s+(?:se|से)\s+)([A-Z]{3})\b/g)) {
+    if (!known(m[1]!) || !known(m[2]!) || m[1] === m[2]) continue;
+    return { from: { value: m[1]!, span: at(m, m[1]!) }, to: { value: m[2]!, span: at(m, m[2]!, true) } };
   }
-  if (!d || !m) return undefined;
-  return resolveDate(d, m, y, span(found), today);
-}
-
-function resolveDate(d: number, m: number, y: number | undefined, where: Span, today: Today): ParsedMessage["date"] {
-  if (m < 1 || m > 12 || d < 1 || d > 31) return undefined;
-  const yearAssumed = y === undefined;
-  if (y === undefined) {
-    // No year in the message: this year, or next if that date is long past.
-    y = today.y;
-    const candidate = Date.UTC(y, m - 1, d);
-    if (candidate < Date.UTC(today.y, today.m - 1, today.d) - 183 * 86_400_000) y += 1;
-  }
-  const check = new Date(Date.UTC(y, m - 1, d));
-  if (check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) return undefined;
-  return { value: { y, m, d, yearAssumed }, span: where };
-}
-
-interface TimeHit {
-  value: string;
-  span: Span;
-  context: string;
-}
-
-function findTimes(text: string, dateSpan?: Span): TimeHit[] {
-  const hits: TimeHit[] = [];
-  const re = /\b([01]?\d|2[0-3])(?:([:.])([0-5]\d)|([0-5]\d)(?=\s*(?:hrs?|hours)\b))\s*(am|pm|hrs?|hours)?/gi;
-  for (const m of text.matchAll(re)) {
-    const sep = m[2];
-    const suffix = m[5]?.toLowerCase();
-    if (sep === "." && !suffix) continue; // "18.12" is a date, not 18:12
-    let hour = Number(m[1]);
-    const minute = m[3] ?? m[4]!;
-    if (suffix === "pm" && hour < 12) hour += 12;
-    if (suffix === "am" && hour === 12) hour = 0;
-    const sp = span(m);
-    if (dateSpan && overlaps(sp, dateSpan)) continue;
-    hits.push({
-      value: `${String(hour).padStart(2, "0")}:${minute}`,
-      span: sp,
-      context: text.slice(Math.max(0, sp.start - 40), sp.start).toLowerCase(),
-    });
-  }
-  return hits;
+  // City names with no codes: "Delhi to Mumbai", "दिल्ली से मुंबई".
+  const named = routeHinglish(text);
+  return named ? { from: named.from, to: named.to } : {};
 }
 
 function parseDelay(text: string): Found<number> | undefined {
@@ -197,16 +133,15 @@ export function parseMessage(raw: string, today: Today): ParsedMessage {
   const { flight, airline: airlineFromCode } = parseFlight(text);
   const airline = airlineFromCode ?? parseAirlineName(text) ?? airlineHinglish(text);
   const route = parseRoute(text);
-  const date = parseDate(text, today);
-  const times = findTimes(text, date?.span);
-  const isNew = (t: TimeHit) => /\b(now|revised|re-?scheduled|re-?timed|expected|estimated|new|etd)\b[^.]*$/.test(t.context) || NEW_TIME_BEFORE.test(t.context);
-  const sched = times.find((t) => !isNew(t));
-  const fresh = times.find(isNew);
   const delayMinutes = parseDelay(text) ?? delayHinglish(text);
   const reason = parseReason(text) ?? reasonHinglish(text);
   const english = parseEvent(text);
   const hinglish = english ? undefined : eventHinglish(text, delayMinutes !== undefined);
   const event: Found<EventType> | undefined = english ?? (hinglish ? { value: hinglish.value, span: hinglish.span } : undefined);
+
+  // Which date and time means what (lib/messageTimes.ts). The flight, the route and the event say which lines are about the flight.
+  const anchors = [flight?.span, route.from?.span, route.to?.span, event?.span].filter((x): x is Span => x !== undefined);
+  const when = readTimes(text, today, anchors);
 
   const flightWords = /\b(flight|airline|airways|boarding|departure|depart)\b/i.test(text) || FLIGHT_WORDS.test(text) || airline !== undefined;
   const looksLikeFlightMessage = flight !== undefined || (event !== undefined && flightWords);
@@ -218,9 +153,12 @@ export function parseMessage(raw: string, today: Today): ParsedMessage {
   if (flight) parsed.flightNumber = flight;
   if (route.from) parsed.from = route.from;
   if (route.to) parsed.to = route.to;
-  if (date) parsed.date = date;
-  if (sched) parsed.time = { value: sched.value, span: sched.span };
-  if (fresh) parsed.newTime = { value: fresh.value, span: fresh.span };
+  if (when.date) parsed.date = when.date;
+  if (when.time) parsed.time = when.time;
+  if (when.newTime) parsed.newTime = when.newTime;
+  if (when.told) parsed.told = when.told;
+  if (when.arrival) parsed.arrival = when.arrival;
+  if (when.ambiguous.length > 0) parsed.ambiguous = when.ambiguous;
   if (delayMinutes) parsed.delayMinutes = delayMinutes;
   if (reason) parsed.reason = reason;
   return parsed;

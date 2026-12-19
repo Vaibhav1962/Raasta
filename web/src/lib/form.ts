@@ -90,6 +90,19 @@ export function formFromParsed(p: ParsedMessage): { form: Form; sources: Sources
   const date = p.date ? `${p.date.value.y}-${pad(p.date.value.m)}-${pad(p.date.value.d)}` : "";
   if (date && p.time) set("dep", `${date}T${p.time.value}`);
 
+  // When she was told: only from the message's own "Sent:" or header line, never from the departure.
+  if (p.told) set("told", `${p.told.value.y}-${pad(p.told.value.m)}-${pad(p.told.value.d)}T${p.told.value.time}`);
+
+  // The scheduled arrival: its own date if it has one, else the flight date, and the next day when it is earlier on the clock.
+  if (p.arrival) {
+    const ad = p.arrival.value.date ? `${p.arrival.value.date.y}-${pad(p.arrival.value.date.m)}-${pad(p.arrival.value.date.d)}` : date;
+    if (ad) {
+      let arr = `${ad}T${p.arrival.value.time}`;
+      if (!p.arrival.value.date && form.dep && arr <= form.dep) arr = addMinutesLocal(arr, 24 * 60);
+      set("arr", arr);
+    }
+  }
+
   if (form.dep && p.newTime) {
     let nd = `${date}T${p.newTime.value}`;
     if (nd <= form.dep) nd = addMinutesLocal(nd, 24 * 60); // a new time earlier on the clock means the next day
@@ -157,6 +170,17 @@ export function formToFacts(f: Form): Facts {
 
 /** The field name a refusal for scope carries (see lib/scope.ts). It is not a form field. */
 export const SCOPE_FIELD = "scope";
+/** The field name a refusal for times that do not fit together carries. It is not a form field either. */
+export const TIMES_FIELD = "times";
+
+/**
+ * Whether the times on the form fit together. A cancellation message cannot have been sent after the flight was due to
+ * leave (an arrival before the departure is the engine's own check, on the arrival field). When they do not fit, the screen says so and no notice period is
+ * worked out from them: the engine is never asked.
+ */
+export function timesProblem(f: Form): "told_after_departure" | null {
+  return f.event === "cancellation" && f.dep && f.told && f.told > f.dep ? "told_after_departure" : null;
+}
 
 /**
  * Facts and the engine's decision for a form. A route with neither end in India never reaches the engine: the answer is a
@@ -164,6 +188,9 @@ export const SCOPE_FIELD = "scope";
  */
 export function evaluate(form: Form): { facts: Facts; decision: Decision } {
   const facts = formToFacts(form);
+  if (timesProblem(form)) {
+    return { facts, decision: { status: "rejected", rulesVersion: defaultRules._meta.rules_version, missing: [], invalid: [{ field: TIMES_FIELD, reason: "the times do not fit together" }] } };
+  }
   if (!scopeOf(form).inScope) {
     return { facts, decision: { status: "rejected", rulesVersion: defaultRules._meta.rules_version, missing: [], invalid: [{ field: SCOPE_FIELD, reason: "outside what the rules file covers" }] } };
   }
@@ -193,6 +220,6 @@ export function problems(decision: Decision, form: Form): { missing: Set<FormKey
     return ENGINE_TO_FORM[field] ?? "event";
   };
   for (const field of decision.missing) missing.add(keyFor(field));
-  for (const inv of decision.invalid) if (inv.field !== SCOPE_FIELD) invalid.set(keyFor(inv.field), inv.field);
+  for (const inv of decision.invalid) if (inv.field !== SCOPE_FIELD && inv.field !== TIMES_FIELD) invalid.set(keyFor(inv.field), inv.field);
   return { missing, invalid };
 }

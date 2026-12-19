@@ -22,6 +22,8 @@
   margin: 0;
   line-height: 1.65;
   overflow-wrap: anywhere;
+  /* The message is shown as it was pasted: its line breaks are kept. */
+  white-space: pre-wrap;
 }
 
 html[lang="hi"] .message {

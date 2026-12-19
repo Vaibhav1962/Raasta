@@ -6,7 +6,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import puppeteer from "puppeteer-core";
-import { buildAndServe, findBrowser, openPage, setText } from "./design-audit.mjs";
+import { buildAndServe, findBrowser, openPage, pasteSample, setText } from "./design-audit.mjs";
 
 const out = process.argv[2] ?? "docs/screens/result";
 mkdirSync(out, { recursive: true });
@@ -17,17 +17,7 @@ const d = new Date(Date.now() + 86400000);
 const day = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
-async function sample(page, base, i) {
-  await page.goto(base + "/paste", { waitUntil: "load" });
-  await page.evaluate(() => localStorage.removeItem("praapya.claim.v2"));
-  await page.reload({ waitUntil: "load" });
-  const chips = await page.$$(".pp__samples .chip");
-  await chips[i].click();
-  await page.waitForFunction(() => location.pathname === "/check");
-  await page.waitForSelector(".confirm__side .btn:not([disabled])");
-  await page.click(".confirm__side .btn:not([disabled])");
-  await page.waitForFunction(() => location.pathname === "/result");
-}
+const sample = (page, base, i) => pasteSample(page, base, i, true);
 
 const cases = {
   cancellation: (page, base) => sample(page, base, 0),
