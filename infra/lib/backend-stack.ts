@@ -8,11 +8,15 @@ import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from "aws-
 import { AttributeType, BillingMode, Table } from "aws-cdk-lib/aws-dynamodb";
 import { PolicyStatement, Role, ServicePrincipal } from "aws-cdk-lib/aws-iam";
 import { Code, Function as LambdaFunction, Runtime } from "aws-cdk-lib/aws-lambda";
+import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
 import { CfnSchedule } from "aws-cdk-lib/aws-scheduler";
+import { DefinitionBody, LogLevel, StateMachine, StateMachineType } from "aws-cdk-lib/aws-stepfunctions";
 import type { Construct } from "constructs";
 import { bundleHandler } from "./bundle";
 import { addDashboard } from "./dashboard";
 import { addPublicUrl, functionRole } from "./function-url";
+import { ladderDefinition } from "./ladder-definition";
+import { ladderTiming } from "./ladder-timing";
 
 /** The settings every function shares. */
 function nodeFunction(scope: Construct, id: string, file: string, extra: { memorySize?: number; timeoutSeconds?: number; reservedConcurrency?: number; environment?: Record<string, string> } = {}) {
@@ -112,6 +116,26 @@ export class BackendStack extends Stack {
     const status = nodeFunction(this, "RuleStatus", "rule-status.ts", { environment: { TABLE_NAME: watchTable.tableName } });
     status.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem"], resources: [watchTable.tableArn] }));
     new CfnOutput(this, "RuleStatusEndpoint", { value: addPublicUrl(this, "RuleStatus", status, ["GET"]) });
+
+    // The claim ladder (design/ladder.md): one Standard execution per claim. The only task is LadderStep, whose role can
+    // call dynamodb:UpdateItem on the claims table and nothing else. The machine can invoke LadderStep and nothing else.
+    // Nothing in it sends anything. Demo timing (10-second waits) only when deployed with RAASTA_LADDER_DEMO=1.
+    const timing = ladderTiming();
+    const ladderStep = nodeFunction(this, "LadderStep", "ladder-step.ts", { environment: { TABLE_NAME: claims.tableName } });
+    ladderStep.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:UpdateItem"], resources: [claims.tableArn] }));
+    const ladderLogs = new LogGroup(this, "LadderMachineLogs", { retention: RetentionDays.TWO_WEEKS, removalPolicy: RemovalPolicy.DESTROY });
+    const ladder = new StateMachine(this, "Ladder", {
+      stateMachineName: "RaastaLadder",
+      stateMachineType: StateMachineType.STANDARD,
+      definitionBody: DefinitionBody.fromString(JSON.stringify(ladderDefinition("${StepArn}"))),
+      definitionSubstitutions: { StepArn: ladderStep.functionArn },
+      timeout: Duration.seconds(timing.executionTimeoutSeconds),
+      // Errors only, and never the input or output: they hold a claim id and a task token.
+      logs: { destination: ladderLogs, level: LogLevel.ERROR, includeExecutionData: false },
+    });
+    ladderStep.grantInvoke(ladder);
+    new CfnOutput(this, "LadderMachineArn", { value: ladder.stateMachineArn });
+    new CfnOutput(this, "LadderTiming", { value: timing.demo ? `DEMO: gap ${timing.gapSeconds}s, send-wait ${timing.waitSentSeconds}s` : `real: gap ${timing.gapSeconds}s (15 days), send-wait ${timing.waitSentSeconds}s` });
 
     // One dashboard, "Raasta": built-in Lambda metrics plus the two counters /decide writes. No new function or permission.
     addDashboard(this, { decide, audio, create, read, watch, status });

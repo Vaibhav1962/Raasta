@@ -1,6 +1,6 @@
 // Claim state: what the app needs to remember about a claim between visits, and nothing else.
 //
-// The record holds exactly these fields:
+// The record holds exactly these seven public fields, and one internal one:
 //   claimId     random, chosen by the server, 128 bits: whoever has it can read the claim, so it is the link
 //   airline     the airline's two-character code, e.g. "6E"
 //   stage       the ladder step she is on
@@ -8,6 +8,10 @@
 //   nextStepAt  when her next step is due, or absent on the last one
 //   cases       which kinds of airline reply were matched, as five true/false flags
 //   expiresAt   the time to live, in epoch seconds: DynamoDB deletes the record after this
+//   wait        INTERNAL (the claim ladder, backend/ladder.ts): the Step Functions task token the claim's execution
+//               is waiting on, and what it waits for. It is a key to resume an execution, not a fact about the
+//               passenger. It is never read back out: fromItem copies the seven public fields and nothing else, so no
+//               response from any function can carry it, and a test checks that.
 //
 // There is no place to put a name, phone number, PNR, email address, flight number, or anything she
 // pasted, and the create function refuses a request that has any field outside this list. Nothing is logged.
@@ -16,6 +20,8 @@ import { randomBytes } from "node:crypto";
 import { bodyOf, byteLength, json, methodOf, type FunctionUrlEvent, type FunctionUrlResult } from "./http";
 
 export const CLAIM_FIELDS = ["claimId", "airline", "stage", "createdAt", "nextStepAt", "cases", "expiresAt"] as const;
+/** Stored on the item, written only by the ladder's LadderStep function, and never returned by any function. */
+export const INTERNAL_FIELDS = ["wait"] as const;
 
 /** Mirrors STEP_ORDER in web/src/lib/ladder.ts; a test keeps the two the same. */
 export const STAGES = ["customer_care", "nodal_officer", "appellate_authority", "airsewa", "consumer_commission"] as const;
