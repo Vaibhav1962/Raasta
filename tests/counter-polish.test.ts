@@ -71,3 +71,12 @@ describe("the intro", () => {
     expect(6.6 / 2).toBeCloseTo(3.3);
   });
 });
+
+describe("the follow-up status line", () => {
+  it("is not Deadline red: the date is a reminder Raasta set, and the page says the gaps are not legal deadlines", () => {
+    const css = readFileSync("web/src/screens/claim.css", "utf8");
+    const rule = css.match(/\.ladder__step--waiting \.ladder__status \{[^}]*\}/)![0];
+    expect(rule).not.toContain("--deadline");
+    expect(en.follow.gapNote).toMatch(/not legal deadlines/);
+  });
+});

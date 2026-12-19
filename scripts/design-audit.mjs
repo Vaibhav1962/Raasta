@@ -6,6 +6,8 @@
 //   npm run audit -- --width 360  one width (360 or 1280); also --lang en|hi, --screen <part of a screen name>
 //   npm run audit:self-test       puts one known violation of every rule into a page and checks the audit reports it
 //   npm run audit -- --verbose    also print the notes (see "Notes, not findings")
+//   npm run audit -- --screenshots docs/screens    also save a picture of the start, confirm, result, counter card and
+//                                 How it decides screens, at each width and language, as <lang>-<width>-<screen>.png
 //
 // A browser is needed (Chrome, Edge, Brave or Chromium). It is looked for in the usual places; set CHROME_PATH to
 // use another one. Nothing is downloaded and the app's own code is not touched.
@@ -49,7 +51,7 @@
 // app holds now (shadow: the two tokens, rings and insets; corners: up to 28 px or fully round). To audit a different look, change the two constants in `CONFIG`.
 
 import { createServer } from "node:http";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -670,12 +672,23 @@ async function selfTest(browser, base) {
 
 // ------------------------------------------------------------------------------------------------ run
 
+/** The screens that get a picture with --screenshots, and the name each is saved under. */
+const SHOTS = {
+  landing: "start",
+  "confirm, sample 1 filled in": "confirm",
+  "result, IndiGo cancelled (sample 1)": "result",
+  "counter card": "counter-card",
+  "how Raasta decides": "how",
+};
+
 async function main() {
   const args = process.argv.slice(2);
   const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const widths = opt("--width") ? [Number(opt("--width"))] : CONFIG.widths;
   const langs = opt("--lang") ? [opt("--lang")] : CONFIG.langs;
   const only = opt("--screen");
+  const shotsDir = opt("--screenshots");
+  if (shotsDir) mkdirSync(shotsDir, { recursive: true });
   const verbose = args.includes("--verbose");
 
   const served = await buildAndServe();
@@ -701,6 +714,7 @@ async function main() {
               const path = await setup(page);
               await expectPath(page, name, path);
               const { findings, notes: n, smallestTile } = await auditScreen(page, name, CONFIG);
+              if (shotsDir && SHOTS[name]) await page.screenshot({ path: join(shotsDir, `${lang}-${width}-${SHOTS[name]}.png`), fullPage: true });
               audits++;
               for (const f of findings) all.push({ ...f, ctx });
               for (const x of n) notes.set(x, notes.get(x) ?? ctx);

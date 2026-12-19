@@ -123,9 +123,11 @@
   color: var(--haze);
 }
 
+/* "Ready on <date> if there is no reply": the day the next step opens, a reminder Raasta set. The page itself says the
+   gaps are not legal deadlines, so this is not Deadline red; that colour is for a real deadline only. */
 .ladder__step--waiting .ladder__status {
-  color: var(--deadline); /* a date to wait for */
-  font-weight: 600;
+  color: var(--night);
+  font-weight: 400;
 }
 
 .ladder__step--ready .ladder__status,

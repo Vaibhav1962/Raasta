@@ -114,6 +114,7 @@ On Windows, run the tests from a terminal whose path starts with an uppercase dr
 
 ```sh
 npm run audit             # builds the app and checks the rendered screens; exits 1 on any finding
+npm run audit -- --screenshots docs/screens   # also saves pictures of the start, confirm, result, counter card and How it decides screens (docs/ is git-ignored)
 npm run audit:self-test   # puts one violation of every rule into a page and checks the audit reports it
 ```
 
