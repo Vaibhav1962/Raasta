@@ -72,7 +72,7 @@ node scripts/build-car-json.mjs car-layout.txt car-raw.txt car.pdf data/car-m-iv
 Dependencies are installed per folder (`node_modules` in the repo root and in `web/`), so there is nothing to activate. From the repo root:
 
 ```sh
-npm run setup   # clean install of both folders from the lockfiles
+npm run setup   # clean install of all three folders (root, web, infra) from the lockfiles
 npm run dev     # starts the app at http://localhost:5173
 ```
 

@@ -1,4 +1,4 @@
-// Installs web/'s dependencies when they are missing. The app lives in web/ with its own package.json and lockfile, and
+// Installs web/'s and infra/'s dependencies when they are missing. The app lives in web/ with its own package.json and lockfile, and
 // a plain `npm ci` at the root does not install them. tests/spa-routes.test.ts and the design audit build the app, and
 // web/vite.config.ts imports @vitejs/plugin-react from web/node_modules; without that folder the build cannot even read
 // its config. Does nothing when the folder is there.
@@ -11,18 +11,28 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const marker = new URL("../web/node_modules/@vitejs/plugin-react/package.json", import.meta.url);
+// One marker file per folder that has its own package.json and lockfile. infra/ holds the CDK app; tests that read the
+// synthesised template (and `cdk synth`) cannot run without aws-cdk-lib, esbuild and tsx from infra/node_modules.
+const folders = [
+  { dir: "web", marker: new URL("../web/node_modules/@vitejs/plugin-react/package.json", import.meta.url), why: "the app build and its tests" },
+  { dir: "infra", marker: new URL("../infra/node_modules/aws-cdk-lib/package.json", import.meta.url), why: "the CDK template tests" },
+];
 
-/** Runs `npm ci --prefix web` when web/node_modules is missing. Throws if the install fails. */
-export function ensureWebDeps() {
-  if (existsSync(marker)) return;
-  console.log("web/node_modules is missing; running `npm ci --prefix web` (the app build and its tests need it).");
+function npmCi(dir) {
   // Run the npm that started this script (npm_execpath), so no shell or PATH lookup is involved; else fall back to `npm`.
   const npm = process.env.npm_execpath;
-  const r = npm
-    ? spawnSync(process.execPath, [npm, "ci", "--prefix", "web"], { cwd: root, stdio: "inherit" })
-    : spawnSync("npm", ["ci", "--prefix", "web"], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
-  if (r.status !== 0) throw new Error("`npm ci --prefix web` failed. Run `npm run setup` from the repo root and read its error.");
+  return npm
+    ? spawnSync(process.execPath, [npm, "ci", "--prefix", dir], { cwd: root, stdio: "inherit" })
+    : spawnSync("npm", ["ci", "--prefix", dir], { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
+}
+
+/** Runs `npm ci --prefix <dir>` for web/ and infra/ when their node_modules are missing. Throws if an install fails. */
+export function ensureWebDeps() {
+  for (const { dir, marker, why } of folders) {
+    if (existsSync(marker)) continue;
+    console.log(`${dir}/node_modules is missing; running \`npm ci --prefix ${dir}\` (${why} need it).`);
+    if (npmCi(dir).status !== 0) throw new Error(`\`npm ci --prefix ${dir}\` failed. Run \`npm run setup\` from the repo root and read its error.`);
+  }
 }
 
 /** Vitest's globalSetup entry. */

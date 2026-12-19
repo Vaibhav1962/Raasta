@@ -6,7 +6,7 @@ WORKDIR /app
 # Dependencies first, so this layer is reused until a lockfile changes.
 COPY package.json package-lock.json ./
 COPY web/package.json web/package-lock.json ./web/
-RUN npm ci && npm ci --prefix web
+RUN npm ci && npm ci --prefix web && npm ci --prefix infra
 COPY . .
 
 # The app with live reload. Source is bind-mounted by docker-compose.yml.
