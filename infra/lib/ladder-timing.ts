@@ -21,3 +21,12 @@ export function ladderTiming(env: Record<string, string | undefined> = process.e
   if (v === "1") return DEMO;
   throw new Error('RAASTA_LADDER_DEMO must be 1 (demo timing) or unset');
 }
+
+/** The most executions that may run at once. Default 200; RAASTA_LADDER_MAX_RUNNING sets it, 1 to 1000. */
+export function ladderCap(env: Record<string, string | undefined> = process.env): number {
+  const v = env.RAASTA_LADDER_MAX_RUNNING;
+  if (v === undefined || v === "") return 200;
+  const n = Number(v);
+  if (!Number.isInteger(n) || n < 1 || n > 1000) throw new Error("RAASTA_LADDER_MAX_RUNNING must be a whole number from 1 to 1000");
+  return n;
+}

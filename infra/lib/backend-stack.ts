@@ -16,7 +16,7 @@ import { bundleHandler } from "./bundle";
 import { addDashboard } from "./dashboard";
 import { addPublicUrl, functionRole } from "./function-url";
 import { ladderDefinition } from "./ladder-definition";
-import { ladderTiming } from "./ladder-timing";
+import { ladderCap, ladderTiming } from "./ladder-timing";
 
 /** The settings every function shares. */
 function nodeFunction(scope: Construct, id: string, file: string, extra: { memorySize?: number; timeoutSeconds?: number; reservedConcurrency?: number; environment?: Record<string, string> } = {}) {
@@ -135,6 +135,20 @@ export class BackendStack extends Stack {
     });
     ladderStep.grantInvoke(ladder);
     new CfnOutput(this, "LadderMachineArn", { value: ladder.stateMachineArn });
+
+    // The two public doors. LadderStart can read a claim, and start and list executions of this one machine. LadderEvent can
+    // read a claim and resume a waiting task (SendTaskSuccess only accepts "*"; this account has one state machine).
+    // The cap on running executions and the timing are set here at deploy; a caller cannot change them.
+    const ladderEnv = { TABLE_NAME: claims.tableName, GAP_SECONDS: String(timing.gapSeconds), WAIT_SENT_SECONDS: String(timing.waitSentSeconds), DEMO: timing.demo ? "1" : "0", MAX_RUNNING: String(ladderCap()) };
+    const ladderStart = nodeFunction(this, "LadderStart", "ladder-start.ts", { environment: { ...ladderEnv, MACHINE_ARN: ladder.stateMachineArn } });
+    ladderStart.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem"], resources: [claims.tableArn] }));
+    ladderStart.addToRolePolicy(new PolicyStatement({ actions: ["states:StartExecution", "states:ListExecutions"], resources: [ladder.stateMachineArn] }));
+    new CfnOutput(this, "LadderStartEndpoint", { value: addPublicUrl(this, "LadderStart", ladderStart, ["GET", "POST"]) });
+
+    const ladderEvent = nodeFunction(this, "LadderEvent", "ladder-event.ts", { environment: { TABLE_NAME: claims.tableName } });
+    ladderEvent.addToRolePolicy(new PolicyStatement({ actions: ["dynamodb:GetItem"], resources: [claims.tableArn] }));
+    ladderEvent.addToRolePolicy(new PolicyStatement({ actions: ["states:SendTaskSuccess"], resources: ["*"] }));
+    new CfnOutput(this, "LadderEventEndpoint", { value: addPublicUrl(this, "LadderEvent", ladderEvent, ["POST"]) });
     new CfnOutput(this, "LadderTiming", { value: timing.demo ? `DEMO: gap ${timing.gapSeconds}s, send-wait ${timing.waitSentSeconds}s` : `real: gap ${timing.gapSeconds}s (15 days), send-wait ${timing.waitSentSeconds}s` });
 
     // One dashboard, "Raasta": built-in Lambda metrics plus the two counters /decide writes. No new function or permission.
