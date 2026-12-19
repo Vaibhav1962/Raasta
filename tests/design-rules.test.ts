@@ -5,12 +5,16 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { en } from "../web/src/strings/en";
+import { hi } from "../web/src/strings/hi";
 
 const SRC = "web/src";
 const cssFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? cssFiles(join(dir, e.name)) : e.name.endsWith(".css") ? [join(dir, e.name)] : []));
 const css = (f: string) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const files = cssFiles(SRC);
+// The landing intro's stylesheet is the finished animation, copied unchanged from design/raasta-landing-intro.html
+// (see "the landing intro" below), so it keeps the file's own shadow and corners.
+const files = cssFiles(SRC).filter((f) => !f.endsWith("intro.css"));
 
 describe("rounded and soft", () => {
   it("the tokens round the corners and define the two shadows", () => {
@@ -66,22 +70,60 @@ describe("motion", () => {
 
   it("the page has no animation of its own except the board's flap and the opening scene", () => {
     const names = new Set<string>();
-    for (const f of files) for (const m of css(f).matchAll(/@keyframes\s+([\w-]+)/g)) names.add(m[1]!);
-    expect([...names].sort()).toEqual(["flap", "intro-bad", "intro-barrier", "intro-ok", "intro-taxi", "tick"]);
+    for (const f of cssFiles(SRC)) for (const m of css(f).matchAll(/@keyframes\s+([\w-]+)/g)) names.add(m[1]!);
+    expect([...names].sort()).toEqual(["flap", "icam", "icap", "iflip1", "iflip2", "iout", "parm", "pdash", "pdust", "plamp", "ppitch", "prun", "pshd", "pspd", "tick"]);
   });
 });
 
-describe("the opening scene", () => {
+describe("the landing intro", () => {
   const intro = readFileSync(join(SRC, "ui/Intro.tsx"), "utf8");
+  const scene = readFileSync(join(SRC, "ui/introScene.ts"), "utf8").replace(/\r\n/g, "\n");
+  const mine = readFileSync(join(SRC, "ui/intro.css"), "utf8");
+  const reference = readFileSync("design/raasta-landing-intro.html", "utf8").replace(/\r\n/g, "\n");
+  const squash = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ").trim();
 
-  it("plays once a visit, never for reduced motion, and has a skip button", () => {
-    expect(intro).toMatch(/sessionStorage\.getItem\(KEY\) !== "seen"/);
-    expect(intro).toMatch(/prefersReducedMotion\(\)\) return false/);
-    expect(intro).toMatch(/className="intro__skip"/);
+  it("its CSS is the reference file's own, apart from the two named edits", () => {
+    const ref = reference.match(/<style>([\s\S]*?)<\/style>/)![1]!.replace("body{margin:0;background:#F6F2EA;font-family:Inter,sans-serif}", "");
+    const expected = squash(ref.replaceAll("Inter,Mukta,sans-serif", "var(--font-body)").replace(".root.hi .icap", 'html[lang="hi"] .icap'));
+    const tail = "/* ---- this app, not the file";
+    const body = squash(mine.slice(0, mine.indexOf(tail)));
+    expect(body).toBe(expected);
+    expect(squash(mine.slice(mine.indexOf(tail)))).toBe(".intro{font-variant-numeric:normal;line-height:normal}".replace(/\s+/g, " "));
   });
 
-  it("is hidden from a screen reader apart from one sentence", () => {
-    expect(intro).toMatch(/aria-label=\{i\.label\}/);
-    expect(intro).toMatch(/className="intro__stage" aria-hidden="true"/);
+  it("every animation lasts 6.6 s and the overlay is fixed over the page at z-index 9999", () => {
+    expect(mine).toMatch(/\.intro\{position:fixed;z-index:9999;inset:0;/);
+    const durations = [...mine.matchAll(/animation:\s*(\w+) ([\d.]+m?s)/g)].filter((m) => ["iout", "prun", "ppitch", "pdash", "pspd", "parm", "pshd", "pdust", "iflip1", "iflip2", "icap", "icam"].includes(m[1]!));
+    expect(durations.length).toBeGreaterThanOrEqual(12);
+    for (const m of durations) expect(m[2], m[1]).toBe("6.6s");
+  });
+
+  it("its scene is the reference file's own SVG", () => {
+    const ref = reference.replace(/\r\n/g, "\n").match(/(<svg class="iscene".*?<\/svg>)/s)![1]!;
+    const mineSvg = scene.match(/`([\s\S]*)`/)![1]!;
+    expect(mineSvg).toBe(ref);
+  });
+
+  it("is not rendered for reduced motion, removes itself on iout or after 7 s, and can be skipped", () => {
+    expect(intro).toMatch(/!prefersReducedMotion\(\)/);
+    expect(mine).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.intro\{display:none\}\}/);
+    expect(intro).toMatch(/e\.animationName === "iout"/);
+    expect(intro).toMatch(/FALLBACK_MS = 7000/);
+    expect(intro).toMatch(/id="intro-skip" onClick=\{onDone\}/);
+  });
+
+  it("plays on the landing route only, and each load", () => {
+    const start = readFileSync(join(SRC, "screens/Start.tsx"), "utf8");
+    expect(start).toMatch(/useLocation\(\)\.pathname === "\/"/);
+    expect(start).toMatch(/\{intro && onLanding && <Intro/);
+    expect(intro).not.toMatch(/sessionStorage|localStorage/);
+  });
+
+  it("its only text is the app's strings, in both languages, and the scene has none", () => {
+    expect(scene).not.toMatch(/<text|<tspan/);
+    for (const key of ["flight", "onTime", "cancelled", "skip", "caption", "label"]) {
+      expect(intro).toMatch(new RegExp(`t\\.${key}\\b`));
+    }
+    expect(Object.keys(hi.start.intro).sort()).toEqual(Object.keys(en.start.intro).sort());
   });
 });

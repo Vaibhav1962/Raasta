@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raasta landing intro (standalone)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+/* ===== Raasta landing intro: copy this <style>, the .intro markup and the <script> into your page ===== */
+body{margin:0;background:#F6F2EA;font-family:Inter,sans-serif}
+.intro{position:fixed;z-index:9999;inset:0;background:#1C1B18;color:#F6F2EA;overflow:hidden;animation:iout 6.6s linear forwards;contain:layout paint}
+.istage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+@keyframes iout{0%,83%{transform:none;visibility:visible}99%{transform:translateY(-100%)}100%{transform:translateY(-100%);visibility:hidden}}
+.iscene{width:min(1200px,100%);height:auto;display:block;margin-top:8px;overflow:visible}
+.pl,.pi,.dsh,.arm{will-change:transform}
+.pl{animation:prun 6.6s linear forwards}
+@keyframes prun{0%,12%{transform:translateX(40px);animation-timing-function:cubic-bezier(.55,0,.85,.55)}50%{transform:translateX(640px);animation-timing-function:cubic-bezier(.2,.7,.3,1)}63.6%,100%{transform:translateX(715px)}}
+.pi{animation:ppitch 6.6s linear forwards}
+@keyframes ppitch{0%,33%{transform:none;animation-timing-function:ease-out}42%{transform:translateY(-20px) rotate(-9deg)}50%{transform:translateY(-32px) rotate(-12deg);animation-timing-function:cubic-bezier(.6,0,1,.6)}56%{transform:translateY(2px) rotate(1.5deg);animation-timing-function:ease-out}59%{transform:translateY(-4px) rotate(-.8deg);animation-timing-function:ease-in}62%,100%{transform:none}}
+.dsh{animation:pdash 6.6s linear forwards}
+@keyframes pdash{0%,12%{stroke-dashoffset:0;animation-timing-function:cubic-bezier(.55,0,.85,.55)}50%{stroke-dashoffset:-900;animation-timing-function:cubic-bezier(.2,.7,.3,1)}63.6%,100%{stroke-dashoffset:-1010}}
+.spd{opacity:0;animation:pspd 6.6s linear forwards}
+@keyframes pspd{0%,21%{opacity:0}30%,45%{opacity:.75}52%,100%{opacity:0}}
+.arm{transform:rotate(86deg);animation:parm 6.6s linear forwards}
+@keyframes parm{0%,38%{transform:rotate(86deg);animation-timing-function:cubic-bezier(.3,0,.2,1.4)}49%,100%{transform:rotate(0)}}
+.lamp{animation:plamp .5s steps(1) 12}
+.stb,.bcn{animation:plamp 1.1s steps(1) 6}
+.psh{transform-origin:112px 64px;animation:pshd 6.6s linear forwards}
+@keyframes pshd{0%,33%{transform:none;opacity:.45}50%{transform:scaleX(.7);opacity:.15}56%{transform:scaleX(1.05);opacity:.5}62%,100%{transform:none;opacity:.45}}
+.dust{opacity:0;animation:pdust 6.6s linear forwards}
+@keyframes pdust{0%,17%{opacity:0;transform:none}28%{opacity:.5}45%{opacity:0;transform:translateX(-50px)}53%{opacity:0;transform:none}58%{opacity:.55}66%,100%{opacity:0;transform:translateX(-30px)}}
+@keyframes plamp{50%{opacity:.25}}
+.ibrd{display:flex;align-items:center;gap:20px;background:#2B2924;border-radius:12px;padding:14px 22px;font:700 20px/1 Inter,Mukta,sans-serif;letter-spacing:.04em;box-shadow:0 24px 40px -28px rgba(0,0,0,.8)}
+.itx{color:#F0A033}
+.ist{position:relative;display:inline-grid;min-width:9.5ch;text-align:left}
+.ist span{grid-area:1/1;transform-origin:50% 50%;backface-visibility:hidden}
+.is1{color:#86D6AB;animation:iflip1 6.6s linear forwards}
+.is2{color:#E2765C;opacity:0;animation:iflip2 6.6s linear forwards}
+@keyframes iflip1{0%,52%{transform:none;opacity:1}56%,100%{transform:perspective(200px) rotateX(-90deg);opacity:0}}
+@keyframes iflip2{0%,56%{transform:perspective(200px) rotateX(90deg);opacity:0}60%,100%{transform:none;opacity:1}}
+.icap{margin:36px 24px 0;text-align:center;font:700 34px/1.25 Inter,Mukta,sans-serif;letter-spacing:-.015em;max-width:640px;opacity:0;animation:icap 6.6s linear forwards}
+.root.hi .icap{letter-spacing:0;font-weight:800;line-height:1.5}
+@keyframes icap{0%,63%{opacity:0;transform:translateY(14px)}73%,100%{opacity:1;transform:none}}
+.isk{position:absolute;right:24px;bottom:24px;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid #6B655A;background:transparent;color:#F6F2EA;font:600 16px Inter,Mukta,sans-serif;cursor:pointer}
+.isk:hover{border-color:#F6F2EA}
+.isk:focus-visible{outline:3px solid #F0A033;outline-offset:2px}
+
+@keyframes icam{0%,12%{transform:none;animation-timing-function:cubic-bezier(.55,0,.85,.55)}50%,100%{transform:translateX(-290px)}}
+.ibrd{font-size:14px;gap:12px;padding:12px 14px}
+.icap{font-size:24px;margin-top:28px}
+.isk{right:16px;bottom:16px}
+@media (prefers-reduced-motion:reduce){.intro{display:none}}
+@media (max-width:640px){
+ .iscene{width:190%;max-width:none;align-self:flex-start;animation:icam 6.6s linear forwards}
+ .ibrd{font-size:14px;gap:12px;padding:12px 14px}
+ .icap{font-size:24px;margin-top:28px}
+ .isk{right:16px;bottom:16px}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+</style></head><body>
+<!-- Your real landing page goes here. The intro sits on top of it and removes itself. -->
+<main style="padding:64px 32px"><h1 style="font-size:56px;margin:0">Flight cancelled? Know what you are owed.</h1></main>
+
+<div class="intro" id="intro" role="presentation"><div class="istage">
+<div class="ibrd" aria-hidden="true"><span class="itx">FLIGHT 6E 141</span><span class="ist"><span class="is1">ON TIME</span><span class="is2">CANCELLED</span></span></div>
+<svg class="iscene" viewBox="0 0 1200 380" aria-hidden="true">
+<g class="spd" stroke="#F6F2EA" stroke-linecap="round" stroke-width="2"><path d="M80 214h120M40 240h150M110 268h110M60 290h90" opacity=".5"/></g>
+<rect x="0" y="306" width="1200" height="22" fill="#2B2924"/><path d="M0 307h1200" stroke="#4A463F" stroke-width="2"/>
+<path class="dsh" d="M0 318H1200" stroke="#F6F2EA" stroke-width="3" stroke-dasharray="34 30" fill="none"/>
+<g fill="#F0A033"><circle cx="60" cy="342" r="3"/><circle cx="260" cy="342" r="3"/><circle cx="460" cy="342" r="3"/><circle cx="660" cy="342" r="3"/><circle cx="860" cy="342" r="3"/><circle cx="1060" cy="342" r="3"/></g>
+<g class="bar"><rect x="1100" y="262" width="12" height="46" rx="2" fill="#4A463F"/><g class="arm" style="transform-origin:1106px 272px"><rect x="960" y="266" width="146" height="12" rx="2" fill="url(#hz)"/></g><circle class="lamp" cx="1106" cy="256" r="6" fill="#E2765C"/></g>
+<defs><pattern id="hz" width="32" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="16" height="12" fill="#F0A033"/><rect x="16" width="16" height="12" fill="#1C1B18"/></pattern></defs>
+<g transform="translate(0 242)"><g class="pl">
+<ellipse class="psh" cx="112" cy="64" rx="98" ry="3.5" fill="#000" opacity=".45"/>
+<g class="dust" fill="#8E877A"><circle cx="150" cy="59" r="4"/><circle cx="132" cy="58" r="3"/><circle cx="116" cy="59" r="2.4"/></g>
+<g class="pi" style="transform-origin:144px 58px">
+<path d="M122 39L152 30L160 32L136 43Z" fill="#A79F8E"/>
+<path d="M30 32L6 24L16 21L44 29Z" fill="#BFB8A8"/>
+<path d="M10 41C10 30 40 23 112 23L170 25C198 27 214 35 216 41C214 47 198 52 170 52H40C22 52 10 49 10 41Z" fill="#F6F2EA"/>
+<path d="M10 44C12 50 24 52 42 52H170C198 52 212 47 216 41C204 46 160 48 100 48H28C18 48 12 47 10 44Z" fill="#D9D2C3"/>
+<path d="M24 41H196" stroke="#F0A033" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M186 30c9 1 17 5 22 10h-24z" fill="#2B2924"/><path d="M190 32c6 1 11 3 14 6" stroke="#6B655A" stroke-width="1.2" fill="none"/>
+<path d="M18 37L0 4H26L60 30Z" fill="#F0A033"/><path d="M0 4H26L29 8H3Z" fill="#9A5B0B"/><circle class="stb" cx="2" cy="5.5" r="2" fill="#fff"/>
+<path d="M20 38L-2 34L8 30L42 34Z" fill="#D9D2C3"/>
+<g fill="#2B2924"><circle cx="66" cy="34" r="2.6"/><circle cx="80" cy="34" r="2.6"/><circle cx="94" cy="34" r="2.6"/><circle cx="108" cy="34" r="2.6"/><circle cx="122" cy="34" r="2.6"/><circle cx="136" cy="34" r="2.6"/><circle cx="150" cy="34" r="2.6"/><circle cx="164" cy="34" r="2.6"/></g>
+<rect x="50" y="29" width="7" height="14" rx="3" fill="none" stroke="#BFB8A8" stroke-width="1.2"/><rect x="172" y="29" width="7" height="14" rx="3" fill="none" stroke="#BFB8A8" stroke-width="1.2"/>
+<path d="M94 41L62 70H94L148 41Z" fill="#D9D2C3"/><path d="M62 70L57 59L65 62Z" fill="#F0A033"/><path d="M148 41L94 70" stroke="#F6F2EA" stroke-width="1.2" opacity=".7"/>
+<rect x="98" y="51" width="34" height="12" rx="6" fill="#8E877A"/><ellipse cx="128" cy="57" rx="2.8" ry="5.6" fill="#2B2924"/><circle cx="128" cy="57" r="1.4" fill="#F6F2EA"/>
+<path d="M144 52V58M190 51V58" stroke="#6B655A" stroke-width="3"/>
+<circle cx="144" cy="58" r="5.5" fill="#1C1B18"/><circle cx="144" cy="58" r="2" fill="#8E877A"/><circle cx="190" cy="58" r="4.5" fill="#1C1B18"/><circle cx="190" cy="58" r="1.6" fill="#8E877A"/>
+<circle class="bcn" cx="108" cy="51" r="1.8" fill="#E2765C"/>
+</g></g></g>
+</svg>
+<p class="icap" aria-hidden="true">Cancelled. Now find out what you are owed.</p>
+<p class="sr">Animation: a plane tries to take off, the flight is cancelled and the runway is closed.</p>
+<button type="button" class="isk" id="intro-skip">Skip intro</button>
+</div></div>
+
+<script>
+(function () {
+  var el = document.getElementById("intro");
+  if (!el) return;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function done() { if (el && el.parentNode) { el.parentNode.removeChild(el); el = null; } }
+  if (reduce) { done(); return; }
+  document.getElementById("intro-skip").addEventListener("click", done);
+  el.addEventListener("animationend", function (e) { if (e.animationName === "iout") done(); });
+  setTimeout(done, 7000);
+})();
+</script>
+</body></html>

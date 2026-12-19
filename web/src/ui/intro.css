@@ -1,170 +1,65 @@
 /*
-  The opening scene on the start page. One timeline, about 5.7 s: the plane runs (0.6 to 3.2 s), the status flips
-  to CANCELLED as it reaches the barrier (3.2 s), the barrier closes (3.3 to 4 s), then it all fades. With
-  reduced motion the scene is not mounted at all (ui/Intro.tsx, introWanted).
+  The landing-page intro, ported unchanged from raasta-landing-intro.html (the finished animation): every rule and
+  every @keyframes below is the file's own, in its own order and with its own names and timings (6.6 s, percentage
+  timeline). Pure CSS on an inline SVG. Do not retime, rename or redraw it.
+
+  Two edits only, both about how this app is set up and neither about the animation:
+    1. font-family: "Inter,Mukta,sans-serif" is "var(--font-body)" here (the same stack: Inter, with Mukta for Devanagari;
+       the app loads Inter as "Inter Variable", so a bare "Inter" would not find it).
+    2. ".root.hi .icap" is 'html[lang="hi"] .icap': the app marks Hindi on <html lang>, not with a .root.hi class.
+  The standalone page's own body rule is left out. The block at the end is this app's, to make the overlay render as it
+  does standalone (the app's base styles would otherwise change a digit width).
 */
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  background: #1d1b17;
-  color: #fbf7ee;
-  opacity: 1;
-  transition: opacity 500ms ease;
-}
+/* ===== Raasta landing intro: copy this <style>, the .intro markup and the <script> into your page ===== */
+.intro{position:fixed;z-index:9999;inset:0;background:#1C1B18;color:#F6F2EA;overflow:hidden;animation:iout 6.6s linear forwards;contain:layout paint}
+.istage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+@keyframes iout{0%,83%{transform:none;visibility:visible}99%{transform:translateY(-100%)}100%{transform:translateY(-100%);visibility:hidden}}
+.iscene{width:min(1200px,100%);height:auto;display:block;margin-top:8px;overflow:visible}
+.pl,.pi,.dsh,.arm{will-change:transform}
+.pl{animation:prun 6.6s linear forwards}
+@keyframes prun{0%,12%{transform:translateX(40px);animation-timing-function:cubic-bezier(.55,0,.85,.55)}50%{transform:translateX(640px);animation-timing-function:cubic-bezier(.2,.7,.3,1)}63.6%,100%{transform:translateX(715px)}}
+.pi{animation:ppitch 6.6s linear forwards}
+@keyframes ppitch{0%,33%{transform:none;animation-timing-function:ease-out}42%{transform:translateY(-20px) rotate(-9deg)}50%{transform:translateY(-32px) rotate(-12deg);animation-timing-function:cubic-bezier(.6,0,1,.6)}56%{transform:translateY(2px) rotate(1.5deg);animation-timing-function:ease-out}59%{transform:translateY(-4px) rotate(-.8deg);animation-timing-function:ease-in}62%,100%{transform:none}}
+.dsh{animation:pdash 6.6s linear forwards}
+@keyframes pdash{0%,12%{stroke-dashoffset:0;animation-timing-function:cubic-bezier(.55,0,.85,.55)}50%{stroke-dashoffset:-900;animation-timing-function:cubic-bezier(.2,.7,.3,1)}63.6%,100%{stroke-dashoffset:-1010}}
+.spd{opacity:0;animation:pspd 6.6s linear forwards}
+@keyframes pspd{0%,21%{opacity:0}30%,45%{opacity:.75}52%,100%{opacity:0}}
+.arm{transform:rotate(86deg);animation:parm 6.6s linear forwards}
+@keyframes parm{0%,38%{transform:rotate(86deg);animation-timing-function:cubic-bezier(.3,0,.2,1.4)}49%,100%{transform:rotate(0)}}
+.lamp{animation:plamp .5s steps(1) 12}
+.stb,.bcn{animation:plamp 1.1s steps(1) 6}
+.psh{transform-origin:112px 64px;animation:pshd 6.6s linear forwards}
+@keyframes pshd{0%,33%{transform:none;opacity:.45}50%{transform:scaleX(.7);opacity:.15}56%{transform:scaleX(1.05);opacity:.5}62%,100%{transform:none;opacity:.45}}
+.dust{opacity:0;animation:pdust 6.6s linear forwards}
+@keyframes pdust{0%,17%{opacity:0;transform:none}28%{opacity:.5}45%{opacity:0;transform:translateX(-50px)}53%{opacity:0;transform:none}58%{opacity:.55}66%,100%{opacity:0;transform:translateX(-30px)}}
+@keyframes plamp{50%{opacity:.25}}
+.ibrd{display:flex;align-items:center;gap:20px;background:#2B2924;border-radius:12px;padding:14px 22px;font:700 20px/1 var(--font-body);letter-spacing:.04em;box-shadow:0 24px 40px -28px rgba(0,0,0,.8)}
+.itx{color:#F0A033}
+.ist{position:relative;display:inline-grid;min-width:9.5ch;text-align:left}
+.ist span{grid-area:1/1;transform-origin:50% 50%;backface-visibility:hidden}
+.is1{color:#86D6AB;animation:iflip1 6.6s linear forwards}
+.is2{color:#E2765C;opacity:0;animation:iflip2 6.6s linear forwards}
+@keyframes iflip1{0%,52%{transform:none;opacity:1}56%,100%{transform:perspective(200px) rotateX(-90deg);opacity:0}}
+@keyframes iflip2{0%,56%{transform:perspective(200px) rotateX(90deg);opacity:0}60%,100%{transform:none;opacity:1}}
+.icap{margin:36px 24px 0;text-align:center;font:700 34px/1.25 var(--font-body);letter-spacing:-.015em;max-width:640px;opacity:0;animation:icap 6.6s linear forwards}
+html[lang="hi"] .icap{letter-spacing:0;font-weight:800;line-height:1.5}
+@keyframes icap{0%,63%{opacity:0;transform:translateY(14px)}73%,100%{opacity:1;transform:none}}
+.isk{position:absolute;right:24px;bottom:24px;min-height:44px;padding:0 20px;border-radius:12px;border:1px solid #6B655A;background:transparent;color:#F6F2EA;font:600 16px var(--font-body);cursor:pointer}
+.isk:hover{border-color:#F6F2EA}
+.isk:focus-visible{outline:3px solid #F0A033;outline-offset:2px}
 
-.intro--leaving {
-  opacity: 0;
-  pointer-events: none;
+@keyframes icam{0%,12%{transform:none;animation-timing-function:cubic-bezier(.55,0,.85,.55)}50%,100%{transform:translateX(-290px)}}
+.ibrd{font-size:14px;gap:12px;padding:12px 14px}
+.icap{font-size:24px;margin-top:28px}
+.isk{right:16px;bottom:16px}
+@media (prefers-reduced-motion:reduce){.intro{display:none}}
+@media (max-width:640px){
+ .iscene{width:190%;max-width:none;align-self:flex-start;animation:icam 6.6s linear forwards}
+ .ibrd{font-size:14px;gap:12px;padding:12px 14px}
+ .icap{font-size:24px;margin-top:28px}
+ .isk{right:16px;bottom:16px}
 }
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
-.intro__stage {
-  align-self: center;
-  display: grid;
-  gap: 72px;
-  width: min(100%, 1100px);
-  margin-inline: auto;
-  padding: 0 var(--s-4);
-}
-
-.intro__pill {
-  justify-self: center;
-  display: inline-flex;
-  gap: var(--s-4);
-  max-width: none;
-  padding: var(--s-3) var(--s-5);
-  background: #2d2a24;
-  border-radius: var(--radius);
-  font-weight: 700;
-  font-size: var(--t-small);
-  letter-spacing: 0.02em;
-}
-
-.intro__flight {
-  color: var(--sodium);
-}
-
-.intro__status {
-  position: relative;
-  display: inline-grid;
-}
-
-.intro__status > span {
-  grid-area: 1 / 1;
-}
-
-.intro__ok {
-  color: #7fd1a8;
-  animation: intro-ok 100ms linear 3.2s both;
-}
-
-.intro__bad {
-  color: #ff8a6b;
-  opacity: 0;
-  animation: intro-bad 100ms linear 3.2s both;
-}
-
-.intro__runway {
-  position: relative;
-  height: 130px;
-}
-
-.intro__strip {
-  position: absolute;
-  inset: auto 0 18px 0;
-  height: 10px;
-  background:
-    repeating-linear-gradient(90deg, #fbf7ee 0 22px, transparent 22px 52px) center / 100% 2px no-repeat,
-    #36322b;
-}
-
-.intro__plane {
-  position: absolute;
-  bottom: 22px;
-  left: 0;
-  transform-origin: 20% 90%;
-  animation: intro-taxi 2600ms cubic-bezier(0.55, 0, 0.8, 0.6) 600ms both;
-}
-
-.intro__barrier {
-  position: absolute;
-  bottom: 18px;
-  right: 6%;
-  width: 10px;
-  height: 10px;
-}
-
-.intro__arm {
-  position: absolute;
-  bottom: 6px;
-  right: 0;
-  width: 150px;
-  height: 12px;
-  border-radius: 6px;
-  background: repeating-linear-gradient(90deg, var(--sodium) 0 14px, #1d1b17 14px 28px);
-  transform-origin: 100% 50%;
-  transform: rotate(90deg);
-  animation: intro-barrier 700ms ease-in-out 3.3s both;
-}
-
-.intro__lamp {
-  position: absolute;
-  bottom: 0;
-  left: -3px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #ff8a6b;
-}
-
-.intro__skip {
-  position: absolute;
-  right: var(--s-5);
-  bottom: var(--s-5);
-  min-height: var(--target);
-  padding: 0 var(--s-4);
-  background: transparent;
-  border: 1.5px solid color-mix(in srgb, #fbf7ee 45%, transparent);
-  border-radius: var(--radius);
-  color: #fbf7ee;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.intro__skip:focus-visible {
-  outline-color: var(--sodium);
-}
-
-@keyframes intro-taxi {
-  0% {
-    transform: translateX(0) rotate(0);
-  }
-  70% {
-    transform: translateX(min(62vw, 640px)) rotate(-7deg);
-  }
-  100% {
-    transform: translateX(min(54vw, 560px)) rotate(0);
-  }
-}
-
-@keyframes intro-barrier {
-  from {
-    transform: rotate(90deg);
-  }
-  to {
-    transform: rotate(0deg);
-  }
-}
-
-@keyframes intro-ok {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes intro-bad {
-  to {
-    opacity: 1;
-  }
-}
+/* ---- this app, not the file: make the overlay look as it does standalone ---- */
+.intro{font-variant-numeric:normal;line-height:normal}

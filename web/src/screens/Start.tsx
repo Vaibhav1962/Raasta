@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { defaultRules } from "../../../rules";
 import { fill, fmtRupees } from "../lib/format";
 import { useLang } from "../state/lang";
@@ -12,6 +12,8 @@ import { Intro, introWanted } from "../ui/Intro";
  */
 export function Start() {
   const { s } = useLang();
+  // The intro plays on every load of the landing page, and only there (the router also shows this page for unknown paths).
+  const onLanding = useLocation().pathname === "/";
   const [intro, setIntro] = useState(introWanted);
   const topCash = Math.max(...defaultRules.rules["cancel.cash"].tiers.map((x) => x.amount_inr));
   const amount = fmtRupees(topCash);
@@ -19,7 +21,7 @@ export function Start() {
 
   return (
     <main className="start">
-      {intro && <Intro onDone={() => setIntro(false)} />}
+      {intro && onLanding && <Intro onDone={() => setIntro(false)} />}
       <section className="land" aria-labelledby="hero-title">
         <div className="land__in">
           <div className="land__copy">

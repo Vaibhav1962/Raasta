@@ -80,7 +80,7 @@ export const en = {
     passRefund: "Plus a full refund of your ticket.",
     passPara: "DGCA CAR, para 3.3.2(c)",
     decideNote: "Raasta never promises a number the rules do not.",
-    intro: { flight: "FLIGHT 6E 141", onTime: "ON TIME", cancelled: "CANCELLED", skip: "Skip intro", label: "A plane tries to take off, the flight is cancelled and the runway is closed." },
+    intro: { flight: "FLIGHT 6E 141", onTime: "ON TIME", cancelled: "CANCELLED", skip: "Skip intro", caption: "Cancelled. Now find out what you are owed.", label: "A plane tries to take off, the flight is cancelled and the runway is closed." },
     pasteHint: "SMS, WhatsApp or email text. A screenshot works too.",
     pasteSampleLabel: "Try a sample",
     pasteBoardNote: "Sample flights, made up. Not real departures.",
