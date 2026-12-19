@@ -76,7 +76,7 @@ npm run setup   # clean install of all three folders (root, web, infra) from the
 npm run dev     # starts the app at http://localhost:5173
 ```
 
-`npm run build` and `npm run preview` build and serve the production version. Node 24 or newer is needed.
+`npm run build` and `npm run preview` build and serve the production version. Node 22.12 or newer is needed (tests, type check and the screen audit were run on 22.12.0, 24.0.0 and 26.13.1; 22.12 is the lowest version vitest and vite accept). The Docker image uses Node 24.
 
 If the page does not load: read the address Vite prints (it is `http://127.0.0.1:5173/`, and `http://localhost:5173/` works too). If 5173 is busy Vite moves to the next port and prints that one instead. Only one dev server can run per project; a second one stops with "Found another Vite dev process". The Docker version is always at `http://localhost:5180/`.
 
