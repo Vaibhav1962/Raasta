@@ -18,7 +18,7 @@
   --night-deep: #1d1b17; /* the departure board */
   --night-raised: #2d2a24; /* a board tile, a raised panel on the ink */
   --night-soft: #1d1b17; /* the lowest part of a dark band */
-  --haze: #6b645a; /* secondary text, on cream and cards */
+  --haze: #665f55; /* secondary text, on cream and cards: at least 4.5 to 1 on every one of them (the audit holds this) */
   --haze-on-night: #b9b1a3; /* secondary text on the ink */
   --sodium: #f0a033; /* what you're owed, the one accent */
   --sodium-ink: #94560a; /* orange text on cream: para tags, the amount line, a highlight */

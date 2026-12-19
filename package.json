@@ -15,7 +15,9 @@
     "fieldtest": "vitest run --config vitest.fieldtest.config.ts",
     "docker:up": "docker compose up --build",
     "docker:test": "docker compose --profile test run --rm --build test",
-    "clauses": "node scripts/clauses-in-use.mjs"
+    "clauses": "node scripts/clauses-in-use.mjs",
+    "audit": "node scripts/design-audit.mjs",
+    "audit:self-test": "node scripts/design-audit.mjs --self-test"
   },
   "engines": {
     "node": ">=24"
@@ -26,6 +28,7 @@
     "@aws-sdk/client-sfn": "^3.1194.0",
     "@types/node": "^26.6.12",
     "fast-check": "^5.0.1",
+    "puppeteer-core": "^26.3.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

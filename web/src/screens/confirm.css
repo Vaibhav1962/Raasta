@@ -1,12 +1,14 @@
 /* Confirm: what was read on the left, the live answer on the right. */
 .confirm {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a bare grid column is "auto", which grows to its widest child: 2 px of sideways scroll at 360 px */
   gap: var(--s-6);
   align-items: start;
 }
 
 .confirm__main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-5);
 }
 

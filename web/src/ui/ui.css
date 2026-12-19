@@ -299,6 +299,7 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--target);
+  min-width: var(--target);
   padding: 0;
   background: none;
   border: 0;
@@ -321,6 +322,11 @@
   border: 1.5px solid transparent;
   border-radius: var(--radius-lg);
   line-height: 1.55;
+}
+
+.field-text::placeholder {
+  color: var(--haze);
+  opacity: 1;
 }
 
 .field-text:focus {

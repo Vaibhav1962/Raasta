@@ -4,6 +4,10 @@ What you're owed when your flight doesn't fly, and a claim that goes out the mom
 
 Raasta checks Indian airline rules. It isn't legal advice.
 
+## Scope
+
+Raasta covers India’s DGCA rules (CAR Section 3, Series M, Part IV) for supported airlines and domestic routes only. For a route that leaves India, or an airline Raasta does not support, it shows no amount, letter or claim, only a notice that says so (in English and Hindi), with a link to the EU Regulation 261/2004 text for EU and UK routes. Rules for flights to or from other countries can be different. How the line is drawn, and where it is weak, is in [design/scope.md](design/scope.md).
+
 ## Rules file
 
 `data/car-m-iv.json` holds the DGCA rules the engine uses: the exact clause text of CAR Section 3, Series M, Part IV (Rev. 4, 25 January 2023) with its source URL and the date checked, plus Raasta's structured reading of those clauses. Every clause carries `verified`, which is `false` until the owner has checked it against the PDF.
@@ -79,4 +83,15 @@ npm install
 npm test
 ```
 
+The web app has its own `node_modules`, which a plain `npm install` at the root does not fill. The test run installs it first when it is missing (`scripts/ensure-web-deps.mjs`, run by Vitest’s `globalSetup`), because `tests/spa-routes.test.ts` builds the app.
+
 On Windows, run the tests from a terminal whose path starts with an uppercase drive letter (`D:\...`). With a lowercase `d:\...` Vitest fails with "failed to find the current suite".
+
+## Design audit
+
+```sh
+npm run audit             # builds the app and checks the rendered screens; exits 1 on any finding
+npm run audit:self-test   # puts one violation of every rule into a page and checks the audit reports it
+```
+
+It opens the built app in a headless Chromium (Chrome, Edge, Brave or Chromium must be installed; set `CHROME_PATH` for another) at 360 and 1280 px, in English and Hindi. It checks touch targets, sideways scroll, text contrast, the palette rules, shadows, corner radii, and the board and tile rules. The full list, and what it does not check, is at the top of `scripts/design-audit.mjs`.

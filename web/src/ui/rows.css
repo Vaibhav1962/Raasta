@@ -158,7 +158,7 @@ select.row__input {
 
 .tag--message {
   background: color-mix(in srgb, var(--verified) 14%, transparent);
-  color: var(--verified);
+  color: color-mix(in srgb, var(--verified) 80%, var(--night)); /* Verified itself is 4.15 to 1 on this tint */
 }
 
 .tag--entered {
