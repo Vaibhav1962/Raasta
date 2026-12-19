@@ -658,3 +658,109 @@ html[lang="hi"] .fold__title {
 .still__title {
   font-weight: 800;
 }
+
+/* ---- Labels on claim lines, the closed-header answer, "What decides it", Limits, the legend ---- */
+.kind {
+  display: inline-block;
+  margin-top: var(--s-1);
+  padding: 1px var(--s-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--t-tag);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--night);
+  background: var(--white);
+}
+
+.kind--rule {
+  border-color: var(--night);
+}
+
+.kind--message {
+  background: var(--sodium-wash);
+}
+
+.kind--suggestion {
+  border-style: dashed;
+}
+
+.kind--evidence {
+  background: var(--fog);
+}
+
+.kind--not_covered {
+  background: var(--paper-wash);
+  border-style: dotted;
+}
+
+html[lang="hi"] .kind {
+  line-height: 1.7;
+}
+
+.tap__text .kind,
+.owed-row__status + .kind {
+  display: block;
+  width: max-content;
+}
+
+.fold__text {
+  display: grid;
+  gap: var(--s-1);
+  min-width: 0;
+}
+
+.fold__answer {
+  font-size: var(--t-small);
+  font-weight: 400;
+  color: var(--haze);
+}
+
+.decides__facts,
+.decides__changes,
+.limits__list,
+.legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.decides__fact,
+.decides__change,
+.legend__item {
+  display: grid;
+  gap: var(--s-1);
+  justify-items: start;
+}
+
+.decides__label {
+  color: var(--haze);
+  font-size: var(--t-small);
+}
+
+.decides__value {
+  font-weight: 700;
+}
+
+.decides__when {
+  font-weight: 700;
+}
+
+.limits__list {
+  list-style: disc;
+  padding-left: var(--s-5);
+  gap: var(--s-2);
+}
+
+.donow__top .kind,
+.still__item > .kind {
+  margin-top: 0;
+  justify-self: start;
+}
+
+.evidence__title + .kind {
+  margin-bottom: var(--s-2);
+}

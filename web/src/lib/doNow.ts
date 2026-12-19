@@ -25,6 +25,9 @@ export function doNowSteps(o: Outcome, view: ResultView): DoNowStep[] {
 }
 
 /** The clause each step quotes or names that is not already one of the outcome's own clauses. */
+/** What each step rests on: the refund and the reason message are rights in the CAR; showing the card is Raasta's own advice. */
+export const STEP_KIND: Record<DoNowStep["id"], import("./claimKind").ClaimKind> = { refund: "rule", card: "suggestion", reason: "rule" };
+
 export const STEP_CLAUSES: Partial<Record<DoNowStep["id"], string[]>> = { reason: [REASON_CLAUSE] };
 
 /** True when every clause behind these steps is marked verified in the rules file. */

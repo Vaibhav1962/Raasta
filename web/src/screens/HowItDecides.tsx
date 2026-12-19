@@ -9,6 +9,7 @@ import { keepTogether } from "../lib/format";
 import { useClaim } from "../state/claim";
 import { useLang } from "../state/lang";
 import { Board } from "../ui/Board";
+import { KindTag } from "../ui/KindTag";
 import { Button } from "../ui/Button";
 import { TrustLine } from "../ui/TrustLine";
 import "./how.css";
@@ -61,6 +62,7 @@ export function HowItDecides() {
         <li className="hid__step">
           <p className="hid__n">{step(1)}</p>
           <h2 className="hid__title">{h.message.title}</h2>
+          <KindTag kind="message" />
           <p className="hid__what">{keepTogether(h.message.what)}</p>
           <div className="hid__real">
             <p className="hid__tag">{h.sample}</p>
@@ -73,6 +75,7 @@ export function HowItDecides() {
         <li className="hid__step">
           <p className="hid__n">{step(2)}</p>
           <h2 className="hid__title">{h.facts.title}</h2>
+          <KindTag kind="message" />
           <p className="hid__what">{keepTogether(h.facts.what)}</p>
           <div className="hid__real">
             <p className="hid__tag">{h.inThisSample}</p>
@@ -92,6 +95,7 @@ export function HowItDecides() {
         <li className="hid__step">
           <p className="hid__n">{step(3)}</p>
           <h2 className="hid__title">{h.rules.title}</h2>
+          <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.rules.what)}</p>
           <div className="hid__real">
             <p className="hid__tag">{fill(h.rules.version, { version: w.rules.version })}</p>
@@ -111,6 +115,7 @@ export function HowItDecides() {
         <li className="hid__step">
           <p className="hid__n">{step(4)}</p>
           <h2 className="hid__title">{h.engine.title}</h2>
+          <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.engine.what)}</p>
           <div className="hid__real">
             <p className="hid__tag">{h.inThisSample}</p>
@@ -125,6 +130,7 @@ export function HowItDecides() {
         <li className="hid__step">
           <p className="hid__n">{step(5)}</p>
           <h2 className="hid__title">{h.checker.title}</h2>
+          <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.checker.what)}</p>
           <div className="hid__real">
             <p className="hid__tag">{h.inThisSample}</p>
@@ -140,6 +146,7 @@ export function HowItDecides() {
         <li className="hid__step">
           <p className="hid__n">{step(6)}</p>
           <h2 className="hid__title">{h.answer.title}</h2>
+          <KindTag kind="rule" />
           <p className="hid__what">{keepTogether(h.answer.what)}</p>
           <div className="hid__real">
             <Board variant="light" size="card" lines={w.answer.tiles} />

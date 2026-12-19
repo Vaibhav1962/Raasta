@@ -30,6 +30,9 @@
 //                     lowercase letter, a Devanagari tile that starts with a vowel sign or ends in a virama (a conjunct
 //                     torn apart), or a mix of scripts.
 //  tile-fit           Every tile lies inside its board, its text fits inside the tile, and no tile overlaps another.
+//  claim-label        Every claim line (a row of "What applies", a "Why" line, a "Do this now" step, a "What you can still do"
+//                     item, a counter-card block or quote, a "How it decides" step, a "What decides it" fact or change) has a
+//                     label: rule, from your message, Raasta's suggestion, evidence or not covered (.kind[data-kind]).
 //  tile-text          A board tile's text is at least 11 px (CONFIG.minTileText).
 //  board              A board's tiles are the board's own colours (Night board, Sodium tiles on Night raised; or
 //                     the light board's Night on White), the tiles are hidden from screen readers (aria-hidden), and the
@@ -361,6 +364,12 @@ function auditPage(cfg) {
     const words = (b.getAttribute("aria-label") || "") + [...b.querySelectorAll('[role="img"][aria-label]')].map((e) => e.getAttribute("aria-label")).join("") + [...b.querySelectorAll(".visually-hidden")].map((e) => (e.textContent || "").trim()).join("");
     if (!words.trim()) add("board", b, "the board has no aria-label or plain-text version of its words for screen readers");
   }
+  // ---- labels on claim lines: every line that states what she is owed, what a fact is or what to do carries a .kind
+  // label (rule, from your message, Raasta's suggestion, evidence, not covered): see web/src/lib/claimKind.ts.
+  const CLAIM_LINES = ".owed-row, .why-list > li, .donow__step, .still__item, .card__block, .card__quote, .hid__step, .decides__fact, .decides__change";
+  for (const el of vis.filter((e) => e.matches(CLAIM_LINES))) {
+    if (!el.querySelector(".kind[data-kind]")) add("claim-label", el, "a claim line has no label (rule, from your message, suggestion, evidence or not covered)");
+  }
   const sizes = tiles.map((t) => px(getComputedStyle(t).fontSize));
 
   return { findings, notes, smallestTile: sizes.length ? Math.min(...sizes) : null };
@@ -640,6 +649,7 @@ async function selfTest(browser, base) {
           </div>
         </div>
       </div>
+      <div class="owed-row" data-st="claim-unlabelled">a claim line with no label</div>
       <div class="board board--dark" data-st="board-silent"><div class="board__rows" style="--tile:20px"><span class="board__tile" data-st="tile-visible">Q</span></div></div>`;
     document.body.appendChild(host);
   });
@@ -649,7 +659,7 @@ async function selfTest(browser, base) {
     ["touch-target", "touch"], ["horizontal-scroll", "scroll"], ["contrast", "contrast"], ["contrast", "gradient"], ["palette", "sodium"], ["palette", "haze-fog"],
     ["shadow", "shadow"], ["shadow", "textshadow"], ["corner", "corner"],
     ["tile-unit", "tile-two"], ["tile-unit", "tile-lower"], ["tile-unit", "tile-torn"], ["tile-unit", "tile-virama"], ["tile-unit", "tile-mixed"],
-    ["tile-fit", "tile-over"], ["tile-text", "tile-small"], ["board", "tile-visible"], ["board", "board-silent"],
+    ["tile-fit", "tile-over"], ["tile-text", "tile-small"], ["claim-label", "claim-unlabelled"], ["board", "tile-visible"], ["board", "board-silent"],
   ];
   let missed = 0;
   for (const [rule, st] of expect) {

@@ -8,7 +8,11 @@ import { fill, fmtDate, fmtTime, keepTogether } from "../lib/format";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isFogCase } from "../lib/weather";
-import { stepClausesVerified } from "../lib/doNow";
+import { STEP_KIND, stepClausesVerified } from "../lib/doNow";
+import { decidingFacts, whatWouldChange } from "../lib/decides";
+import { airlineNames } from "../lib/iata";
+import { CLAIM_KINDS } from "../lib/claimKind";
+import { KindTag } from "../ui/KindTag";
 import { canAskReasonInWriting } from "../lib/reasonRequest";
 import { defaultRules } from "../../../rules";
 import { dayById } from "../lib/replay";
@@ -34,7 +38,7 @@ export function Result() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
   const [tearing, setTearing] = useState(false);
-  const { form, parsed, sample, ladder } = useClaim();
+  const { form, parsed, sample, ladder, sources } = useClaim();
   const [done, setDone] = useState<Record<string, boolean>>({});
   // One rule open at a time.
   const [open, setOpen] = useState<string | null>(null);
@@ -112,6 +116,9 @@ export function Result() {
   // The "what you can still do" block names 3.10.3, 3.10.4, 3.9.2 and 3.9.3 too, so they count while it shows.
   const stillVerified = view.tone !== "none" || STILL_CLAUSES.every((id) => defaultRules.clauses[id]?.verified === true);
   const allVerified = view.allClausesVerified && stepClausesVerified(steps, defaultRules) && stillVerified;
+  const clauseList = Object.values(defaultRules.clauses);
+  const clauseTotal = clauseList.length;
+  const verifiedCount = clauseList.filter((c) => c.verified).length;
   const fog = isFogCase(decision);
   const fromCode = codeForCity(form.from);
   const toCode = codeForCity(form.to);
@@ -252,6 +259,7 @@ export function Result() {
                   <p className="donow__title" id={`donow-t-${st.id}`}>
                     {s.result.doNow[st.id].title}
                   </p>
+                  <KindTag kind={STEP_KIND[st.id]} />
                 </div>
                 {st.id === "refund" && <p>{keepTogether(fill(s.result.doNow.refund.body, { options: st.title }))}</p>}
                 {st.id === "card" && <p>{keepTogether(s.result.doNow.card.body)}</p>}
@@ -302,7 +310,7 @@ export function Result() {
 
       {/* The three reference sections, closed, one under another. */}
       <div className="folds">
-        <Fold id="applies" title={s.result.rowsTitle}>
+        <Fold id="applies" title={s.result.rowsTitle} answer={fill(s.result.rowsAnswer, { n: view.rows.length, open: view.rows.filter((r) => r.status === "owed" || r.status === "conditional").length })}>
           <p className="small">{s.result.proof.hint}</p>
           <div className="owed-list">
             {view.rows.map((r, i) => {
@@ -314,6 +322,7 @@ export function Result() {
                     <span className="tap__text">
                       <span className="owed-row__title">{r.title}</span>
                       <span className="owed-row__status">{keepTogether(r.statusLine)}</span>
+                      <KindTag kind="rule" />
                     </span>
                     <span className="para para--dark">{r.cite}</span>
                     <span className="tap__go">
@@ -330,7 +339,7 @@ export function Result() {
           </div>
         </Fold>
 
-        <Fold id="why" title={s.result.whyTitle}>
+        <Fold id="why" title={s.result.whyTitle} answer={view.why[0]}>
           {view.passTierId && decision.entitlements.some((e) => e.ruleId === "cancel.cash" && e.tierId === view.passTierId) && <AmountChart tierId={view.passTierId} />}
           <ul className="why-list">
             {view.why.map((w, i) => {
@@ -339,7 +348,10 @@ export function Result() {
               return (
                 <li key={key}>
                   <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
-                    <span className="tap__text">{keepTogether(w)}</span>
+                    <span className="tap__text">
+                      {keepTogether(w)}
+                      <KindTag kind={view.whyKinds[i] ?? "rule"} />
+                    </span>
                     <span className="tap__go">
                       <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
                       <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
@@ -354,25 +366,90 @@ export function Result() {
           </ul>
         </Fold>
 
+        <Fold id="decides" title={s.decides.title} answer={s.decides.answer}>
+          <p className="small">{s.decides.intro}</p>
+          <ul className="decides__facts">
+            {decidingFacts(form, sources, decision, lang, s).map((x) => (
+              <li key={x.key} className="decides__fact">
+                <span className="decides__label">{x.label}</span>
+                <span className="decides__value">{keepTogether(x.value)}</span>
+                <KindTag kind="message" entered={x.origin === "entered"} missing={x.origin === null} />
+              </li>
+            ))}
+          </ul>
+          <h3 className="evidence__title">{s.decides.changesTitle}</h3>
+          {(() => {
+            const changes = whatWouldChange(form, decision, lang, s, view.changes);
+            return changes.length === 0 ? (
+              <p className="small">{s.decides.changesNone}</p>
+            ) : (
+              <ul className="decides__changes">
+                {changes.map((c, i) => (
+                  <li key={i} className="decides__change">
+                    <span className="decides__when">{c.when}</span>
+                    <span>{keepTogether(`${c.title}: ${c.statusLine}`)}</span>
+                    <span className="para para--dark">{c.cite}</span>
+                    <KindTag kind="rule" />
+                  </li>
+                ))}
+              </ul>
+            );
+          })()}
+        </Fold>
+
         {/* Evidence: labelled facts from other sources. They take no part in the decision above. The IndiGo list check
             is shown only when the flight is on the list's own date; on any other date the list says nothing. */}
         {(fog || showList) && (
-          <Fold id="evidence" title={s.evidence.title}>
+          <Fold id="evidence" title={s.evidence.title} answer={s.evidence.answer}>
             <p className="small">{s.evidence.note}</p>
             {listCheckApplies(listed) && (
               <>
                 <h3 className="evidence__title">{s.evidence.cancelled.title}</h3>
+                <KindTag kind="evidence" />
                 <CancelledEvidence check={listed} route={form.from && form.to ? fill(s.result.pass.route, { from: fromCode, to: toCode }) : ""} />
               </>
             )}
             {fog && (
               <>
                 <h3 className="evidence__title">{s.evidence.weather.title}</h3>
+                <KindTag kind="evidence" />
                 <WeatherEvidence icao={icaoForCode(fromCode)} dep={form.dep} />
               </>
             )}
           </Fold>
         )}
+        <Fold id="limits" title={s.limits.title} answer={fill(s.limits.answer, { version: defaultRules._meta.rules_version, verified: verifiedCount, total: clauseTotal })}>
+          <ul className="limits__list">
+            <li>{fill(s.limits.version, { version: defaultRules._meta.rules_version })}</li>
+            <li>{fill(s.limits.verified, { verified: verifiedCount, total: clauseTotal })}</li>
+            <li>{fill(s.limits.scope, { airlines: airlineNames().join(", ") })}</li>
+            <li>{s.limits.advice}</li>
+          </ul>
+          <h3 className="evidence__title">{s.limits.notCoveredTitle}</h3>
+          <ul className="limits__list">
+            {s.limits.notCovered.map((t) => (
+              <li key={t}>
+                {keepTogether(t)} <KindTag kind="not_covered" />
+              </li>
+            ))}
+          </ul>
+        </Fold>
+
+        <Fold id="legend" title={s.kinds.legendTitle} answer={s.kinds.legendAnswer}>
+          {lang === "hi" && <p className="small">{s.kinds.unreviewed}</p>}
+          <ul className="legend">
+            {CLAIM_KINDS.map((k) => (
+              <li key={k} className="legend__item">
+                <KindTag kind={k} />
+                <span>{s.kinds[k].means}</span>
+              </li>
+            ))}
+            <li className="legend__item">
+              <KindTag kind="message" entered />
+              <span>{s.kinds.enteredMeans}</span>
+            </li>
+          </ul>
+        </Fold>
       </div>
 
       {/* No cash owed: what is still open to her. Each item is there only when it is true for this flight. */}
@@ -386,6 +463,7 @@ export function Result() {
             {canAskReasonInWriting(decision) && (
               <li className="still__item">
                 <p className="still__title">{s.result.still.reason.title}</p>
+                <KindTag kind="rule" />
                 <p>{keepTogether(s.result.still.reason.body)}</p>
                 <Button type="button" variant="secondary" className="btn--auto" onClick={() => navigate("/reason")}>
                   {s.result.still.reason.button}
@@ -395,15 +473,18 @@ export function Result() {
             {steps.some((st) => st.id === "refund") && (
               <li className="still__item">
                 <p className="still__title">{s.result.still.refund.title}</p>
+                <KindTag kind="rule" />
                 <p>{keepTogether(fill(s.result.still.refund.body, { options: steps.find((st) => st.id === "refund")!.title }))}</p>
               </li>
             )}
             <li className="still__item">
               <p className="still__title">{s.result.still.records.title}</p>
+              <KindTag kind="suggestion" />
               <p>{keepTogether(s.result.still.records.body)}</p>
             </li>
             <li className="still__item">
               <p className="still__title">{s.result.still.grievance.title}</p>
+              <KindTag kind="rule" />
               <p>{keepTogether(s.result.still.grievance.body)}</p>
             </li>
           </ul>

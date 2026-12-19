@@ -6,6 +6,7 @@
 import type { Entitlement, EntitlementKind, Outcome, RulesFile } from "../../../rules";
 import type { Strings } from "../strings/en";
 import { fill, fmtDuration, fmtRupees, type Lang } from "./format";
+import type { ClaimKind } from "./claimKind";
 import { rowProof, whyProof, type ProofSpec } from "./prove";
 
 export interface Limits {
@@ -76,6 +77,8 @@ export interface ResultView {
   why: string[];
   /** One proof per line of `why`, in the same order. */
   whyProofs: ProofSpec[];
+  /** What each line of `why` rests on, in the same order (lib/claimKind.ts). */
+  whyKinds: ClaimKind[];
   allClausesVerified: boolean;
 }
 
@@ -145,45 +148,46 @@ const cite = (e: Entitlement, s: Strings) => fill(s.result.cite, { ids: e.clause
 interface WhyItem {
   text: string;
   proof: ProofSpec;
+  kind: ClaimKind;
 }
 
 function whyLines(o: Outcome, s: Strings, lang: Lang, lim: Limits, rules: RulesFile): WhyItem[] {
   const w = s.result.why;
   const d = o.derived;
   const out: WhyItem[] = [];
-  const add = (text: string, proof: ProofSpec) => out.push({ text, proof });
+  const add = (text: string, proof: ProofSpec, kind: ClaimKind) => out.push({ text, proof, kind });
   const first = o.entitlements[0];
   const reason = typeof first?.facts.reason === "string" ? first.facts.reason : null;
   const cause = d.cause;
   const cash = o.entitlements.find((e) => e.kind === "cash_compensation" && e.amount);
 
   if (o.event === "cancellation") {
-    if (d.toldAfterDeparture) add(w.toldAfter, whyProof.notInformed());
+    if (d.toldAfterDeparture) add(w.toldAfter, whyProof.notInformed(), "message");
     else {
-      add(fill(w.told, { notice: fmtDuration(d.effectiveNoticeMinutes ?? 0, lang) }), whyProof.notice());
-      add(fill(d.informedPer331 ? w.atLeast : w.lessThan, { limit: fmtDuration(lim.noticeLimit, lang) }), d.informedPer331 ? whyProof.informed() : whyProof.notInformed());
+      add(fill(w.told, { notice: fmtDuration(d.effectiveNoticeMinutes ?? 0, lang) }), whyProof.notice(), "message");
+      add(fill(d.informedPer331 ? w.atLeast : w.lessThan, { limit: fmtDuration(lim.noticeLimit, lang) }), d.informedPer331 ? whyProof.informed() : whyProof.notInformed(), "rule");
     }
     if (!d.informedPer331) {
-      if (cause.class === "outside_control" && reason) add(fill(w.causeOutside, { reason }), whyProof.causeOutside(o));
-      else if (cause.class === "unclear") add(reason ? fill(w.causeUnclear, { reason }) : w.causeNone, whyProof.causeUnclear(o));
+      if (cause.class === "outside_control" && reason) add(fill(w.causeOutside, { reason }), whyProof.causeOutside(o), "rule");
+      else if (cause.class === "unclear") add(reason ? fill(w.causeUnclear, { reason }) : w.causeNone, whyProof.causeUnclear(o), "not_covered");
     }
     if (cash?.amount && d.blockMinutes !== undefined) {
-      add(fill(w.block, { block: fmtDuration(d.blockMinutes, lang), amount: fmtRupees(cash.amount.tableInr) }), whyProof.tier(cash, rules));
-      add(cash.amount.fareCapInr !== null ? fill(w.fareCap, { amount: fmtRupees(cash.amount.tableInr) }) : w.fareAdd, whyProof.fareCap(cash, rules));
+      add(fill(w.block, { block: fmtDuration(d.blockMinutes, lang), amount: fmtRupees(cash.amount.tableInr) }), whyProof.tier(cash, rules), "rule");
+      add(cash.amount.fareCapInr !== null ? fill(w.fareCap, { amount: fmtRupees(cash.amount.tableInr) }) : w.fareAdd, whyProof.fareCap(cash, rules), "rule");
     }
   } else if (o.event === "delay") {
-    add(fill(w.delay, { delay: fmtDuration(d.delayMinutes ?? 0, lang) }), whyProof.band(o, rules));
+    add(fill(w.delay, { delay: fmtDuration(d.delayMinutes ?? 0, lang) }), whyProof.band(o, rules), "message");
     const meals = o.entitlements.find((e) => e.kind === "meals");
-    if (meals?.threshold) add(fill(w.mealsFrom, { duration: fmtDuration(meals.threshold.delayMinutes, lang) }), whyProof.band(o, rules));
-    if (cause.class === "outside_control" && reason) add(fill(w.causeOutside, { reason }), whyProof.causeOutside(o));
-    else if (cause.class === "unclear") add(reason ? fill(w.causeUnclearFacilities, { reason }) : w.causeNoneFacilities, whyProof.causeUnclear(o));
+    if (meals?.threshold) add(fill(w.mealsFrom, { duration: fmtDuration(meals.threshold.delayMinutes, lang) }), whyProof.band(o, rules), "rule");
+    if (cause.class === "outside_control" && reason) add(fill(w.causeOutside, { reason }), whyProof.causeOutside(o), "rule");
+    else if (cause.class === "unclear") add(reason ? fill(w.causeUnclearFacilities, { reason }) : w.causeNoneFacilities, whyProof.causeUnclear(o), "not_covered");
   } else {
     const off = d.alternateOffsetMinutes;
-    add(off === null || off === undefined ? w.noAlt : fill(w.altOffset, { offset: fmtDuration(Math.max(0, off), lang) }), whyProof.denied(o, rules));
+    add(off === null || off === undefined ? w.noAlt : fill(w.altOffset, { offset: fmtDuration(Math.max(0, off), lang) }), whyProof.denied(o, rules), "message");
     if (cash?.amount && cash.tierId) {
       const tier = rules.rules["denied.tiers"].tiers.find((t) => t.id === cash.tierId);
-      if (tier) add(fill(w.deniedFormula, { percent: tier.percent_of_fare_plus_fuel, amount: fmtRupees(cash.amount.tableInr) }), whyProof.deniedFormula(cash, rules));
-      if (cash.amount.fareCapInr === null) add(w.fareAdd, whyProof.fareCap(cash, rules));
+      if (tier) add(fill(w.deniedFormula, { percent: tier.percent_of_fare_plus_fuel, amount: fmtRupees(cash.amount.tableInr) }), whyProof.deniedFormula(cash, rules), "rule");
+      if (cash.amount.fareCapInr === null) add(w.fareAdd, whyProof.fareCap(cash, rules), "rule");
     }
   }
   return out;
@@ -238,7 +242,7 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
   const firstOpen = o.entitlements.find((e) => OPEN.has(e.status));
   const allClausesVerified = o.entitlements.every((e) => e.clauses.every((c) => c.verified));
 
-  let view: Omit<ResultView, "rows" | "changes" | "why" | "whyProofs" | "allClausesVerified">;
+  let view: Omit<ResultView, "rows" | "changes" | "why" | "whyProofs" | "whyKinds" | "allClausesVerified">;
   if (cash?.amount) {
     view = {
       tone: "owed",
@@ -281,5 +285,5 @@ export function describeOutcome(o: Outcome, lang: Lang, s: Strings, rules: Rules
     view = { tone: "none", passStatus: "nothing_yet", passTitle: r.pass.nothingYet };
   }
 
-  return { ...view, rows, changes, why: whyItems.map((w) => w.text), whyProofs: whyItems.map((w) => w.proof), allClausesVerified };
+  return { ...view, rows, changes, why: whyItems.map((w) => w.text), whyProofs: whyItems.map((w) => w.proof), whyKinds: whyItems.map((w) => w.kind), allClausesVerified };
 }

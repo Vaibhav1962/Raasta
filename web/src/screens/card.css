@@ -278,3 +278,17 @@ html .card__main[lang="en"] {
 ::view-transition-new(root) {
   animation-duration: 300ms;
 }
+
+/* Labels on the card's lines, and the fare hint beside the amount. The card is a light sheet, so the tag keeps its own colours. */
+.card .kind {
+  justify-self: start;
+  margin: 0 0 var(--s-1);
+}
+
+.card__fare {
+  justify-self: start;
+  min-height: var(--target);
+  color: var(--night);
+  font-weight: 700;
+  text-align: left;
+}

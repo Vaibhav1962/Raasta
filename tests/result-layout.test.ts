@@ -29,7 +29,7 @@ describe("result screen order", () => {
     const fold = readFileSync("web/src/ui/Fold.tsx", "utf8");
     expect(fold).toMatch(/<details className="fold"/);
     expect(fold).not.toMatch(/<details[^>]*\bopen\b/);
-    expect(fold).toMatch(/<summary className="fold__head">\s*<h2/);
+    expect(fold).toMatch(/<summary className="fold__head">\s*(<span className="fold__text">\s*)?<h2/);
   });
 
   it("each header is one short line in both languages", () => {

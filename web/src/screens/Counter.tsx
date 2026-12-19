@@ -11,6 +11,7 @@ import { speech, speechLines, type SpeechAvailability } from "../lib/speech";
 import { Button } from "../ui/Button";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
+import { KindTag } from "../ui/KindTag";
 import { useLang } from "../state/lang";
 import { en } from "../strings/en";
 import { hi } from "../strings/hi";
@@ -84,7 +85,8 @@ export function Counter() {
 
   const flight = form.flightNumber.trim() || form.airline.trim();
   const card = buildCard(decision, flight, defaultRules);
-  const tone = describeOutcome(decision, lang, s, defaultRules).tone;
+  const cardView = describeOutcome(decision, lang, s, defaultRules);
+  const tone = cardView.tone;
   // For the staff, so English: "Delhi to Bengaluru, Fri 18 Dec, 06:00".
   const where = [form.from && form.to ? `${form.from} to ${form.to}` : "", fmtDateTime(form.dep, "en")].filter(Boolean).join(", ");
 
@@ -148,6 +150,7 @@ export function Counter() {
         {card.blocks.map((b, i) => (
           <Fragment key={i}>
             <section className="card__block">
+              <KindTag kind={i === 0 ? "message" : "rule"} />
               <p className="card__main" lang={main}>
                 {b.text[main]}
               </p>
@@ -162,12 +165,19 @@ export function Counter() {
                   <p className="card__big-sub" lang={sub}>
                     {b.big[sub]}
                   </p>
+                  {/* Beside the amount, where it matters: a cap is not the exact amount until her fare is in. */}
+                  {cardView.passCap && (
+                    <button type="button" className="link-action card__fare" onClick={() => navigate("/check", { state: { focus: "fare" } })}>
+                      {s.result.enterFare}
+                    </button>
+                  )}
                 </div>
               )}
             </section>
             {/* Each condition once, straight after what happened, and naming what it covers. */}
             {i === 0 && card.conditions.length > 0 && (
               <section className="card__block card__conditions">
+                <KindTag kind="rule" />
                 {card.conditions.map((c, j) => (
                   <div className="card__tail" key={j}>
                     <p className="card__tail-main" lang={main}>
@@ -185,24 +195,17 @@ export function Counter() {
 
         {card.quote && (
           <blockquote className="card__quote">
+            <KindTag kind="rule" />
             <p lang="en">“{card.quote.text}”</p>
+            {/* One citation, in English like the quote it belongs to (the Hindi and English lines said the same thing twice). */}
             <footer>
-              <span lang={main}>{card.quote.cite[main]}</span>
-              <span lang={sub}>{card.quote.cite[sub]}</span>
+              <span lang="en">{card.quote.cite.en}</span>
             </footer>
           </blockquote>
         )}
 
         <p className="card__where">{[card.flight, where].filter(Boolean).join(", ")}</p>
       </article>
-
-      {describeOutcome(decision, lang, s, defaultRules).passCap && (
-        <p className="card__note">
-          <button type="button" className="link-action" onClick={() => navigate("/check", { state: { focus: "fare" } })}>
-            {s.result.enterFare}
-          </button>
-        </p>
-      )}
 
       <div className="card__audio">
         {voice === "checking" ? (

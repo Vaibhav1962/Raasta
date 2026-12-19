@@ -10,6 +10,7 @@ const view = (over: Partial<ResultView>): ResultView => ({
   passTitle: "Compensation",
   rows: [],
   changes: [],
+  whyKinds: [],
   why: [],
   whyProofs: [],
   allClausesVerified: false,
