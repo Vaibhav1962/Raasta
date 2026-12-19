@@ -7,7 +7,7 @@ import { airlineEntry } from "../lib/directory";
 import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { buildLadder, GAP_DAYS, nowLocal } from "../lib/ladder";
-import { gmailHref, mailtoHref, type LetterInput } from "../lib/letter";
+import { mailtoHref, type LetterInput } from "../lib/letter";
 import {
   buildFollowUp,
   caseReply,
@@ -25,6 +25,7 @@ import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
+import { GmailOpen } from "../ui/GmailOpen";
 import { LetterView } from "../ui/LetterView";
 
 /** Mail links break in some apps past about 2,000 characters. */
@@ -68,7 +69,6 @@ export function ReplyReader() {
   const nameMissing = name.trim().length === 0;
   const canSend = !sample && Boolean(followUp?.check.ok) && !nameMissing;
   const href = followUp ? mailtoHref(address, followUpSubject(input), followUp.text) : "";
-  const gmail = followUp ? gmailHref(address, followUpSubject(input), followUp.text) : "";
 
   return (
     <main className="sheet reply">
@@ -162,11 +162,15 @@ export function ReplyReader() {
                     {claim.send}
                   </Button>
                   <p className="small">{claim.sendNote}</p>
-                  <Button type="button" variant="secondary" disabled={!canSend} onClick={() => window.open(gmail, "_blank", "noopener,noreferrer")}>
-                    {claim.gmail}
-                  </Button>
-                  <p className="small">{claim.gmailNote}</p>
-                  {(href.length > SAFE_LINK_LENGTH || gmail.length > SAFE_LINK_LENGTH) && <p className="small">{claim.tooLong}</p>}
+                  <GmailOpen
+                    airline={form.airline}
+                    stage="customer_care"
+                    subject={followUpSubject(input)}
+                    body={followUp?.text ?? ""}
+                    sample={Boolean(sample)}
+                    disabled={!followUp?.check.ok || (!sample && nameMissing)}
+                  />
+                  {href.length > SAFE_LINK_LENGTH && <p className="small">{claim.tooLong}</p>}
                 </>
               )}
               <Button

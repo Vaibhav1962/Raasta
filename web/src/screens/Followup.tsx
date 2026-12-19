@@ -17,6 +17,7 @@ import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
+import { GmailOpen } from "../ui/GmailOpen";
 import { LetterView } from "../ui/LetterView";
 
 const SAFE_LINK_LENGTH = 1900;
@@ -191,6 +192,9 @@ export function Followup() {
                 </Button>
                 <p className="small">{f.sendNote}</p>
                 {escalation.href.length > SAFE_LINK_LENGTH && <p className="small">{s.claim.tooLong}</p>}
+                {(escalation.step === "nodal_officer" || escalation.step === "appellate_authority") && (
+                  <GmailOpen airline={airline} stage={escalation.step} subject={escalation.subject} body={escalation.chosen.text} sample={Boolean(sample)} disabled={!escalation.chosen.check.ok} />
+                )}
               </>
             )}
             <Button
@@ -298,6 +302,6 @@ function useEscalation(args: {
     const chosen = chooseEscalation(input);
     const address = ready.address;
     const subject = `Escalation: flight ${facts.flightNumber}, ${fmtLongDate(facts.scheduledDeparture!)}`;
-    return { step, chosen, address, href: mailtoHref(step === "airsewa" ? null : (address ?? null), subject, chosen.text) };
+    return { step, chosen, address, subject, href: mailtoHref(step === "airsewa" ? null : (address ?? null), subject, chosen.text) };
   }, [ready, ladder, entry, form, facts, decision, name]);
 }

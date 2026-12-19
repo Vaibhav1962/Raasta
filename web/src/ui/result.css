@@ -616,7 +616,7 @@ html[lang="hi"] .fold__title {
 
 @media (min-width: 720px) {
   .claimpreview__buttons {
-    grid-template-columns: repeat(3, max-content);
+    grid-template-columns: repeat(2, max-content);
     justify-content: start;
   }
 }

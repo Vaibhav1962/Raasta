@@ -192,11 +192,17 @@ export function mailtoHref(to: string | null, subject: string, body: string): st
 }
 
 /** A Gmail compose window with the letter filled in. Opening it sends nothing; the passenger sends it from Gmail. */
-export function gmailHref(to: string | null, subject: string, body: string): string {
-  const enc = (s: string) => encodeURIComponent(s.replace(/\r\n/g, "\n"));
-  return `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to ?? "")}&su=${enc(subject)}&body=${enc(body)}`;
+export function gmailHref(to: string | null, subject: string, body?: string): string {
+  // encodeURIComponent leaves ! ' ( ) * alone; they are encoded as well, as mail clients and chat apps that make links clickable stop at them.
+  const enc = (s: string) => encodeURIComponent(s.replace(/\r\n/g, "\n")).replace(/[!'()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  // With no body (the letter is too long for a link) there is no body parameter at all: only To and the subject.
+  return `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(to ?? "")}&su=${enc(subject)}${body === undefined ? "" : `&body=${enc(body)}`}`;
+}
+
+export function claimSubject(facts: Facts): string {
+  return `Claim: flight ${facts.flightNumber}, ${fmtLongDate(facts.scheduledDeparture!)}`;
 }
 
 export function letterSubject(i: LetterInput): string {
-  return `Claim: flight ${i.facts.flightNumber}, ${fmtLongDate(i.facts.scheduledDeparture!)}`;
+  return claimSubject(i.facts);
 }

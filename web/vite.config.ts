@@ -4,7 +4,7 @@ import { spaRoutes } from "./spa-routes";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -43,7 +43,13 @@ function ocrAssets(): Plugin {
 
 // The rules engine in ../rules has no AWS imports, so the app can run it directly
 // until the /decide endpoint exists. Vite must be allowed to read the repo root.
-export default defineConfig({
+export default defineConfig(({ command, mode }) => ({
+  // Development only. RAASTA_DEV_GMAIL_TO=<your inbox> in web/.env.local (not VITE_: Vite copies every VITE_ variable into
+  // the browser bundle, and this one must never be there) replaces the To address of "Open in Gmail" with
+  // that inbox, so the button can be tried without a real airline address in the window. It is defined here, and only
+  // for the dev server (command "serve"): a production build always gets "", so the address is not in the build
+  // whatever the environment holds (tests/gmail-open.test.ts builds with it set and looks).
+  define: { __DEV_GMAIL_TO__: JSON.stringify(command === "serve" ? (loadEnv(mode, here, "RAASTA_DEV_").RAASTA_DEV_GMAIL_TO ?? "") : "") },
   plugins: [react(), ocrAssets(), metarProxy(), pollyDev(), spaRoutes()],
   server: {
     // Listen on IPv4 loopback explicitly. Left alone, Vite on Windows can bind only to ::1, and then
@@ -56,4 +62,4 @@ export default defineConfig({
     watch: process.env.CHOKIDAR_USEPOLLING === "true" ? { usePolling: true, interval: 300 } : undefined,
   },
   build: { target: "es2022" },
-});
+}));

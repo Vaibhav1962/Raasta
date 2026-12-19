@@ -7,15 +7,16 @@ import { fill } from "../lib/format";
 import { evaluate } from "../lib/form";
 import { markSent, nowLocal } from "../lib/ladder";
 import { LADDER_API } from "../lib/ladderApi";
-import { chooseLetter, gmailHref, letterSubject, mailtoHref, type LetterInput } from "../lib/letter";
+import { chooseLetter, letterSubject, mailtoHref, type LetterInput } from "../lib/letter";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { FieldRow } from "../ui/FieldRow";
+import { GmailOpen } from "../ui/GmailOpen";
 import { LetterView } from "../ui/LetterView";
 
-/** Mail links break in some apps past about 2,000 characters. */
+/** A mailto link breaks in some apps past about 2,000 characters. (The Gmail link has its own, measured limit: lib/gmail.ts.) */
 const SAFE_LINK_LENGTH = 1900;
 
 export function Claim() {
@@ -41,7 +42,6 @@ export function Claim() {
   const address = care?.kind === "email" ? (care.email ?? null) : null;
   const portalHref = care?.kind === "portal" ? (care.portal_url ?? care.page_url ?? null) : null;
   const href = mailtoHref(address, letterSubject(input), chosen.text);
-  const gmail = gmailHref(address, letterSubject(input), chosen.text);
   const nameMissing = name.trim().length === 0;
   const canSend = chosen.check.ok && !nameMissing;
   const c = s.claim;
@@ -86,6 +86,7 @@ export function Claim() {
             </Button>
             <p className="small">{c.portalNote}</p>
             {care?.kind === "portal" && !care.portal_url && <p className="small">{fill(c.portalFallback, { airline: form.airline })}</p>}
+            <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend} />
           </>
         ) : (
           <>
@@ -99,11 +100,8 @@ export function Claim() {
               {c.send}
             </Button>
             <p className="small">{c.sendNote}</p>
-            <Button type="button" variant="secondary" disabled={!canSend} onClick={() => window.open(gmail, "_blank", "noopener,noreferrer")}>
-              {c.gmail}
-            </Button>
-            <p className="small">{c.gmailNote}</p>
-            {(href.length > SAFE_LINK_LENGTH || gmail.length > SAFE_LINK_LENGTH) && <p className="small">{c.tooLong}</p>}
+            <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend} />
+            {href.length > SAFE_LINK_LENGTH && <p className="small">{c.tooLong}</p>}
           </>
         )}
         <Button

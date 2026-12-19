@@ -120,11 +120,13 @@ describe("the button", () => {
     expect(hi.claim.gmailNote.length).toBeGreaterThan(0);
   });
 
-  it("opens in a new tab on a click and never navigates, submits or fetches", () => {
-    for (const file of ["web/src/screens/Claim.tsx", "web/src/screens/ReplyReader.tsx"]) {
+  it("is a link that opens in a new tab, from every screen that has a letter, and never navigates, submits or fetches (tests/gmail-open.test.ts holds the rest)", () => {
+    for (const file of ["web/src/screens/Claim.tsx", "web/src/screens/ReplyReader.tsx", "web/src/screens/Followup.tsx", "web/src/ui/ClaimPreview.tsx"]) {
       const src = readFileSync(file, "utf8");
-      expect(src, file).toMatch(/window\.open\(gmail, "_blank", "noopener,noreferrer"\)/);
-      expect(src, file).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon/);
+      expect(src, file).toContain("<GmailOpen");
+      expect(src, file).not.toMatch(/gmailHref|fetch\(|XMLHttpRequest|sendBeacon/);
     }
+    const ui = readFileSync("web/src/ui/GmailOpen.tsx", "utf8");
+    expect(ui).toMatch(/target="_blank"\s+rel="noopener noreferrer"/);
   });
 });

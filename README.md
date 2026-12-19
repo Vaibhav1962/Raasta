@@ -27,6 +27,16 @@ flowchart LR
   AM["Amplify Hosting<br/>(amplify.yml)"] -. "serves the site" .-> Browser
 ```
 
+## Open in Gmail
+
+On the claim screen, the follow-up letters and the sample's letter preview, **Open in Gmail** is a link to `https://mail.google.com/mail/?view=cm&fs=1&to=…&su=…&body=…`, opened in a new tab (`rel="noopener noreferrer"`). Raasta sends nothing: the passenger reads the draft and presses Send in Gmail.
+
+- **To** is the airline's address for the rung she is at (customer care, then nodal officer, then appellate authority) from `data/airlines.json`, and only if the file holds an address with a source. The address and its source link are shown beside the button. With no sourced address (Air India's customer care is a portal, and other airlines are not in the file) To is empty and the page says "No address on file, use the airline's website". An address is never guessed.
+- **A sample** gets an empty To and a subject starting `[SAMPLE, do not send]`.
+- **Length.** The whole letter goes in the link up to 6,000 characters. Measured (`node scripts/gmail-limit-probe.mjs`, signed out, filler text only): Gmail's front end answers up to about 8,190 characters and refuses longer links with HTTP 400; through the sign-in page it breaks from about 7,000. Above 6,000 the click also copies the letter, and Gmail opens with only To and the subject ("Letter copied, paste it into the message").
+- **Trying it without a real airline address:** put `RAASTA_DEV_GMAIL_TO=you@example.com` in `web/.env.local` (see `web/.env.example`) and restart `npm run dev`. To becomes your inbox, and the page says so. It is read by the dev server only; a production build never contains it, and tests build with it set to check.
+- **Check it in a real browser:** `node scripts/gmail-e2e.mjs` builds the app, pastes an IndiGo and an Air India message and opens a sample, clicks the button in headless Chrome and prints the exact URL each opens. Gmail itself is never reached (its address is blocked in that browser).
+
 ## Scope
 
 Raasta covers India’s DGCA rules (CAR Section 3, Series M, Part IV) for supported airlines and domestic routes only. For a route that leaves India, or an airline Raasta does not support, it shows no amount, letter or claim, only a notice that says so (in English and Hindi), with a link to the EU Regulation 261/2004 text for EU and UK routes. Rules for flights to or from other countries can be different. How the line is drawn, and where it is weak, is in [design/scope.md](design/scope.md).

@@ -53,19 +53,18 @@ describe("the preview letter, for every sample", () => {
 describe("the preview component has nothing that can send", () => {
   it("has no mailto or Gmail link, no airline address, no navigation or window.open", () => {
     for (const src of [component, helper]) {
-      expect(src).not.toMatch(/mailtoHref|gmailHref|letterSubject|airlineEntry|directory|customer_care/);
+      expect(src).not.toMatch(/mailtoHref|gmailHref|letterSubject|airlineEntry|recipientFor|directory/);
       expect(src).not.toMatch(/mailto:|mail\.google|href\s*=|window\.location|window\.open|<a[\s>]/);
       expect(src).not.toMatch(/@[\w-]+\.[a-z]{2,}/i);
     }
   });
 
-  it("shows Send and Open in Gmail switched off, with no handler", () => {
+  it("shows Send (mailto) switched off, with no handler, and Open in Gmail only as a sample (see tests/gmail-open.test.ts)", () => {
     const send = component.match(/<Button[^>]*>\s*\{c\.send\}/)?.[0] ?? "";
-    const gmail = component.match(/<Button[^>]*>\s*\{c\.gmail\}/)?.[0] ?? "";
     expect(send).toMatch(/\bdisabled\b/);
-    expect(gmail).toMatch(/\bdisabled\b/);
     expect(send).not.toMatch(/onClick/);
-    expect(gmail).not.toMatch(/onClick/);
+    expect(component).toMatch(/<GmailOpen [^>]*\bsample\b[^>]*\/>/);
+    expect(component).not.toMatch(/stage="(nodal_officer|appellate_authority)"/);
   });
 
   it("lets Copy through, and builds the letter with the placeholder name", () => {
@@ -86,20 +85,21 @@ describe("the preview component has nothing that can send", () => {
 describe("the button row", () => {
   const css = read("web/src/ui/result.css");
 
-  it("Send, Open in Gmail and Copy are in one row container, and the notes come after it", () => {
+  it("Send and Copy are in one row container, Open in Gmail follows it, and the notes come last", () => {
     const row = component.indexOf('className="claimpreview__buttons"');
     const notes = component.indexOf('className="claimpreview__notes"');
     expect(row).toBeGreaterThan(-1);
     expect(notes).toBeGreaterThan(row);
-    const inRow = component.slice(row, notes);
-    for (const label of ["c.send", "c.gmail", "c.copy"]) expect(inRow, label).toContain(label);
+    const inRow = component.slice(row, component.indexOf("<GmailOpen"));
+    for (const label of ["c.send", "c.copy"]) expect(inRow, label).toContain(label);
+    expect(component.indexOf("<GmailOpen")).toBeLessThan(notes);
     expect(inRow).not.toMatch(/className="small"/);
     expect(component.slice(notes)).toContain("c.preview.sendOff");
   });
 
-  it("from 720 px the three buttons sit side by side; on a phone they stack", () => {
+  it("from 720 px the two buttons sit side by side; on a phone they stack", () => {
     expect(css).toMatch(/\.claimpreview__buttons \{\s*display: grid;/);
-    expect(css).toMatch(/@media \(min-width: 720px\) \{\s*\.claimpreview__buttons \{\s*grid-template-columns: repeat\(3, max-content\);/);
+    expect(css).toMatch(/@media \(min-width: 720px\) \{\s*\.claimpreview__buttons \{\s*grid-template-columns: repeat\(2, max-content\);/);
   });
 });
 

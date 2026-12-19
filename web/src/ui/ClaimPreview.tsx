@@ -2,17 +2,19 @@ import { useMemo, useState } from "react";
 import { defaultRules } from "../../../rules";
 import { copyText } from "../lib/clipboard";
 import { PREVIEW_NAME, previewLetter } from "../lib/claimPreview";
+import { claimSubject } from "../lib/letter";
 import { fill } from "../lib/format";
 import { useClaim } from "../state/claim";
 import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "./Button";
+import { GmailOpen } from "./GmailOpen";
 import { LetterView } from "./LetterView";
 
 /**
  * "Your claim letter" on a sample result screen. The whole letter is shown, with a placeholder name, and Copy
- * works. Send and Open in Gmail are shown but off, and this component has no mailto link, no Gmail link and no
- * airline address anywhere: there is nothing in it that could reach an airline.
+ * works. Send (mailto) is shown but off. Open in Gmail works, as a sample: To is empty, the subject starts "[SAMPLE, do not
+ * send]", and this component never looks up an airline address, so a sample letter cannot be addressed to an airline.
  */
 export function ClaimPreview() {
   const { s } = useLang();
@@ -42,9 +44,6 @@ export function ClaimPreview() {
         <Button type="button" disabled>
           {c.send}
         </Button>
-        <Button type="button" variant="secondary" disabled>
-          {c.gmail}
-        </Button>
         <Button
           type="button"
           variant="secondary"
@@ -61,6 +60,7 @@ export function ClaimPreview() {
           {copied ? c.copied : c.copy}
         </Button>
       </div>
+      <GmailOpen airline={form.airline} stage="customer_care" subject={claimSubject(facts)} body={chosen.text} sample />
       <div className="claimpreview__notes">
         <p className="small">{c.preview.sendOff}</p>
         <p className="small">{c.preview.copyNote}</p>

@@ -456,3 +456,14 @@ textarea.field-text {
   flex-wrap: wrap;
   gap: 0 var(--s-5);
 }
+
+/* "Open in Gmail": the button, then where it goes and where that address comes from, centred as the notes around it are. */
+.gmail {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.gmail > .small {
+  text-align: center;
+  margin-inline: auto;
+}
