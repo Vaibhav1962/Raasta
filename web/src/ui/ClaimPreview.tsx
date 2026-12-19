@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { defaultRules } from "../../../rules";
 import { copyText } from "../lib/clipboard";
-import { PREVIEW_NAME, previewLetter } from "../lib/claimPreview";
+import { previewLetter } from "../lib/claimPreview";
 import { claimSubject } from "../lib/letter";
 import { fill } from "../lib/format";
 import { useClaim } from "../state/claim";
@@ -35,15 +35,9 @@ export function ClaimPreview() {
         <h2 id="claim-preview-title" className="section-title">
           {fill(c.title, { airline: form.airline })}
         </h2>
-        <span className="claimpreview__badge">{c.preview.badge}</span>
       </div>
-      <p className="small">{c.preview.note}</p>
-      <p className="small">{fill(c.preview.name, { name: PREVIEW_NAME })}</p>
       <LetterView text={chosen.text} check={chosen.check} usedStandard={chosen.usedStandard} />
-      <div className="claimpreview__buttons">
-        <Button type="button" disabled>
-          {c.send}
-        </Button>
+      <GmailOpen airline={form.airline} stage="customer_care" subject={claimSubject(facts)} body={chosen.text} sample>
         <Button
           type="button"
           variant="secondary"
@@ -59,12 +53,7 @@ export function ClaimPreview() {
         >
           {copied ? c.copied : c.copy}
         </Button>
-      </div>
-      <GmailOpen airline={form.airline} stage="customer_care" subject={claimSubject(facts)} body={chosen.text} sample />
-      <div className="claimpreview__notes">
-        <p className="small">{c.preview.sendOff}</p>
-        <p className="small">{c.preview.copyNote}</p>
-      </div>
+      </GmailOpen>
     </section>
   );
 }

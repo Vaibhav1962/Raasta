@@ -26,27 +26,33 @@ const steps = (id: string) => {
   return doNowSteps(r.decision, describeOutcome(r.decision, "en", en, defaultRules)).map((s) => s.id);
 };
 
-describe("Do this now: which steps show", () => {
-  it("a cancellation that is owed something shows all three, in order", () => {
-    expect(steps("indigo-cancel")).toEqual(["refund", "card", "reason"]);
+describe("At the airport now: which steps show", () => {
+  it("a cancellation that is owed something shows the reason, the vouchers line and the meals, in order", () => {
+    expect(steps("indigo-cancel")).toEqual(["reason", "vouchers", "meals"]);
   });
 
-  it("the refund step carries the same title and clause line as the What applies row, not its own words", () => {
+  it("the meals step names the paragraphs behind it, 3.8.1 as 3.8.1(a), and says it depends on having reported", () => {
     const r = run("indigo-cancel");
     if (r.decision.status !== "ok") throw new Error("rejected");
-    const v = describeOutcome(r.decision, "en", en, defaultRules);
-    const step = doNowSteps(r.decision, v).find((s) => s.id === "refund");
-    const row = v.rows.find((x) => x.kind === "refund_or_alternate")!;
-    expect(step).toMatchObject({ title: row.title, cite: row.cite });
-    expect(row.cite).toMatch(/^CAR 3\./);
+    const step = doNowSteps(r.decision, describeOutcome(r.decision, "en", en, defaultRules)).find((s) => s.id === "meals");
+    expect(step).toMatchObject({ clauses: ["3.3.2", "3.8.1(a)"], conditional: true });
   });
 
-  it("the fog delay sample has nothing open (meals not owed for fog, refund and hotel not yet at 4 h 30), so the section is empty", () => {
-    expect(steps("fog-delay")).toEqual([]);
+  it("the counter card button is offered only when something is open", () => {
+    const r = run("indigo-cancel");
+    if (r.decision.status !== "ok") throw new Error("rejected");
+    expect(doNowSteps(r.decision).find((s) => s.id === "reason")).toMatchObject({ card: true });
+    expect(doNowSteps(run("fog-delay").decision as never).find((s) => s.id === "reason")).toMatchObject({ card: false });
   });
 
-  it("the 20-minute reschedule owes nothing, so the section is empty", () => {
-    expect(steps("short-reschedule")).toEqual([]);
+  it("there are never more than three steps, and no step says to use the airline's rebooking or refund option", () => {
+    for (const id of ["indigo-cancel", "fog-delay", "short-reschedule"]) expect(steps(id).length).toBeLessThanOrEqual(3);
+    expect(JSON.stringify(en.result.airport)).not.toMatch(/rebooking or refund option/i);
+  });
+
+  it("the fog delay and the 20-minute reschedule owe nothing, so only the reason in writing is left (3.10.3 covers any delay)", () => {
+    expect(steps("fog-delay")).toEqual(["reason"]);
+    expect(steps("short-reschedule")).toEqual(["reason"]);
   });
 
   it("a denied boarding gets no reason message: CAR 3.10.3 speaks of cancellations and delays only", () => {
@@ -90,14 +96,14 @@ describe("the short message that asks for the reason in writing", () => {
 
 describe("Do this now strings", () => {
   it("exist in both languages with the same keys", () => {
-    expect(Object.keys(hi.result.doNow)).toEqual(Object.keys(en.result.doNow));
     expect(Object.keys(hi.reason)).toEqual(Object.keys(en.reason));
-    for (const k of ["refund", "card", "reason"] as const) expect(Object.keys(hi.result.doNow[k]).sort()).toEqual(Object.keys(en.result.doNow[k]).sort());
+    expect(Object.keys(hi.result.airport)).toEqual(Object.keys(en.result.airport));
+    expect(Object.keys(hi.result.tiers)).toEqual(Object.keys(en.result.tiers));
   });
 
   it("carry no rupee amount, which only the engine may produce", () => {
-    expect(JSON.stringify(en.result.doNow)).not.toMatch(/₹|\bRs\b|\d{3,}/);
-    expect(JSON.stringify(hi.result.doNow)).not.toMatch(/₹|\bRs\b|\d{3,}/);
+    expect(JSON.stringify(en.result.airport)).not.toMatch(/₹|\bRs\b|\d{3,}/);
+    expect(JSON.stringify(hi.result.airport)).not.toMatch(/₹|\bRs\b|\d{3,}/);
   });
 });
 
@@ -118,13 +124,14 @@ describe("clause 3.10.3 is on the owner's list to verify", () => {
     for (const r of clausesInUse()) expect(defaultRules.clauses[r.id], r.id).toBeDefined();
   });
 
-  it("the Do-this-now steps count as verified only when 3.10.3 is verified; steps without a clause of their own never block", () => {
-    const withReason = [{ id: "reason" as const }];
+  it("the Do-this-now steps count as verified only when 3.10.3 is verified; every step names the clause it rests on", () => {
+    const withReason = [{ id: "reason" as const, card: true }];
     expect(STEP_CLAUSES.reason).toEqual(["3.10.3"]);
     expect(stepClausesVerified(withReason, defaultRules)).toBe(true);
     const unverified = { ...defaultRules, clauses: { ...defaultRules.clauses, "3.10.3": { ...defaultRules.clauses["3.10.3"]!, verified: false } } };
     expect(stepClausesVerified(withReason, unverified)).toBe(false);
-    expect(stepClausesVerified([{ id: "card" as const }], defaultRules)).toBe(true);
+    expect(STEP_CLAUSES.vouchers).toEqual(["3.7.1"]);
+    expect(stepClausesVerified([{ id: "vouchers" as const }], defaultRules)).toBe(true);
     expect(stepClausesVerified([], defaultRules)).toBe(true);
   });
 });

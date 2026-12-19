@@ -110,7 +110,10 @@ describe("for each sample, the row and the pass equal the engine's output", () =
         // The status word follows the engine's status for what the pass is about.
         if (cash?.amount && cash.status === "conditional") expect(view.passStatus).toBe("conditional");
         if (cash?.amount && cash.status === "owed") expect(view.passStatus).toBe("owed");
-        expect(tiles[0]).toBe(s.result.pass.status[view.passStatus]);
+        // The word is never just CONDITIONAL: cash on top of a refund reads REFUND +, cash that depends on something reads POSSIBLE.
+        const word = view.tone === "owed" && view.passNote && view.passAmount ? s.result.pass.refundPlus : view.passStatus === "conditional" ? s.result.pass.possible : s.result.pass.status[view.passStatus];
+        expect(tiles[0]).toBe(word);
+        expect(tiles[0]).not.toBe(s.result.pass.status.conditional);
         expect(tiles.slice(1)).toEqual(view.passAmount ? [view.passAmount] : []);
         expect(tiles.length).toBeLessThanOrEqual(2);
         // Nothing of the sentence is on a tile, and a conditional amount has its full condition as text.
@@ -123,14 +126,15 @@ describe("for each sample, the row and the pass equal the engine's output", () =
     }
   });
 
-  it("nothing owed means no amount, no step to take, and the grey state", () => {
+  it("nothing owed means no amount, nothing open, and the grey state", () => {
     let nothing = 0;
     let owed = 0;
     for (const smp of sampleList()) {
       const run = runSample(smp, today);
       if (run.decision.status !== "ok") continue;
       const { view, steps, nothingOwed } = summarize(run.form, run.decision, "en", en);
-      expect(nothingOwed).toBe(view.tone === "none" && steps.length === 0);
+      expect(steps.length).toBeLessThanOrEqual(3);
+      expect(nothingOwed).toBe(view.tone === "none" && !run.decision.entitlements.some((e) => e.status === "owed" || e.status === "conditional"));
       if (nothingOwed) {
         nothing += 1;
         expect(view.passAmount).toBeUndefined();

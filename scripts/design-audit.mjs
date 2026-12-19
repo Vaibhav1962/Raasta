@@ -379,7 +379,7 @@ function auditPage(cfg) {
 
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".traineddata": "application/octet-stream" };
 
-async function buildAndServe() {
+export async function buildAndServe() {
   ensureWebDeps();
   // The audit uses the engine in the browser and talks to nothing: blank every VITE_ address, even if web/.env.local sets them.
   for (const m of readFileSync(join(repo, "web/.env.example"), "utf8").matchAll(/^(VITE_[A-Z_]+)=/gm)) process.env[m[1]] = "";
@@ -399,7 +399,7 @@ async function buildAndServe() {
   return { base: `http://127.0.0.1:${server.address().port}`, close: () => { server.close(); rmSync(out, { recursive: true, force: true }); } };
 }
 
-function findBrowser() {
+export function findBrowser() {
   const env = process.env.CHROME_PATH;
   const home = process.env.USERPROFILE ?? process.env.HOME ?? "";
   const list = [
@@ -436,7 +436,7 @@ const replayId = () => {
   return days[0].id;
 };
 
-async function openPage(browser, base, lang, width, problems) {
+export async function openPage(browser, base, lang, width, problems) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
   await page.setViewport({ width, height: width < 600 ? 780 : 900, deviceScaleFactor: 1 });
@@ -473,7 +473,7 @@ async function expectPath(page, name, path) {
   const got = await here(page);
   if (got !== path) throw new Error(`screen "${name}": expected to be at ${path}, but the app is at ${got}`);
 }
-async function setText(page, selector, text) {
+export async function setText(page, selector, text) {
   await page.waitForSelector(selector);
   await page.$eval(selector, (el, v) => {
     const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value").set;
@@ -763,7 +763,9 @@ async function main() {
   process.exit(exit);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(2);
-});
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(2);
+  });
+}

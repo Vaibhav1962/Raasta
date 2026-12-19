@@ -92,8 +92,9 @@ describe("the result screen", () => {
     expect(src.indexOf('<Fold id="why"')).toBeLessThan(src.indexOf('className="still"'));
     expect(src.indexOf('className="still"')).toBeLessThan(src.indexOf("<TrustLine kind={allVerified"));
   });
-  it("offers the refund line only when the engine has one open", () => {
-    expect(src).toMatch(/steps\.some\(\(st\) => st\.id === "refund"\) && \(/);
+  it("says the refund once, in the Certain tier, and no longer repeats it here", () => {
+    expect(src).toMatch(/tiers\.certain\.length > 0/);
+    expect(src).not.toMatch(/still\.refund/);
   });
   it("'Airline replied?' is a button, not a card", () => {
     expect(src).toMatch(/<Button type="button" variant="secondary" className="btn--auto" onClick=\{\(\) => navigate\("\/reply"\)\}>\s*\{s\.reply\.open\}/);

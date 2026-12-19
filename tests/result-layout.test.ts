@@ -1,5 +1,5 @@
-// The result screen's order: the pass, what to do now, the claim and reply cards, and only then the three
-// reference sections, each closed behind a one-line header.
+// The result screen's order: the pass, the two tiers (Certain, Possible) with the fare box, the either/or block and the
+// airport steps beside them, the letter (on a sample) and the claim and reply cards, and one closed Details fold at the bottom.
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -14,8 +14,8 @@ const at = (needle: string | RegExp) => {
 };
 
 describe("result screen order", () => {
-  it("is pass, Do this now, the claim and reply cards, What applies, Why, Evidence", () => {
-    const order = [at('className="ticket"'), at('<section className="donow"'), at("<ClaimPreview />"), at('className="nextcards"'), at('<Fold id="applies"'), at('<Fold id="why"'), at('<Fold id="evidence"')];
+  it("is pass, Certain, Possible with the fare box, either/or, airport steps, the letter preview, the cards, Details", () => {
+    const order = [at('className="ticket"'), at('className="tier tier--certain"'), at('className="tier tier--possible"'), at('className="farebox"'), at('className="either"'), at('<section className="donow"'), at("<ClaimPreview />"), at('className="nextcards"'), at('<Fold id="details"')];
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
@@ -24,23 +24,33 @@ describe("result screen order", () => {
     expect(result).toMatch(/navigate\("\/reply"\)/);
   });
 
-  it("What applies, Why and Evidence are folds, and a fold starts closed", () => {
-    for (const id of ["applies", "why", "evidence"]) expect(result, id).toMatch(new RegExp(`<Fold id="${id}"`));
+  it("Details is the only fold, it starts closed, and the tier bars, the labels legend and the developer wording are gone", () => {
+    expect(result.match(/<Fold /g)).toHaveLength(1);
     const fold = readFileSync("web/src/ui/Fold.tsx", "utf8");
     expect(fold).toMatch(/<details className="fold"/);
     expect(fold).not.toMatch(/<details[^>]*\bopen\b/);
-    expect(fold).toMatch(/<summary className="fold__head">\s*(<span className="fold__text">\s*)?<h2/);
+    expect(result).not.toMatch(/<AmountChart/);
+    expect(result).not.toMatch(/kinds\.legend|CLAIM_KINDS/);
+    expect(result).not.toMatch(/rowsAnswer|s\.disclaimer/);
   });
 
-  it("each header is one short line in both languages", () => {
-    for (const t of [en, hi]) for (const h of [t.result.rowsTitle, t.result.whyTitle, t.evidence.title]) {
-      expect(h.length, h).toBeLessThan(40);
+  it("the page keeps the version, the checker line and the engine label inside Details, nowhere else", () => {
+    const details = result.slice(at('<Fold id="details"'));
+    for (const needle of ["limits.version", "<TrustLine", "R.source[source]"]) {
+      expect(details, needle).toContain(needle);
+      expect(result.slice(0, at('<Fold id="details"')), needle).not.toContain(needle);
+    }
+  });
+
+  it("the header is one short line in both languages", () => {
+    for (const t of [en, hi]) {
+      const h = t.result.details.title;
+      expect(h.length).toBeLessThan(40);
       expect(h).not.toMatch(/\n/);
     }
   });
 
-  it("the amount chart sits with Why, not between the pass and the next step", () => {
-    expect(at("<AmountChart")).toBeGreaterThan(at('<Fold id="why"'));
-    expect(at("<AmountChart")).toBeLessThan(at('<Fold id="evidence"'));
+  it("the first-screen block (answer, either/or, airport steps) is marked for the screenshot script", () => {
+    expect(result).toContain("data-first-screen-end");
   });
 });

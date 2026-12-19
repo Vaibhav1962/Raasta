@@ -96,8 +96,8 @@ describe("checking a flight against the snapshot", () => {
   it("the result screen asks listCheckApplies before it shows the check, and an empty Evidence section is not shown", () => {
     const result = readFileSync("web/src/screens/Result.tsx", "utf8");
     expect(result).toMatch(/const showList = listCheckApplies\(listed\)/);
-    expect(result).toMatch(/\(fog \|\| showList\) && \(\s*<Fold id="evidence"/);
-    expect(result).toMatch(/listCheckApplies\(listed\) && \(\s*<>\s*<h3 className="evidence__title">\{s\.evidence\.cancelled\.title\}/);
+    expect(result).toMatch(/\(fog \|\| showList\) && \(\s*<>\s*<h3 className="evidence__title">\{s\.evidence\.title\}/);
+    expect(result).toMatch(/listCheckApplies\(listed\) && \(\s*<>\s*<h4 className="evidence__title">\{s\.evidence\.cancelled\.title\}/);
   });
   it("compares the route only when both airports are known, and says when the sector differs", () => {
     expect(asked({ from: "DEL", to: "BLR" })).toMatchObject({ kind: "listed", routeAgrees: true });

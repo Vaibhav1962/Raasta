@@ -59,11 +59,9 @@ describe("the preview component has nothing that can send", () => {
     }
   });
 
-  it("shows Send (mailto) switched off, with no handler, and Open in Gmail only as a sample (see tests/gmail-open.test.ts)", () => {
-    const send = component.match(/<Button[^>]*>\s*\{c\.send\}/)?.[0] ?? "";
-    expect(send).toMatch(/\bdisabled\b/);
-    expect(send).not.toMatch(/onClick/);
-    expect(component).toMatch(/<GmailOpen [^>]*\bsample\b[^>]*\/>/);
+  it("has no Send (mailto) button at all, and Open in Gmail only as a sample (see tests/gmail-open.test.ts)", () => {
+    expect(component).not.toMatch(/\{c\.send\}/);
+    expect(component).toMatch(/<GmailOpen [^>]*\bsample\b[^>]*>/);
     expect(component).not.toMatch(/stage="(nodal_officer|appellate_authority)"/);
   });
 
@@ -72,39 +70,25 @@ describe("the preview component has nothing that can send", () => {
     expect(helper).toMatch(/name: PREVIEW_NAME/);
   });
 
-  it("is labelled as a preview in both languages", () => {
-    expect(component).toMatch(/c\.preview\.badge/);
-    for (const t of [en, hi]) {
-      expect(t.claim.preview.badge.length).toBeGreaterThan(0);
-      expect(t.claim.preview.note).not.toMatch(/\{/);
-      expect(t.claim.preview.sendOff.length).toBeGreaterThan(0);
-    }
+  it("carries no notice of its own: the sample notice is the one at the top of the page, said once", () => {
+    expect(component).not.toMatch(/c\.preview\.(badge|note|name|sendOff|copyNote)/);
+    expect(result).toMatch(/sample-banner/);
+    expect((result.match(/sample-banner/g) ?? []).length).toBe(1);
+    for (const t of [en, hi]) expect(t.claim.preview.badge.length).toBeGreaterThan(0); // the strings stay, unused
   });
 });
 
 describe("the button row", () => {
-  const css = read("web/src/ui/result.css");
-
-  it("Send and Copy are in one row container, Open in Gmail follows it, and the notes come last", () => {
-    const row = component.indexOf('className="claimpreview__buttons"');
-    const notes = component.indexOf('className="claimpreview__notes"');
-    expect(row).toBeGreaterThan(-1);
-    expect(notes).toBeGreaterThan(row);
-    const inRow = component.slice(row, component.indexOf("<GmailOpen"));
-    for (const label of ["c.send", "c.copy"]) expect(inRow, label).toContain(label);
-    expect(component.indexOf("<GmailOpen")).toBeLessThan(notes);
-    expect(inRow).not.toMatch(/className="small"/);
-    expect(component.slice(notes)).toContain("c.preview.sendOff");
-  });
-
-  it("from 720 px the two buttons sit side by side; on a phone they stack", () => {
-    expect(css).toMatch(/\.claimpreview__buttons \{\s*display: grid;/);
-    expect(css).toMatch(/@media \(min-width: 720px\) \{\s*\.claimpreview__buttons \{\s*grid-template-columns: repeat\(2, max-content\);/);
+  it("Open in Gmail and Copy are one action row: Gmail first, Copy as its child", () => {
+    const g = component.indexOf("<GmailOpen");
+    expect(g).toBeGreaterThan(-1);
+    expect(component.slice(g)).toMatch(/<GmailOpen[\s\S]*?>\s*<Button[\s\S]*?c\.copy[\s\S]*?<\/GmailOpen>/);
+    expect(read("web/src/ui/GmailOpen.tsx")).toContain('className="gmail__row"');
   });
 });
 
 describe("where the preview sits on the result screen", () => {
-  it("only on a sample, directly after Do this now and before the cards", () => {
+  it("only on a sample, directly after the airport steps and before the cards", () => {
     expect(result).toMatch(/\{sample && !nothingOwed && <ClaimPreview \/>\}/);
     const donow = result.indexOf('<section className="donow"');
     const preview = result.indexOf("<ClaimPreview />");

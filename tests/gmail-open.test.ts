@@ -96,7 +96,7 @@ describe("a sample never carries a real address", () => {
     expect(planGmail({ airline: "IndiGo", stage: "customer_care", subject: "Claim", body: "b", sample: false, devTo: "" }).subject).toBe("Claim");
   });
   it("the sample preview and the real claim screen are the only places a letter gets a Gmail button, and the preview says sample", () => {
-    expect(read("web/src/ui/ClaimPreview.tsx")).toMatch(/<GmailOpen [^>]*\bsample\b[^>]*\/>/);
+    expect(read("web/src/ui/ClaimPreview.tsx")).toMatch(/<GmailOpen [^>]*\bsample\b[^>]*>/);
     expect(read("web/src/screens/Claim.tsx")).toMatch(/if \(sample\) return <Navigate to="\/result" replace \/>/);
     expect(en.claim.gmailSample).toContain("[SAMPLE, do not send]");
     expect(hi.claim.gmailSample).toContain("[SAMPLE, do not send]");

@@ -57,18 +57,17 @@ describe("every displayed claim line has a label", () => {
     expect(src).toMatch(/w\.causeUnclearFacilities[^\n]*"not_covered"\)/);
     expect(src).toMatch(/w\.delay, \{ delay[^\n]*"message"\)/);
   });
-  it("every do-this-now step has a kind: rights are rules, showing the card is Raasta's suggestion", () => {
-    expect(Object.keys(STEP_KIND).sort()).toEqual(["card", "reason", "refund"]);
-    expect(STEP_KIND.card).toBe("suggestion");
-    expect(STEP_KIND.refund).toBe("rule");
+  it("every airport step has a kind: each rests on a paragraph, so each is a rule", () => {
+    expect(Object.keys(STEP_KIND).sort()).toEqual(["meals", "reason", "vouchers"]);
+    for (const k of Object.keys(STEP_KIND) as (keyof typeof STEP_KIND)[]) expect(STEP_KIND[k]).toBe("rule");
   });
   it("the result, the counter card and How it decides put a label on every kind of line they show", () => {
     const result = read("web/src/screens/Result.tsx");
-    expect(result).toMatch(/owed-row__status[^\n]*\n\s*<KindTag kind="rule" \/>/);
-    expect(result).toContain("<KindTag kind={view.whyKinds[i] ?? \"rule\"} />");
-    expect(result).toContain("<KindTag kind={STEP_KIND[st.id]} />");
-    expect((result.match(/<KindTag kind="evidence" \/>/g) ?? []).length).toBe(2);
-    expect(result).toMatch(/s\.result\.still\.records\.title[\s\S]{0,80}<KindTag kind="suggestion" \/>/);
+    // On the result page the label is quiet: a clause chip shows, and only "Raasta's reading" and "Not in the rules" are written out.
+    expect(result).toMatch(/owed-row__status[\s\S]{0,120}<KindTag kind="rule" quiet \/>/);
+    expect(result).toContain("<KindTag kind={STEP_KIND[st.id]} quiet />");
+    expect((result.match(/<KindTag kind="evidence" quiet \/>/g) ?? []).length).toBe(2);
+    expect(result).toMatch(/R\.still\.records\.title[\s\S]{0,80}<KindTag kind="suggestion" quiet \/>/);
     const counter = read("web/src/screens/Counter.tsx");
     expect((counter.match(/<KindTag /g) ?? []).length).toBe(3);
     const how = read("web/src/screens/HowItDecides.tsx");
@@ -85,17 +84,19 @@ describe("every displayed claim line has a label", () => {
 describe("legend, What decides it, Limits", () => {
   it("each is a closed fold with its one-line answer in the header", () => {
     const result = read("web/src/screens/Result.tsx");
-    for (const id of ["applies", "why", "decides", "evidence", "limits", "legend"]) expect(result, id).toMatch(new RegExp(`<Fold id="${id}" title=\\{[^}]+\\} answer=\\{`));
+    expect(result).toMatch(/<Fold id="details" title=\{[^}]+\} answer=\{/);
     const fold = read("web/src/ui/Fold.tsx");
     expect(fold).toContain("<details");
     expect(fold).toContain("fold__answer");
     expect(fold).not.toMatch(/<details[^>]*\bopen\b/);
   });
-  it("the legend lists all five kinds, and says in Hindi that the new Hindi is unreviewed", () => {
+  it("the labels legend is gone from the result page; the kinds stay in code, and the quiet labels have Hindi", () => {
     const result = read("web/src/screens/Result.tsx");
-    expect(result).toContain("CLAIM_KINDS.map");
-    expect(result).toMatch(/lang === "hi" && <p className="small">\{s\.kinds\.unreviewed\}/);
+    expect(result).not.toContain("CLAIM_KINDS.map");
     expect(hi.kinds.unreviewed.length).toBeGreaterThan(10);
+    expect(en.kinds.quiet).toEqual({ suggestion: "Raasta’s reading", not_covered: "Not in the rules" });
+    expect(hi.kinds.quiet.suggestion).toMatch(/[\u0900-\u097F]/);
+    expect(hi.kinds.quiet.not_covered).toMatch(/[\u0900-\u097F]/);
   });
   it("What decides it lists the facts with their origin, and what would change the answer, from the engine", () => {
     for (const r of runs) {
@@ -126,9 +127,9 @@ describe("legend, What decides it, Limits", () => {
     expect(answer).toContain(`${verified} of ${list.length}`);
     expect(read("web/src/screens/Result.tsx")).toContain("clauseList.filter((c) => c.verified).length");
     expect(en.limits.scope).toMatch(/at least one end in India/);
-    expect(en.limits.advice).toMatch(/not legal advice/);
+    expect(en.limits.advice).toMatch(/not legal advice/); // kept in the strings; the page says it once, in the footer
     expect(en.limits.notCovered.length).toBeGreaterThanOrEqual(3);
-    expect(read("web/src/screens/Result.tsx")).toMatch(/notCovered\.map[\s\S]{0,200}<KindTag kind="not_covered" \/>/);
+    expect(read("web/src/screens/Result.tsx")).toMatch(/notCovered\.map[\s\S]{0,200}<KindTag kind="not_covered" quiet \/>/);
   });
   it("a clause chip opens the exact clause sentence and says whether it is verified or draft", () => {
     const p = read("web/src/ui/ProofPanel.tsx");

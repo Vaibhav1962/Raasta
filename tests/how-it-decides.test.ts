@@ -68,7 +68,7 @@ describe("the walkthrough's figures are the code's own", () => {
   it("the sample is the first one on the start screen: a late cancellation, with its condition open", () => {
     const w = walkthrough(today, "en", en)!;
     expect(w.run.decision.event).toBe("cancellation");
-    expect(w.answer.tiles).toEqual(["Conditional", "Up to ₹10,000"]);
+    expect(w.answer.tiles).toEqual(["Refund +", "Up to ₹10,000"]);
     expect(w.rules.used).toEqual(expect.arrayContaining(["3.3.2", "1.4", "1.5"]));
   });
 });

@@ -34,6 +34,8 @@ interface Props {
   titleId?: string;
   /** The stub is torn off the pass: set from the tap on Show at the counter until the card opens, and while it comes back. */
   tearing?: boolean;
+  /** The words under the board are left to the page (the result page says them once, in its two tiers). */
+  compact?: boolean;
   /** When given, the stub carries the "show at the counter" button. */
   show?: { ask: string; label: string; onShow: () => void };
 }
@@ -44,7 +46,7 @@ interface Props {
  * note and what is still owed are set in full in plain type directly beneath, so a conditional amount is
  * never without its condition. The same shape in grey says "no cash".
  */
-export function Pass({ view, stub, labels, tiles, tearing, stacked, show, titleId = "pass-title" }: Props) {
+export function Pass({ view, stub, labels, tiles, tearing, stacked, show, compact = false, titleId = "pass-title" }: Props) {
   const grey = view.tone === "none";
   const kicker = grey ? (view.stillOwed ? labels.stillOwed : undefined) : view.passAmount ? view.passTitle : labels.owed;
   const tileWords = tiles.join(", ");
@@ -61,9 +63,9 @@ export function Pass({ view, stub, labels, tiles, tearing, stacked, show, titleI
         </p>
         <Board variant="dark" size="card" lines={tiles} label={tileWords} />
         {/* The words, in full and in plain type. A conditional amount sits directly above its condition. */}
-        {view.passCondition && <p className="pass__words">{keepTogether(view.passCondition)}</p>}
-        {view.passNote && !grey && <p className="pass__words">{keepTogether(view.passNote)}</p>}
-        {grey && view.stillOwed && <p className="pass__words">{keepTogether(view.stillOwed)}</p>}
+        {!compact && view.passCondition && <p className="pass__words">{keepTogether(view.passCondition)}</p>}
+        {!compact && view.passNote && !grey && <p className="pass__words">{keepTogether(view.passNote)}</p>}
+        {!compact && grey && view.stillOwed && <p className="pass__words">{keepTogether(view.stillOwed)}</p>}
         {(view.passTierId || view.passCite) && (
           <p className="pass__cites">
             {view.passTierId && <span className="para">{view.passTierId}</span>}

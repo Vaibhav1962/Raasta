@@ -18,5 +18,9 @@ export function boardLines(view: ResultView): BoardLine[] {
  * condition, the refund note, what is still owed) is set as plain text beneath, in full, by the pass itself.
  */
 export function passTiles(view: ResultView, s: Strings): string[] {
-  return [s.result.pass.status[view.passStatus], ...(view.passAmount ? [view.passAmount] : [])];
+  // A conditional or refund-plus answer never reads just "CONDITIONAL": it says what it is. Cash on top of a full refund
+  // is "REFUND +" over the amount; cash that depends on something is "POSSIBLE" over the amount.
+  const p = s.result.pass;
+  const word = view.tone === "owed" && view.passNote && view.passAmount ? p.refundPlus : view.passStatus === "conditional" ? p.possible : p.status[view.passStatus];
+  return [word, ...(view.passAmount ? [view.passAmount] : [])];
 }

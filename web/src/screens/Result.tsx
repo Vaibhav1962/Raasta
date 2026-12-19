@@ -4,15 +4,15 @@ import { Link, Navigate, useLocation, useNavigate, useNavigationType } from "rea
 import { cellsFromForm, statusOf, summarize, type StatusKey } from "../lib/departures";
 import { passTiles } from "../lib/boardLines";
 import { flipDuration, prefersReducedMotion, units } from "../lib/flap";
-import { fill, fmtDate, fmtTime, keepTogether } from "../lib/format";
+import { fill, fmtDate, fmtRupees, fmtTime, keepTogether } from "../lib/format";
 import { airportForCode, codeForCity, icaoForCode } from "../lib/iata";
 import { checkSnapshot, listCheckApplies } from "../lib/cancelled";
 import { isWeatherCase } from "../lib/weather";
 import { STEP_KIND, stepClausesVerified } from "../lib/doNow";
 import { decidingFacts, whatWouldChange } from "../lib/decides";
-import { CLAIM_KINDS } from "../lib/claimKind";
+import { contactSatisfied, eitherOr, eitherOrQuote, fareBoxFor, tiersOf, type TierRow } from "../lib/answer";
+import { DGCA_SOURCE_URL } from "../lib/links";
 import { KindTag } from "../ui/KindTag";
-import { canAskReasonInWriting } from "../lib/reasonRequest";
 import { defaultRules } from "../../../rules";
 import { dayById } from "../lib/replay";
 import { useClaim } from "../state/claim";
@@ -20,7 +20,6 @@ import { useEvaluation } from "../state/evaluation";
 import { useLang } from "../state/lang";
 import { Button } from "../ui/Button";
 import { ProofPanel } from "../ui/ProofPanel";
-import { AmountChart } from "../ui/AmountChart";
 import { Pass } from "../ui/Pass";
 import { FlightRow } from "../ui/Departures";
 import { Fold } from "../ui/Fold";
@@ -30,18 +29,17 @@ import { TrustLine } from "../ui/TrustLine";
 import { ScopeNotes, ScopeNotice } from "../ui/ScopeNotice";
 import { scopeOf } from "../lib/scope";
 
-/** The paragraphs the "What you can still do" block names. */
-const STILL_CLAUSES = ["3.10.3", "3.10.4", "3.9.2", "3.9.3"];
+/** The paragraphs the "What you can still do" block names (3.10.3 is in the airport steps). */
+const STILL_CLAUSES = ["3.10.4", "3.9.2", "3.9.3"];
 
 export function Result() {
   const { s, lang } = useLang();
   const navigate = useNavigate();
   const [tearing, setTearing] = useState(false);
-  const { form, parsed, sample, ladder, sources } = useClaim();
-  const [done, setDone] = useState<Record<string, boolean>>({});
+  const { form, parsed, sample, ladder, sources, setField } = useClaim();
   // One rule open at a time.
   const [open, setOpen] = useState<string | null>(null);
-  const { decision, source } = useEvaluation();
+  const { decision, source, facts } = useEvaluation();
 
   // How the person got here decides what moves. From the start screen's board the row has already flipped
   // and is carried here; after confirming a message (or opening a replay) the row flips here, from ON TIME to
@@ -140,41 +138,56 @@ export function Result() {
   });
   const tracking = !sample && Boolean(ladder.sent.customer_care);
 
-  // Nothing owed: the pass is replaced by why, and by what the engine says would change it. Both come from the
-  // rules file and the engine.
+  // Nothing owed: the pass is replaced by why. The rows come from the rules file and the engine; what would change them is in Details.
   const nothingSection = (
     <section className="nothing" aria-labelledby="nothing">
-        <h2 id="nothing" className="section-title">
-          {s.result.nothing.title}
-        </h2>
-        <ul className="nothing__list">
-          {view.rows
-            .filter((x) => x.status !== "owed" && x.status !== "conditional")
-            .map((x, i) => (
-              <li key={i}>
-                <span className="owed-row__title">{x.title}</span>
-                <span className="owed-row__status">{keepTogether(x.statusLine)}</span>
-              </li>
-            ))}
-        </ul>
-        {view.changes.length > 0 && (
-          <div className="changebox">
-            <h3 className="changebox__title">{s.result.changes.title}</h3>
-            <p className="small">{s.result.changes.note}</p>
-            <ul className="nothing__list">
-              {view.changes.map((c, i) => (
-                <li key={i}>
-                  <span className="changebox__when">{c.when}</span>
-                  <span className="owed-row__title">{c.title}</span>
-                  <span className="owed-row__status">{keepTogether(c.statusLine)}</span>
-                  <span className="owed-row__cite">{c.cite}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </section>
+      <h2 id="nothing" className="section-title">
+        {s.result.nothing.title}
+      </h2>
+      <ul className="nothing__list">
+        {view.rows
+          .filter((x) => x.status !== "owed" && x.status !== "conditional")
+          .map((x, i) => (
+            <li key={i}>
+              <span className="owed-row__title">{x.title}</span>
+              <span className="owed-row__status">{keepTogether(x.statusLine)}</span>
+            </li>
+          ))}
+      </ul>
+    </section>
   );
+
+  const tiers = tiersOf(decision, view, s, steps.some((st) => st.id === "meals"));
+  const either = eitherOr(decision);
+  const cashRow = fareBoxFor(decision);
+  const contactOk = contactSatisfied(decision, facts.contactGiven);
+  const R = s.result;
+
+  /** One line of an answer tier: its title, the one condition it carries, and the clause chip; tap it for the paragraph. */
+  const tierLine = (t: TierRow, key: string, title: string) => {
+    const isOpen = open === key;
+    return (
+      <div key={key} className={`owed-row owed-row--open${isOpen ? " owed-row--expanded" : ""}`}>
+        <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
+          <span className="tap__text">
+            <span className="owed-row__title">{title}</span>
+            {t.condition && <span className="owed-row__status">{keepTogether(t.condition)}</span>}
+            <KindTag kind="rule" quiet />
+          </span>
+          <span className="para para--dark">{t.row.cite}</span>
+          <span className="tap__go">
+            <span className="visually-hidden">{isOpen ? R.proof.hide : R.proof.show}</span>
+            <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
+              <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
+        </button>
+        {isOpen && <ProofPanel id={`proof-${key}`} spec={t.row.proof} />}
+      </div>
+    );
+  };
+
+  const changes = whatWouldChange(form, decision, lang, s, view.changes);
 
   return (
     <main className="sheet result">
@@ -196,107 +209,147 @@ export function Result() {
             <span>{toCode}</span>
           </p>
         )}
-        <h1>{fill(s.result.titleFlight, { flight: stub.flight })}</h1>
-        <p className="result__sub">{subtitle}</p>
+        <h1>{fill(R.titleFlight, { flight: stub.flight })}</h1>
         <ScopeNotes scope={scope} delay={decision.event === "delay"} />
         {sentence && <p className="result__sentence">{keepTogether(sentence)}</p>}
       </header>
 
-      {/* The flight's row, as on the board, and under it the pass (or why nothing is owed) opening out of it. */}
-      <div className="ticket">
-        <div className="ticket__row">
-          {shown && (
-            <FlightRow row={cellsFromForm(form)} status={shown} note={nothingOwed ? s.board.nothingOwed : undefined} carry={entrance === "board" && stage !== "settled"} />
+      <div className="result__cols" data-first-screen-end>
+        <div className="result__col">
+          {/* The flight's row, as on the board, and under it the pass (or why nothing is owed) opening out of it. */}
+          <div className="ticket">
+            <div className="ticket__row">
+              {shown && (
+                <FlightRow row={cellsFromForm(form)} status={shown} note={nothingOwed ? s.board.nothingOwed : undefined} carry={entrance === "board" && stage !== "settled"} />
+              )}
+            </div>
+            <div className={`reveal${stage === "open" || stage === "settled" ? " reveal--open" : ""}${stage === "settled" ? " reveal--settled" : ""}`} inert={stage === "flip" || stage === "closed"}>
+              <div className="reveal__in">
+                {nothingOwed ? (
+                  nothingSection
+                ) : (
+                  <Pass
+                    compact
+                    view={view}
+                    stub={stub}
+                    labels={{ owed: R.pass.owed, stillOwed: R.pass.stillOwed }}
+                    tiles={passTiles(view, s)}
+                    tearing={tearing || torn}
+                    show={{ ask: R.stubAsk, label: R.showAtCounter, onShow: openCounter }}
+                  />
+                )}
+              </div>
+            </div>
+          </div>
+          {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
+          {view.passNote && view.tone === "none" && <p className="result-lead">{keepTogether(view.passNote)}</p>}
+
+          {/* The two tiers: what is owed whatever the reason, and what depends on it. */}
+          {tiers.certain.length > 0 && (
+            <section className="tier tier--certain" aria-labelledby="tier-certain">
+              <h2 id="tier-certain" className="section-title">
+                {R.tiers.certainTitle} <span className="tier__note">{R.tiers.certainNote}</span>
+              </h2>
+              <div className="owed-list">{tiers.certain.map((t, i) => tierLine(t, `certain-${i}`, t.row.title))}</div>
+            </section>
+          )}
+          {tiers.possible.length > 0 && (
+            <section className="tier tier--possible" aria-labelledby="tier-possible">
+              <h2 id="tier-possible" className="section-title">
+                {R.tiers.possibleTitle} <span className="tier__note">{R.tiers.possibleNote}</span>
+              </h2>
+              {tiers.reasonLine && <p className="tier__reason">{keepTogether(tiers.reasonLine)}</p>}
+              <div className="owed-list">
+                {tiers.possible.map((t, i) => tierLine(t, `possible-${i}`, t.row.kind === "cash_compensation" && view.passAmount ? fill(R.tiers.cash, { title: t.row.title, amount: view.passAmount }) : t.row.title))}
+              </div>
+              {cashRow && (
+                <div className="farebox">
+                  <label htmlFor="r-fare" className="farebox__label">
+                    {R.fareBox.label}
+                  </label>
+                  <input id="r-fare" inputMode="numeric" className="row__input" value={form.fare} onChange={(e) => setField("fare", e.target.value)} placeholder={s.confirm.farePlaceholder} />
+                  <p className="small farebox__hint">{R.fareBox.hint}</p>
+                  {decision.event === "cancellation" && cashRow.tierId && cashRow.amount && (
+                    <p className="farebox__line">{fill(R.fareBox.line, { amount: fmtRupees(cashRow.amount.tableInr), tier: cashRow.tierId })}</p>
+                  )}
+                </div>
+              )}
+              {contactOk && <p className="small">{R.airport.contact}</p>}
+            </section>
           )}
         </div>
-        <div className={`reveal${stage === "open" || stage === "settled" ? " reveal--open" : ""}${stage === "settled" ? " reveal--settled" : ""}`} inert={stage === "flip" || stage === "closed"}>
-          <div className="reveal__in">
-            {nothingOwed ? (
-              nothingSection
-            ) : (
-              <Pass
-                view={view}
-                stub={stub}
-                labels={{ owed: s.result.pass.owed, stillOwed: s.result.pass.stillOwed }}
-                tiles={passTiles(view, s)}
-                tearing={tearing || torn}
-                show={{ ask: s.result.stubAsk, label: s.result.showAtCounter, onShow: openCounter }}
-              />
-            )}
-          </div>
+
+        <div className="result__col">
+          {either && (
+            <section className="either" aria-labelledby="either">
+              <h2 id="either" className="section-title">
+                {R.either.title}
+              </h2>
+              <blockquote className="rule-quote">
+                <p lang="en">“{eitherOrQuote(defaultRules)}”</p>
+                <footer>
+                  {fill(R.cite, { ids: "3.3.2" })}{" "}
+                  <a href={DGCA_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="source-link">
+                    {s.foot.source}
+                  </a>
+                </footer>
+              </blockquote>
+              <p>{keepTogether(R.either.body)}</p>
+              <span className="kind kind--quiet kind--plain kind--suggestion" data-kind="suggestion">
+                {R.either.reading}
+              </span>
+            </section>
+          )}
+
+          {steps.length > 0 && (
+            <section className="donow" aria-labelledby="donow">
+              <h2 id="donow" className="section-title">
+                {R.airport.title}
+              </h2>
+              <ol className="donow__list">
+                {steps.map((st) => (
+                  <li key={st.id} className="donow__step">
+                    <p className="donow__title">
+                      {st.id === "reason" && R.airport.reason.title}
+                      {st.id === "vouchers" && R.airport.vouchers}
+                      {st.id === "meals" && fill(st.conditional ? R.airport.meals.titleIf : R.airport.meals.title, { cite: fill(R.cite, { ids: st.clauses.join(", ") }) })}
+                    </p>
+                    {st.id === "reason" && <p>{keepTogether(R.airport.reason.body)}</p>}
+                    <KindTag kind={STEP_KIND[st.id]} quiet />
+                    {st.id === "reason" && (
+                      <div className="donow__foot">
+                        {st.card && (
+                          <Button type="button" variant="secondary" className="btn--auto" onClick={openCounter}>
+                            {R.airport.reason.card}
+                          </Button>
+                        )}
+                        <Button type="button" variant="secondary" className="btn--auto" onClick={() => navigate("/reason")}>
+                          {R.airport.reason.write}
+                        </Button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </div>
       </div>
-      {view.passCap && (
-        <p className="small">
-          <button type="button" className="link-action" onClick={() => navigate("/check", { state: { focus: "fare" } })}>
-            {s.result.enterFare}
-          </button>
-        </p>
-      )}
-      {view.noCashNote && view.passNote === undefined && view.noCashBasis && <p className="small">{view.noCashBasis}</p>}
-      {view.passNote && view.tone === "none" && <p className="result-lead">{keepTogether(view.passNote)}</p>}
 
-      {/* What to do first. Which steps show comes from the engine's outcome (lib/doNow.ts). */}
-      {steps.length > 0 && (
-        <section className="donow" aria-labelledby="donow">
-          <h2 id="donow" className="section-title">
-            {s.result.doNow.title}
-          </h2>
-          <ol className="donow__list">
-            {steps.map((st) => (
-              <li key={st.id} className={`donow__step${done[st.id] ? " donow__step--done" : ""}`}>
-                <div className="donow__top">
-                  <span className="donow__box">
-                    <input
-                      type="checkbox"
-                      className="donow__check"
-                      aria-labelledby={`donow-t-${st.id}`}
-                      checked={Boolean(done[st.id])}
-                      onChange={(e) => setDone((d) => ({ ...d, [st.id]: e.target.checked }))}
-                    />
-                    <span className="donow__circle" aria-hidden="true" />
-                  </span>
-                  <p className="donow__title" id={`donow-t-${st.id}`}>
-                    {s.result.doNow[st.id].title}
-                  </p>
-                  <KindTag kind={STEP_KIND[st.id]} />
-                </div>
-                {st.id === "refund" && <p>{keepTogether(fill(s.result.doNow.refund.body, { options: st.title }))}</p>}
-                {st.id === "card" && <p>{keepTogether(s.result.doNow.card.body)}</p>}
-                {st.id === "reason" && <p>{keepTogether(s.result.doNow.reason.body)}</p>}
-                <div className="donow__foot">
-                  {st.id === "card" && (
-                    <Button type="button" variant="secondary" className="btn--auto" onClick={openCounter}>
-                      {s.result.doNow.card.button}
-                    </Button>
-                  )}
-                  {st.id === "reason" && (
-                    <Button type="button" variant="secondary" className="btn--auto" onClick={() => navigate("/reason")}>
-                      {s.result.doNow.reason.button}
-                    </Button>
-                  )}
-                  {st.id === "refund" && <span className="para">{st.cite}</span>}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {/* A sample has no letter to send, so it shows the letter as a preview, directly after Do this now. */}
+      {/* A sample has no letter to send, so it shows the letter as a preview, directly after the answer. */}
       {sample && !nothingOwed && <ClaimPreview />}
 
       <div className="nextcards">
         {!sample && (
           <button type="button" className="nextcard" onClick={() => navigate("/claim")}>
-            <span className="nextcard__title">{s.result.next.claimTitle}</span>
-            <span className="nextcard__body">{s.result.next.claimBody}</span>
+            <span className="nextcard__title">{R.next.claimTitle}</span>
+            <span className="nextcard__body">{R.next.claimBody}</span>
           </button>
         )}
         {tracking && (
           <button type="button" className="nextcard" onClick={() => navigate("/follow-up")}>
-            <span className="nextcard__title">{s.result.next.trackTitle}</span>
-            <span className="nextcard__body">{s.result.next.trackBody}</span>
+            <span className="nextcard__title">{R.next.trackTitle}</span>
+            <span className="nextcard__body">{R.next.trackBody}</span>
           </button>
         )}
         <div className="nextcard nextcard--action">
@@ -308,200 +361,101 @@ export function Result() {
         </div>
       </div>
 
-      {/* The three reference sections, closed, one under another. */}
-      <div className="folds">
-        <Fold id="applies" title={s.result.rowsTitle} answer={fill(s.result.rowsAnswer, { n: view.rows.length, open: view.rows.filter((r) => r.status === "owed" || r.status === "conditional").length })}>
-          <p className="small">{s.result.proof.hint}</p>
-          <div className="owed-list">
-            {view.rows.map((r, i) => {
-              const key = `row-${i}`;
-              const isOpen = open === key;
-              return (
-                <div key={key} className={`owed-row${r.status === "owed" || r.status === "conditional" ? " owed-row--open" : ""}${isOpen ? " owed-row--expanded" : ""}`}>
-                  <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
-                    <span className="tap__text">
-                      <span className="owed-row__title">{r.title}</span>
-                      <span className="owed-row__status">{keepTogether(r.statusLine)}</span>
-                      <KindTag kind="rule" />
-                    </span>
-                    <span className="para para--dark">{r.cite}</span>
-                    <span className="tap__go">
-                      <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
-                      <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-                        <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                  </button>
-                  {isOpen && <ProofPanel id={`proof-${key}`} spec={r.proof} />}
-                </div>
-              );
-            })}
-          </div>
-        </Fold>
-
-        <Fold id="why" title={s.result.whyTitle} answer={view.why[0]}>
-          {view.passTierId && decision.entitlements.some((e) => e.ruleId === "cancel.cash" && e.tierId === view.passTierId) && <AmountChart tierId={view.passTierId} />}
-          <ul className="why-list">
-            {view.why.map((w, i) => {
-              const key = `why-${i}`;
-              const isOpen = open === key;
-              return (
-                <li key={key}>
-                  <button type="button" className="tap" aria-expanded={isOpen} aria-controls={`proof-${key}`} onClick={() => setOpen(isOpen ? null : key)}>
-                    <span className="tap__text">
-                      {keepTogether(w)}
-                      <KindTag kind={view.whyKinds[i] ?? "rule"} />
-                    </span>
-                    <span className="tap__go">
-                      <span className="visually-hidden">{isOpen ? s.result.proof.hide : s.result.proof.show}</span>
-                      <svg className="tap__chev" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false">
-                        <path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                  </button>
-                  {isOpen && view.whyProofs[i] && <ProofPanel id={`proof-${key}`} spec={view.whyProofs[i]!} />}
-                </li>
-              );
-            })}
+      {/* No cash owed: what is still open to her, beyond the steps above. */}
+      {view.tone === "none" && (
+        <section className="still" aria-labelledby="still">
+          <h2 id="still" className="section-title">
+            {R.still.title}
+          </h2>
+          <ul className="still__list">
+            <li className="still__item">
+              <p className="still__title">{R.still.records.title}</p>
+              <KindTag kind="suggestion" quiet />
+              <p>{keepTogether(R.still.records.body)}</p>
+            </li>
+            <li className="still__item">
+              <p className="still__title">{R.still.grievance.title}</p>
+              <KindTag kind="rule" quiet />
+              <p>{keepTogether(R.still.grievance.body)}</p>
+            </li>
           </ul>
-        </Fold>
+        </section>
+      )}
 
-        <Fold id="decides" title={s.decides.title} answer={s.decides.answer}>
+      {/* One closed fold at the bottom: the facts the answer rests on, what would change it, the limits, the rules version and the checker. */}
+      <div className="folds">
+        <Fold id="details" title={R.details.title} answer={R.details.answer}>
           <p className="small">{s.decides.intro}</p>
           <ul className="decides__facts">
             {decidingFacts(form, sources, decision, lang, s).map((x) => (
               <li key={x.key} className="decides__fact">
                 <span className="decides__label">{x.label}</span>
                 <span className="decides__value">{keepTogether(x.value)}</span>
-                <KindTag kind="message" entered={x.origin === "entered"} missing={x.origin === null} />
+                <KindTag kind="message" entered={x.origin === "entered"} missing={x.origin === null} quiet />
               </li>
             ))}
           </ul>
           <h3 className="evidence__title">{s.decides.changesTitle}</h3>
-          {(() => {
-            const changes = whatWouldChange(form, decision, lang, s, view.changes);
-            return changes.length === 0 ? (
-              <p className="small">{s.decides.changesNone}</p>
-            ) : (
-              <ul className="decides__changes">
-                {changes.map((c, i) => (
-                  <li key={i} className="decides__change">
-                    <span className="decides__when">{c.when}</span>
-                    <span>{keepTogether(`${c.title}: ${c.statusLine}`)}</span>
-                    <span className="para para--dark">{c.cite}</span>
-                    <KindTag kind="rule" />
-                  </li>
-                ))}
-              </ul>
-            );
-          })()}
-        </Fold>
-
-        {/* Evidence: labelled facts from other sources. They take no part in the decision above. The IndiGo list check
-            is shown only when the flight is on the list's own date; on any other date the list says nothing. */}
-        {(fog || showList) && (
-          <Fold id="evidence" title={s.evidence.title} answer={s.evidence.answer}>
-            <p className="small">{s.evidence.note}</p>
-            {listCheckApplies(listed) && (
-              <>
-                <h3 className="evidence__title">{s.evidence.cancelled.title}</h3>
-                <KindTag kind="evidence" />
-                <CancelledEvidence check={listed} route={form.from && form.to ? fill(s.result.pass.route, { from: fromCode, to: toCode }) : ""} />
-              </>
-            )}
-            {fog && (
-              <>
-                <h3 className="evidence__title">{s.evidence.weather.title}</h3>
-                <KindTag kind="evidence" />
-                <WeatherEvidence icao={icaoForCode(fromCode)} dep={form.dep} />
-              </>
-            )}
-          </Fold>
-        )}
-        <Fold id="limits" title={s.limits.title} answer={fill(s.limits.answer, { version: defaultRules._meta.rules_version, verified: verifiedCount, total: clauseTotal })}>
+          {changes.length === 0 ? (
+            <p className="small">{s.decides.changesNone}</p>
+          ) : (
+            <ul className="decides__changes">
+              {changes.map((c, i) => (
+                <li key={i} className="decides__change">
+                  <span className="decides__when">{c.when}</span>
+                  <span>{keepTogether(`${c.title}: ${c.statusLine}`)}</span>
+                  <span className="para para--dark">{c.cite}</span>
+                  <KindTag kind="rule" quiet />
+                </li>
+              ))}
+            </ul>
+          )}
+          {/* Evidence: labelled facts from other sources. They take no part in the decision above. The IndiGo list check
+              is shown only when the flight is on the list's own date; on any other date the list says nothing. */}
+          {(fog || showList) && (
+            <>
+              <h3 className="evidence__title">{s.evidence.title}</h3>
+              <p className="small">{s.evidence.note}</p>
+              {listCheckApplies(listed) && (
+                <>
+                  <h4 className="evidence__title">{s.evidence.cancelled.title}</h4>
+                  <KindTag kind="evidence" quiet />
+                  <CancelledEvidence check={listed} route={form.from && form.to ? fill(R.pass.route, { from: fromCode, to: toCode }) : ""} />
+                </>
+              )}
+              {fog && (
+                <>
+                  <h4 className="evidence__title">{s.evidence.weather.title}</h4>
+                  <KindTag kind="evidence" quiet />
+                  <WeatherEvidence icao={icaoForCode(fromCode)} dep={form.dep} />
+                </>
+              )}
+            </>
+          )}
+          <h3 className="evidence__title">{s.limits.title}</h3>
           <ul className="limits__list">
             <li>{fill(s.limits.version, { version: defaultRules._meta.rules_version })}</li>
             <li>{fill(s.limits.verified, { verified: verifiedCount, total: clauseTotal })}</li>
             <li>{s.limits.scope}</li>
-            <li>{s.limits.advice}</li>
           </ul>
-          <h3 className="evidence__title">{s.limits.notCoveredTitle}</h3>
           <ul className="limits__list">
             {s.limits.notCovered.map((t) => (
               <li key={t}>
-                {keepTogether(t)} <KindTag kind="not_covered" />
+                {keepTogether(t)} <KindTag kind="not_covered" quiet />
               </li>
             ))}
           </ul>
-        </Fold>
-
-        <Fold id="legend" title={s.kinds.legendTitle} answer={s.kinds.legendAnswer}>
-          {lang === "hi" && <p className="small">{s.kinds.unreviewed}</p>}
-          <ul className="legend">
-            {CLAIM_KINDS.map((k) => (
-              <li key={k} className="legend__item">
-                <KindTag kind={k} />
-                <span>{s.kinds[k].means}</span>
-              </li>
-            ))}
-            <li className="legend__item">
-              <KindTag kind="message" entered />
-              <span>{s.kinds.enteredMeans}</span>
-            </li>
-          </ul>
+          <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? R.checked : R.unverified}</TrustLine>
+          <p className="source-label" data-source={source}>
+            {R.source[source]}
+          </p>
+          <p className="small">
+            <Link to="/how" className="how-link">
+              {s.how.link}
+            </Link>
+          </p>
         </Fold>
       </div>
-
-      {/* No cash owed: what is still open to her. Each item is there only when it is true for this flight. */}
-      {view.tone === "none" && (
-        <section className="still" aria-labelledby="still">
-          <h2 id="still" className="section-title">
-            {s.result.still.title}
-          </h2>
-          <p className="small">{s.result.still.intro}</p>
-          <ul className="still__list">
-            {canAskReasonInWriting(decision) && (
-              <li className="still__item">
-                <p className="still__title">{s.result.still.reason.title}</p>
-                <KindTag kind="rule" />
-                <p>{keepTogether(s.result.still.reason.body)}</p>
-                <Button type="button" variant="secondary" className="btn--auto" onClick={() => navigate("/reason")}>
-                  {s.result.still.reason.button}
-                </Button>
-              </li>
-            )}
-            {steps.some((st) => st.id === "refund") && (
-              <li className="still__item">
-                <p className="still__title">{s.result.still.refund.title}</p>
-                <KindTag kind="rule" />
-                <p>{keepTogether(fill(s.result.still.refund.body, { options: steps.find((st) => st.id === "refund")!.title }))}</p>
-              </li>
-            )}
-            <li className="still__item">
-              <p className="still__title">{s.result.still.records.title}</p>
-              <KindTag kind="suggestion" />
-              <p>{keepTogether(s.result.still.records.body)}</p>
-            </li>
-            <li className="still__item">
-              <p className="still__title">{s.result.still.grievance.title}</p>
-              <KindTag kind="rule" />
-              <p>{keepTogether(s.result.still.grievance.body)}</p>
-            </li>
-          </ul>
-        </section>
-      )}
-
-      <TrustLine kind={allVerified ? "checked" : "review"}>{allVerified ? s.result.checked : s.result.unverified}</TrustLine>
-      <p className="source-label" data-source={source}>
-        {s.result.source[source]}
-      </p>
-
-      <p className="small">
-        <Link to="/how" className="how-link">
-          {s.how.link}
-        </Link>
-      </p>
-      <p className="small">{s.disclaimer}</p>
     </main>
   );
 }

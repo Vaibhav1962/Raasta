@@ -44,6 +44,7 @@ export const en = {
     suggestion: { label: "Raasta’s suggestion", means: "Raasta’s own advice, such as the 15-day gap between letters. It is not a rule." },
     evidence: { label: "Evidence", means: "A fact from another source, shown as it is. It never changes what you are owed." },
     not_covered: { label: "Not covered", means: "The rules file has no paragraph on this, so Raasta does not decide it." },
+    quiet: { suggestion: "Raasta’s reading", not_covered: "Not in the rules" },
   },
   decides: {
     title: "What decides it",
@@ -305,6 +306,8 @@ export const en = {
       owed: "You’re owed",
       stillOwed: "You’re still owed",
       route: "{from} to {to}",
+      refundPlus: "Refund +",
+      possible: "Possible",
       /** The status word on the pass's tiles, from the engine's status for what the pass is about. */
       status: { owed: "Owed", conditional: "Conditional", no_cash: "No cash", nothing_yet: "Not yet" },
     },
@@ -324,22 +327,43 @@ export const en = {
       document: "DGCA CAR Section 3, Series M, Part IV, Rev. 4",
       englishNote: "The rule is in English, as the DGCA wrote it.",
     },
-    doNow: {
-      title: "What you can do now",
-      refund: {
-        title: "You can use the airline’s own rebooking or refund option.",
-        body: "{options}. You can ask in the airline’s app, on its website or at its counter.",
-      },
-      card: {
-        title: "The counter card is ready for the airline staff to read.",
-        body: "It says what the rules give you, in Hindi and English, for the airline staff to read.",
-        button: "Show the counter card",
-      },
+    tiers: {
+      certainTitle: "Certain",
+      certainNote: "Owed whatever the reason.",
+      possibleTitle: "Possible",
+      possibleNote: "Depends on the reason.",
+      reasonGiven: "The airline’s reason is “{reason}”. The rules don’t classify it either way (CAR 1.4, 1.5).",
+      reasonNone: "The message gives no reason, so the rules can’t classify it (CAR 1.4, 1.5).",
+      cash: "{title}: {amount}",
+    },
+    fareBox: {
+      label: "Base fare + fuel (₹)",
+      hint: "Add it and “up to” becomes the exact amount.",
+      line: "{amount} or your fare, whichever is less ({tier})",
+    },
+    either: {
+      title: "Before you say yes to a new flight",
+      reading: "Raasta’s reading of 3.3.2",
+      body: "If you accept the alternate flight, the cash may not follow. If you take the refund, the rules put the amount on top of it, subject to the reason.",
+    },
+    airport: {
+      title: "At the airport now",
       reason: {
         title: "You can ask for the reason in writing.",
-        body: "What the rules give you can depend on the reason. CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers, so you can ask for it in writing. A short message is ready, checked against the rules.",
-        button: "Open the message",
+        body: "CAR 3.10.3 says airline counters at airports shall disseminate the reasons for cancellations and delays to the affected passengers.",
+        card: "Show the counter card",
+        write: "Write the message",
       },
+      vouchers: "You can say no to vouchers. Compensation is cash or bank transfer unless you sign (3.7.1).",
+      meals: {
+        title: "Meals and refreshments while you wait ({cite}).",
+        titleIf: "Meals and refreshments while you wait, if you have already reported for your flight ({cite}).",
+      },
+      contact: "You got the airline’s message, so the contact-details rule (3.3.3) doesn’t stop the cash.",
+    },
+    details: {
+      title: "Details",
+      answer: "The facts behind the answer, what would change it, the limits and the rules version.",
     },
     enterFare: "Enter your fare to see the exact amount",
     still: {
@@ -506,6 +530,9 @@ export const en = {
     toValue: "{airline} customer care",
     noAddress: "We don’t have {airline}'s customer care address yet. Add it from {where} in your email app.",
     whereGeneric: "the airline’s website",
+    pnrLabel: "Booking reference (PNR)",
+    pnrNote: "Optional. Held in this page only: it is not saved on this device or anywhere else.",
+    pnrPlaceholder: "e.g. AB12CD",
     nameLabel: "Your name",
     nameNeeded: "Add your name to continue.",
     namePlaceholder: "Add",

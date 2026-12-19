@@ -62,11 +62,12 @@ describe("the words", () => {
 describe("where the cap is shown, the prompt is too", () => {
   it("the Confirm screen's live board, the result and the counter screen", () => {
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/live\.passCap && \([\s\S]*?s\.result\.enterFare/);
-    expect(read("web/src/screens/Result.tsx")).toMatch(/view\.passCap && \([\s\S]*?s\.result\.enterFare/);
+    // The result has the fare box itself, right under the answer: typing there updates the amount.
+    expect(read("web/src/screens/Result.tsx")).toMatch(/id="r-fare"[\s\S]*?setField\("fare"/);
     expect(read("web/src/screens/Counter.tsx")).toMatch(/\.passCap && \([\s\S]*?s\.result\.enterFare/);
   });
   it("the prompt on the other screens opens Confirm with the fare box focused", () => {
-    expect(read("web/src/screens/Result.tsx")).toContain('navigate("/check", { state: { focus: "fare" } })');
+    expect(read("web/src/screens/Counter.tsx")).toContain('navigate("/check", { state: { focus: "fare" } })');
     expect(read("web/src/screens/Confirm.tsx")).toMatch(/focus === "fare"/);
     expect(read("web/src/screens/Confirm.tsx")).toContain('getElementById("f-fare")?.focus()');
   });

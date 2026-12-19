@@ -21,11 +21,19 @@ export interface LetterInput {
   from: string;
   to: string;
   name: string;
+  /** The booking reference, typed on the letter screen and held in memory only: never stored, never logged. */
+  pnr?: string;
   replyDays?: number;
 }
 
 const OPEN = new Set(["owed", "conditional"]);
 const EXCUSE = new Set(["1.4", "1.5", "3.4.4"]);
+
+/** A booking reference as the letter prints it: 5 to 8 letters or digits, upper case. Anything else is left out, not guessed at. */
+export function cleanPnr(raw: string | undefined): string {
+  const v = (raw ?? "").replace(/\s+/g, "").toUpperCase();
+  return /^[A-Z0-9]{5,8}$/.test(v) ? v : "";
+}
 
 export function paras(ids: string[]): string {
   const u = [...new Set(ids)];
@@ -128,6 +136,21 @@ export function askLines(i: LetterInput): string[] {
   return lines;
 }
 
+/**
+ * What every claim letter also asks, in one sentence: the reason in writing (3.10.3, for a cancellation or a delay) and
+ * payment of any compensation in cash or by bank transfer (3.7.1, when cash is open). One sentence, so the letter stays
+ * short enough for an email link.
+ */
+export function extraRequests(i: LetterInput, cashOpen: boolean): string[] {
+  const o = i.outcome;
+  const reason = (o.event === "cancellation" || o.event === "delay") && Boolean(i.rules.clauses["3.10.3"]);
+  const pay = cashOpen && Boolean(i.rules.clauses["3.7.1"]);
+  if (reason && pay) return ["Please also give me the reason in writing (para 3.10.3) and pay any compensation in cash or by bank transfer (para 3.7.1)."];
+  if (reason) return ["Please also give me the reason in writing (para 3.10.3)."];
+  if (pay) return ["Please pay any compensation in cash or by bank transfer (para 3.7.1)."];
+  return [];
+}
+
 /** The standard letter. */
 export function buildLetter(i: LetterInput): string {
   const o = i.outcome;
@@ -140,8 +163,10 @@ export function buildLetter(i: LetterInput): string {
   const parts = [
     `Dear ${i.airline.trim()} team,`,
     eventSentence(i),
+    ...(cleanPnr(i.pnr) ? [`Booking reference (PNR): ${cleanPnr(i.pnr)}`] : []),
     `Under DGCA CAR Section 3, Series M, Part IV, I request:\n${askLines(i).join("\n")}`,
     ...(q ? [`The CAR says: “${q.text}” (para ${q.clauseId}).`] : []),
+    ...extraRequests(i, cashOpen),
     `Please reply within ${reply} days.`,
     `Regards,\n${i.name.trim() || "[your name]"}`,
     FOOTER,

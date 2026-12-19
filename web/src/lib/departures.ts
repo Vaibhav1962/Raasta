@@ -62,7 +62,7 @@ export interface Summary {
 export function summarize(form: Form, decision: Outcome, lang: Lang, s: Strings): Summary {
   const view = describeOutcome(decision, lang, s, defaultRules, laterEntitlements(form, decision));
   const steps = doNowSteps(decision, view);
-  return { view, steps, nothingOwed: view.tone === "none" && steps.length === 0 };
+  return { view, steps, nothingOwed: view.tone === "none" && !decision.entitlements.some((e) => e.status === "owed" || e.status === "conditional") };
 }
 
 /** The cells for a row from what the passenger's form says (the same facts the engine was given). */

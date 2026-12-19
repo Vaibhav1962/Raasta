@@ -764,3 +764,187 @@ html[lang="hi"] .kind {
 .evidence__title + .kind {
   margin-bottom: var(--s-2);
 }
+
+/* ---- A quiet label: no pill; only "Raasta's reading" and "Not in the rules" are shown, as plain text ---- */
+.kind--quiet {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin: 0;
+}
+.kind--plain {
+  font-weight: 600;
+  font-size: var(--t-small, 0.875rem);
+  color: var(--night);
+  text-decoration: none;
+}
+
+/* ---- The answer, in two tiers, with the either/or block and the airport steps beside it ---- */
+.result__cols {
+  display: grid;
+  gap: var(--s-5);
+  align-items: start;
+}
+.result__col {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .result__cols {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+}
+.tier {
+  display: grid;
+  gap: var(--s-2);
+}
+.tier .section-title {
+  margin: 0;
+}
+.tier__note {
+  font-weight: 500;
+  font-size: var(--t-small, 0.875rem);
+  margin-inline-start: var(--s-2);
+}
+.tier__reason {
+  margin: 0;
+  font-weight: 600;
+}
+.farebox {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-xl);
+  background: var(--white);
+}
+.farebox__label {
+  font-weight: 700;
+}
+.farebox__hint,
+.farebox__line {
+  margin: 0;
+}
+.farebox__line {
+  font-weight: 600;
+}
+.either {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-xl);
+  background: var(--white);
+}
+.either .section-title,
+.either p,
+.either blockquote {
+  margin: 0;
+}
+.source-link,
+.either footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.result .donow__list {
+  max-width: none;
+}
+
+/* ---- Compact: the answer, the either/or block and the airport steps should sit together near the top ---- */
+.result .result__head {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--s-4);
+}
+.result .result__head > :not(.routeline):not(h1) {
+  grid-column: 1 / -1;
+}
+.result .result__head h1 {
+  font-size: clamp(1.4rem, 3.2vw, 1.9rem);
+  margin: 0;
+}
+.result .donow__step {
+  padding: var(--s-3) 0;
+  gap: var(--s-2);
+}
+.result .donow__step > p,
+.result .donow__step > .donow__foot {
+  padding-left: 0;
+  margin: 0;
+}
+.result .pass__main {
+  padding: var(--s-4);
+  gap: var(--s-2);
+}
+.result .pass__barcode,
+.result .pass__flight,
+.result .pass__route,
+.result .pass__when {
+  display: none;
+}
+.result .pass__stub {
+  align-content: center;
+  gap: var(--s-2);
+}
+.farebox {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s-3);
+}
+.farebox > .farebox__hint,
+.farebox > .farebox__line {
+  grid-column: 1 / -1;
+}
+.result .owed-list {
+  gap: var(--s-2);
+}
+
+.gmail__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  justify-content: center;
+}
+@media (min-width: 900px) {
+  .result {
+    gap: var(--s-4);
+  }
+}
+.gmail__row .btn { width: auto; flex: 1 1 auto; }
+.gmail,
+.gmail__row {
+  min-width: 0;
+  max-width: 100%;
+}
+.gmail__row .btn {
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+.sheet > .actions {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The clause chips are on the tier lines, and the counter card button is in the airport steps, so the pass does not repeat them. */
+.result .pass__cites {
+  display: none;
+}
+@media (max-width: 899px) {
+  .result .pass__stub {
+    display: none;
+  }
+  .result .pass__main {
+    border-bottom: 1px solid var(--hairline);
+    border-radius: var(--radius-xl);
+  }
+  .result .farebox__hint {
+    display: none;
+  }
+  .result .either {
+    padding: var(--s-3);
+  }
+}

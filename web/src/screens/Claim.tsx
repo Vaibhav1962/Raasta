@@ -25,10 +25,12 @@ export function Claim() {
   const { form, parsed, name, setName, setLadder, setServerClaimId, clearDraft, sample } = useClaim();
   const { facts, decision } = useEvaluation();
   const [copied, setCopied] = useState(false);
+  // The booking reference lives in this component's state only: not in the claim, not on the device, not sent anywhere.
+  const [pnr, setPnr] = useState("");
 
   const input = useMemo<LetterInput | null>(
-    () => (decision.status === "ok" ? { outcome: decision, facts, rules: defaultRules, airline: form.airline, from: form.from.trim(), to: form.to.trim(), name } : null),
-    [decision, facts, form.airline, form.from, form.to, name],
+    () => (decision.status === "ok" ? { outcome: decision, facts, rules: defaultRules, airline: form.airline, from: form.from.trim(), to: form.to.trim(), name, pnr } : null),
+    [decision, facts, form.airline, form.from, form.to, name, pnr],
   );
   const chosen = useMemo(() => (input ? chooseLetter(input) : null), [input]);
 
@@ -66,6 +68,9 @@ export function Claim() {
         <FieldRow label={c.to} note={addressNote}>
           <span>{isPortal ? fill(c.openPortal, { airline: form.airline }) : fill(c.toValue, { airline: form.airline })}</span>
         </FieldRow>
+        <FieldRow label={c.pnrLabel} htmlFor="f-pnr" note={c.pnrNote} stack>
+          <input id="f-pnr" className="row__input" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={8} value={pnr} onChange={(e) => setPnr(e.target.value)} placeholder={c.pnrPlaceholder} />
+        </FieldRow>
         <FieldRow label={c.nameLabel} htmlFor="f-name" needs={nameMissing ? c.nameNeeded : undefined}>
           <input id="f-name" className="row__input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder={c.namePlaceholder} />
         </FieldRow>
@@ -79,54 +84,39 @@ export function Claim() {
       </section>
 
       <div className="actions">
-        {isPortal ? (
+        {isPortal && (
           <>
             <Button type="button" disabled={!canSend || !portalHref} onClick={() => portalHref && window.open(portalHref, "_blank", "noopener,noreferrer")}>
               {fill(c.openPortal, { airline: form.airline })}
             </Button>
             <p className="small">{c.portalNote}</p>
             {care?.kind === "portal" && !care.portal_url && <p className="small">{fill(c.portalFallback, { airline: form.airline })}</p>}
-            <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend} />
-          </>
-        ) : (
-          <>
-            <Button
-              type="button"
-              disabled={!canSend}
-              onClick={() => {
-                window.location.href = href;
-              }}
-            >
-              {c.send}
-            </Button>
-            <p className="small">{c.sendNote}</p>
-            <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend} />
-            {href.length > SAFE_LINK_LENGTH && <p className="small">{c.tooLong}</p>}
           </>
         )}
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={() => {
-            copyText(chosen.text).then(
-              () => {
-                setCopied(true);
-                window.setTimeout(() => setCopied(false), 2000);
-              },
-              () => undefined,
-            );
-          }}
-        >
-          {copied ? c.copied : c.copy}
-        </Button>
-        <Button type="button" variant="secondary" onClick={() => downloadText(`raasta-claim-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
-          {c.download}
-        </Button>
+        <GmailOpen airline={form.airline} stage="customer_care" subject={letterSubject(input)} body={chosen.text} disabled={!canSend}>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              copyText(chosen.text).then(
+                () => {
+                  setCopied(true);
+                  window.setTimeout(() => setCopied(false), 2000);
+                },
+                () => undefined,
+              );
+            }}
+          >
+            {copied ? c.copied : c.copy}
+          </Button>
+          <Button type="button" variant="secondary" onClick={() => downloadText(`raasta-claim-${form.flightNumber.replace(/\s+/g, "-")}.txt`, chosen.text)}>
+            {c.download}
+          </Button>
+        </GmailOpen>
         <Button type="button" variant="accent" disabled={!canSend} onClick={recorded}>
           {isPortal ? s.follow.iFiled : s.follow.iSent}
         </Button>
       </div>
-      <p className="small">{s.disclaimer}</p>
     </main>
   );
 }

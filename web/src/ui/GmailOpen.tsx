@@ -15,6 +15,8 @@ interface Props {
   sample?: boolean;
   /** Off while the letter or the name is not ready. */
   disabled?: boolean;
+  /** More buttons for the same row (Copy, Download): one action row, with Open in Gmail first. */
+  children?: import("react").ReactNode;
 }
 
 /**
@@ -23,7 +25,7 @@ interface Props {
  * Beside the button it shows where the letter will go and where that address comes from, or says there is no address on
  * file. A letter too long for a link is copied on the click and Gmail opens with only To and the subject.
  */
-export function GmailOpen({ airline, stage, subject, body, sample = false, disabled = false }: Props) {
+export function GmailOpen({ airline, stage, subject, body, sample = false, disabled = false, children }: Props) {
   const { s } = useLang();
   const c = s.claim;
   const [outcome, setOutcome] = useState<"copied" | "failed" | null>(null);
@@ -32,6 +34,7 @@ export function GmailOpen({ airline, stage, subject, body, sample = false, disab
 
   return (
     <div className="gmail">
+      <div className="gmail__row">
       {disabled ? (
         <Button type="button" variant="secondary" disabled>
           {c.gmail}
@@ -54,6 +57,8 @@ export function GmailOpen({ airline, stage, subject, body, sample = false, disab
           {c.gmail}
         </a>
       )}
+      {children}
+      </div>
       <p className="small">{c.gmailNote}</p>
       {plan.devOverride ? (
         <p className="small">{fill(c.gmailDev, { address: plan.to })}</p>
